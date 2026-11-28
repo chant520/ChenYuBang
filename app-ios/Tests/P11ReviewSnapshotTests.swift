@@ -9,8 +9,8 @@ import XCTest
 /// P11 复习队列快照（开发规范第 11.1 节）：判分四种口径 + 落库失败 + 两种空态，各 × 浅深。
 ///
 /// 基线目录 `__Snapshots__/P11ReviewSnapshotTests/`。判分区只演「与首次作答比对」，
-/// 页面不出现正确答案与解析（第 8.2 节）；两种空态文案按信息架构 v1.4 第 5.4 节 P11 两行，
-/// 单成语空态是直接进入后的兜底帧，文档已明确要建，故一并录。
+/// 页面不出现正确答案与解析（第 8.2 节）；两种空态文案按 2026-11-29 拍板口径逐字落地，
+/// 单成语空态为直接进入后的提示帧，文档已明确要建，故一并录。
 /// 退出二次确认弹层由 `P11ReviewScreen` 挂在页面外层、不在纯渲染层内，像素由 COverlay 构件快照覆盖。
 @MainActor
 final class P11ReviewSnapshotTests: XCTestCase {
@@ -195,6 +195,17 @@ final class P11ReviewSnapshotTests: XCTestCase {
 
     func testIdiomEmptyDark() {
         assertP11(P11ReviewState(loading: false), scope: .idiom(id: "i1", word: "按部就班"), dark: true)
+    }
+
+    /// 文案断言：两种空态说明逐字按 2026-11-29 拍板口径，屏内不留实现术语。
+    func testEmptyStateCopyMatchesApprovedWording() {
+        let global = P11ReviewContent.emptyDescription(isSingleIdiom: false)
+        let single = P11ReviewContent.emptyDescription(isSingleIdiom: true)
+        XCTAssertEqual(global, "当前按最近录入顺序安排复习，清空后这里就是空的")
+        XCTAssertEqual(single, "这个成语下暂时没有需要复习的题，可以回成语详情看看它的相关题目")
+        XCTAssertFalse(global.contains("MVP"))
+        XCTAssertFalse(single.contains("兜底"))
+        XCTAssertFalse(single.contains("入口正常是灰的"))
     }
 
     /// 长题干 + 长选项 + 不可比对说明行：钉住三四行题干与四行长选项下的换行与判分区位置，

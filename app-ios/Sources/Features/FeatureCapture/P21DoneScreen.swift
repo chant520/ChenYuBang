@@ -16,6 +16,9 @@ struct P21DoneScreen: View {
     private let onOpenMistakes: () -> Void
     private let onContinue: () -> Void
 
+    /// 归属轻提示按 2026-11-29 文案对齐拍板逐字落地，快照与文案断言共用。
+    static let ownershipHint = "在成语详情里可随时增删这道题的归属"
+
     init(
         idioms: [SavedIdiom],
         isMistake: Bool,
@@ -64,6 +67,11 @@ struct P21DoneScreen: View {
                 .font(.system(size: Tokens.Font.n11))
                 .foregroundStyle(colors.text3)
                 .padding(.top, 20)
+
+            Text(P21DoneScreen.ownershipHint)
+                .font(.system(size: Tokens.Font.n11))
+                .foregroundStyle(colors.text3)
+                .padding(.top, Tokens.Space.lmetaGap)
 
             Spacer(minLength: 0)
         }

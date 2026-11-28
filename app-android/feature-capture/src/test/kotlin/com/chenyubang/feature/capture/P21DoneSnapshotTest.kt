@@ -82,6 +82,21 @@ class P21DoneSnapshotTest {
         composeTestRule.onAllNodesWithText("去错题本").assertCountEquals(0)
     }
 
+    /** 文案断言：归属轻提示逐字按 2026-11-29 拍板口径。 */
+    @Test
+    fun ownershipHintCopyMatchesApprovedWording() {
+        composeTestRule.setContent {
+            P21DoneScreen(
+                idioms = SINGLE,
+                isMistake = true,
+                onOpenIdiom = {},
+                onOpenMistakes = {},
+                onContinue = {},
+            )
+        }
+        composeTestRule.onNodeWithText("在成语详情里可随时增删这道题的归属").assertIsDisplayed()
+    }
+
     @Test
     fun singleAttributionLight() = capture(night = false, multi = false)
 

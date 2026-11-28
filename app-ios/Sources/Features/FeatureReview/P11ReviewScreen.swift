@@ -198,21 +198,27 @@ public struct P11ReviewContent: View {
         }
     }
 
+    /// 空态说明按 2026-11-29 文案对齐拍板逐字落地，快照与文案断言共用；屏内不留实现术语。
+    static func emptyDescription(isSingleIdiom: Bool) -> String {
+        isSingleIdiom
+            ? "这个成语下暂时没有需要复习的题，可以回成语详情看看它的相关题目"
+            : "当前按最近录入顺序安排复习，清空后这里就是空的"
+    }
+
     /// 空态（高保真稿 D P11 无待复习两帧）：全局 / 单成语各自落点，按钮直接回各自栈底。
-    /// 全局那行说明按稿（信息架构 v1.4 第 5.4 节只给标题与按钮）；单成语那句含「入口正常是灰的」兜底解释。
     private var emptyState: some View {
         Group {
             if scope.idiomID == nil {
                 CEmptyState(
                     title: "今天没有待复习的错题",
-                    description: "MVP 不做记忆算法：待复习按最近录入优先排序，队列清空后这里就是空的。",
+                    description: Self.emptyDescription(isSingleIdiom: false),
                     actionTitle: "回错题本",
                     onAction: actions.onLeave
                 )
             } else {
                 CEmptyState(
                     title: "这个成语下没有待复习的错题",
-                    description: "这个入口正常是灰的；直接进来时走这条兜底。可以回成语详情看它的真题。",
+                    description: Self.emptyDescription(isSingleIdiom: true),
                     actionTitle: "回成语详情",
                     onAction: actions.onLeave
                 )

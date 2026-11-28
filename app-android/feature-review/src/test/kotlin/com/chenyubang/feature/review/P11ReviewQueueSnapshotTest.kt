@@ -3,7 +3,11 @@ package com.chenyubang.feature.review
 import android.content.res.Configuration
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import com.chenyubang.core.data.ReviewIdiom
 import com.chenyubang.core.data.ReviewQuestion
@@ -109,4 +113,39 @@ class P11ReviewQueueSnapshotTest {
 
     @Test
     fun emptySingleDark() = capture(true, ReviewUiState(scopeIdiomId = "i-1", scopeWord = "按部就班", loading = false))
+
+    /** 文案断言：全局空态说明逐字按 2026-11-29 拍板口径，屏内不留「MVP」等排期术语。 */
+    @Test
+    fun globalEmptyCopyMatchesApprovedWording() {
+        composeTestRule.setContent {
+            P11ReviewQueueContent(
+                state = ReviewUiState(loading = false),
+                onPick = {},
+                onNext = {},
+                onClose = {},
+                onBackToSource = {},
+            )
+        }
+        composeTestRule.onNodeWithText("当前按最近录入顺序安排复习，清空后这里就是空的").assertIsDisplayed()
+        composeTestRule.onAllNodesWithText("MVP", substring = true).assertCountEquals(0)
+    }
+
+    /** 文案断言：单成语空态说明逐字按 2026-11-29 拍板口径，屏内不留「兜底」等实现术语。 */
+    @Test
+    fun singleEmptyCopyMatchesApprovedWording() {
+        composeTestRule.setContent {
+            P11ReviewQueueContent(
+                state = ReviewUiState(scopeIdiomId = "i-1", scopeWord = "按部就班", loading = false),
+                onPick = {},
+                onNext = {},
+                onClose = {},
+                onBackToSource = {},
+            )
+        }
+        composeTestRule
+            .onNodeWithText("这个成语下暂时没有需要复习的题，可以回成语详情看看它的相关题目")
+            .assertIsDisplayed()
+        composeTestRule.onAllNodesWithText("兜底", substring = true).assertCountEquals(0)
+        composeTestRule.onAllNodesWithText("入口正常是灰的", substring = true).assertCountEquals(0)
+    }
 }
