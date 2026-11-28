@@ -57,6 +57,7 @@ fun RouterState.retakeFromOcr(): RouterState {
 fun RouterState.captureSaved(
     userExampleId: String,
     idioms: List<IdiomRef>,
+    isMistake: Boolean,
 ): RouterState {
     require(
         captureBaseDepth != null &&
@@ -67,7 +68,7 @@ fun RouterState.captureSaved(
     val base = stack.take(requireNotNull(captureBaseDepth))
     return withStack(base)
         .pushFullScreen(Route.Done, userExampleId, sequence)
-        .copy(capturedIdioms = idioms)
+        .copy(capturedIdioms = idioms, capturedIsMistake = isMistake)
         .bumpContentRevision()
 }
 
@@ -77,6 +78,7 @@ fun RouterState.cancelCapture(): RouterState {
         .copy(
             captureBaseDepth = null,
             capturedIdioms = emptyList(),
+            capturedIsMistake = false,
             captureImagePath = null,
             captureCropPath = null,
             captureCrop = null,

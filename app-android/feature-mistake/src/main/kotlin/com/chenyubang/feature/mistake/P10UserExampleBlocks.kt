@@ -252,7 +252,8 @@ internal fun P10UserExampleBlocks(
     val detail = state.detail ?: return
     P10SourceCard(detail)
     P10IdiomCard(detail.idioms, actions.onOpenIdiom)
-    P10AnswerCard(state)
+    // B01：遮罩态整卡不渲染（含错因/标签），点「显示答案」后 answerHidden=false 才展开。
+    if (!state.answerHidden) P10AnswerCard(state)
     P10ReviewStateCard(state, actions)
     if (state.showsBottomDeleteRow) {
         CButton(

@@ -3,7 +3,11 @@ package com.chenyubang.feature.capture
 import android.content.res.Configuration
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import com.chenyubang.core.ui.ChenYuBangTheme
 import com.github.takahirom.roborazzi.captureRoboImage
@@ -25,6 +29,7 @@ class P21DoneSnapshotTest {
     private fun capture(
         night: Boolean,
         multi: Boolean,
+        isMistake: Boolean = true,
     ) {
         composeTestRule.setContent {
             val base = LocalConfiguration.current
@@ -35,6 +40,7 @@ class P21DoneSnapshotTest {
                 ChenYuBangTheme(darkTheme = night) {
                     P21DoneScreen(
                         idioms = if (multi) MULTI else SINGLE,
+                        isMistake = isMistake,
                         onOpenIdiom = {},
                         onOpenMistakes = {},
                         onContinue = {},
@@ -43,6 +49,37 @@ class P21DoneSnapshotTest {
             }
         }
         composeTestRule.onRoot().captureRoboImage()
+    }
+
+    /** C09：多归属只显首条 + N，未标错整行不渲染「去错题本」。 */
+    @Test
+    fun multiAttributionShowsFirstAndCountAndMistakeButtonForMistake() {
+        composeTestRule.setContent {
+            P21DoneScreen(
+                idioms = MULTI,
+                isMistake = true,
+                onOpenIdiom = {},
+                onOpenMistakes = {},
+                onContinue = {},
+            )
+        }
+        composeTestRule.onNodeWithText("归到了 别出心裁 等 3 个成语下").assertIsDisplayed()
+        composeTestRule.onNodeWithText("去错题本").assertIsDisplayed()
+    }
+
+    @Test
+    fun multiAttributionHidesMistakeButtonWhenNotMistake() {
+        composeTestRule.setContent {
+            P21DoneScreen(
+                idioms = MULTI,
+                isMistake = false,
+                onOpenIdiom = {},
+                onOpenMistakes = {},
+                onContinue = {},
+            )
+        }
+        composeTestRule.onNodeWithText("归到了 别出心裁 等 3 个成语下").assertIsDisplayed()
+        composeTestRule.onAllNodesWithText("去错题本").assertCountEquals(0)
     }
 
     @Test
@@ -56,6 +93,19 @@ class P21DoneSnapshotTest {
 
     @Test
     fun multiAttributionDark() = capture(night = true, multi = true)
+
+    /** C09：未标错题隐藏「去错题本」，新增基线不覆盖旧图。 */
+    @Test
+    fun unmarkedSingleLight() = capture(night = false, multi = false, isMistake = false)
+
+    @Test
+    fun unmarkedSingleDark() = capture(night = true, multi = false, isMistake = false)
+
+    @Test
+    fun unmarkedMultiLight() = capture(night = false, multi = true, isMistake = false)
+
+    @Test
+    fun unmarkedMultiDark() = capture(night = true, multi = true, isMistake = false)
 
     private companion object {
         val SINGLE = listOf(IdiomRef("id-anbu", "按部就班"))

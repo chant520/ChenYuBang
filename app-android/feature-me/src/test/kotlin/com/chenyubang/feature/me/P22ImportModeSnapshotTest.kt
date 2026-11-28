@@ -4,8 +4,12 @@ import android.content.res.Configuration
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import com.chenyubang.core.ui.ChenYuBangTheme
 import com.github.takahirom.roborazzi.captureRoboImage
@@ -28,12 +32,17 @@ class P22ImportModeSnapshotTest {
     @get:Rule
     val composeTestRule = createComposeRule()
 
-    private fun captureSheet(night: Boolean) {
+    private fun captureSheet(
+        night: Boolean,
+        confirmOverwrite: Boolean = false,
+    ) {
         composeTestRule.setContent {
             val config = nightConfig(night)
             CompositionLocalProvider(LocalConfiguration provides config) {
                 ChenYuBangTheme(darkTheme = night) {
-                    P22ImportModeSheetContent()
+                    P22ImportModeSheetContent(
+                        initialConfirmOverwrite = confirmOverwrite,
+                    )
                 }
             }
         }
@@ -67,6 +76,26 @@ class P22ImportModeSnapshotTest {
         return config
     }
 
+    /** C05：二次确认列数据范围与自动留底，不编造题库条目数。 */
+    @Test
+    fun overwriteConfirmCopy() {
+        composeTestRule.setContent {
+            P22ImportModeSheetContent(initialConfirmOverwrite = true)
+        }
+        composeTestRule.onNodeWithText("将替换本机错题、录入题、收藏、学习状态。导入前会自动留底，可从留底备份恢复。")
+            .assertIsDisplayed()
+    }
+
+    /** C05：两卡 CTA 逐字按备份恢复口径。 */
+    @Test
+    fun ctaLabels() {
+        composeTestRule.setContent { P22ImportModeSheetContent() }
+        composeTestRule.onAllNodesWithText("用覆盖方式恢复").assertCountEquals(2)
+        composeTestRule.onAllNodesWithText("用合并方式恢复").assertCountEquals(2)
+        composeTestRule.onNodeWithText("会丢现有数据").assertIsDisplayed()
+        composeTestRule.onNodeWithText("保留本机").assertIsDisplayed()
+    }
+
     @Test
     fun p22ImportModeLight() = captureSheet(night = false)
 
@@ -74,6 +103,14 @@ class P22ImportModeSnapshotTest {
     @Config(sdk = [34], qualifiers = "w360dp-h1280dp-night-xhdpi")
     @Test
     fun p22ImportModeDark() = captureSheet(night = true)
+
+    /** C05 新增基线：覆盖二次确认卡，浅深两态；不覆盖旧图。 */
+    @Test
+    fun p22OverwriteConfirmLight() = captureSheet(night = false, confirmOverwrite = true)
+
+    @Config(sdk = [34], qualifiers = "w360dp-h1280dp-night-xhdpi")
+    @Test
+    fun p22OverwriteConfirmDark() = captureSheet(night = true, confirmOverwrite = true)
 
     @Test
     fun importFailLight() = captureImportFail(night = false)

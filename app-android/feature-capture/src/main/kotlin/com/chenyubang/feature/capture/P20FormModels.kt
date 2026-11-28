@@ -75,6 +75,9 @@ data class P20CaptureState(
     val canAdd: Boolean get() = candidates.size < P20Matcher.MAX_CANDIDATES
     val checkedIds: Set<String> get() = checked.map { it.id }.toSet()
     val canSave: Boolean get() = !loading && checked.isNotEmpty() && !form.saving && !form.yearInvalid
+
+    /** C10：空选时保存键仍可点，点击走 saveError 提示而不是静默禁用。 */
+    val canSaveClick: Boolean get() = !loading && !form.saving && !form.yearInvalid
     val showsCheckedChips: Boolean
         get() = checked.size > 1 || checked.any { ref -> candidates.none { it.id == ref.id } }
 }

@@ -312,7 +312,7 @@ extension RouterState {
     }
 
     /// P20 保存成功：记下 user_example / 可选 mistake / 全部归属，进 P21。
-    /// 未标错时 mistakeID 为 nil（P21 仍给「去错题本」去处，只是本题不在错题本里）。
+    /// 未标错时 mistakeID 为 nil（#71 C09：P21 隐藏「去错题本」，本题不进错题本）。
     @discardableResult
     func saved(workflowID: UUID, userExampleID: String, mistakeID: String?, idioms: [SavedIdiom]) -> Bool {
         guard accepts(workflowID, step: .match), validID(userExampleID),

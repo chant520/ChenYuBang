@@ -273,6 +273,8 @@ private struct AppRoutePage: View {
                   !workflow.savedIdioms.isEmpty {
             P21DoneScreen(
                 idioms: workflow.savedIdioms,
+                // #71 C09：是否标错由保存回执传入，未标错时隐藏「去错题本」。
+                isMistake: workflow.savedMistakeID != nil,
                 onOpenIdiom: { id in _ = router.finishCaptureToIdiom(id) },
                 onOpenMistakes: { _ = router.finishCapture() },
                 onContinue: { _ = router.continueCapture() }

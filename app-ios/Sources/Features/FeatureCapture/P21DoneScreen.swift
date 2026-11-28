@@ -4,23 +4,27 @@ import CangyuDesignSystem
 import CangyuTokens
 
 /// P21 保存成功（信息架构 v1.4 P21 / 高保真稿 C P21 1014–1062 行）：
-/// 告知已存入我的题库与归属，给出三个下一步去处；纯过渡页，无返回。
-/// 多条归属按候选顺序以「、」连接；「去成语详情」由路由取第一条。
+/// 告知已存入我的题库与归属，给出下一步去处；纯过渡页，无返回。
+/// 是否标错题由调用方传入：未标错题不进错题本，隐藏「去错题本」（#71 C09）。
+/// 多归属写「归到了 X 等 N 个成语下」；「去成语详情」由路由取第一条。
 struct P21DoneScreen: View {
     @Environment(\.colorScheme) private var colorScheme
 
     private let idioms: [SavedIdiom]
+    private let isMistake: Bool
     private let onOpenIdiom: (String) -> Void
     private let onOpenMistakes: () -> Void
     private let onContinue: () -> Void
 
     init(
         idioms: [SavedIdiom],
+        isMistake: Bool,
         onOpenIdiom: @escaping (String) -> Void,
         onOpenMistakes: @escaping () -> Void,
         onContinue: @escaping () -> Void
     ) {
         self.idioms = idioms
+        self.isMistake = isMistake
         self.onOpenIdiom = onOpenIdiom
         self.onOpenMistakes = onOpenMistakes
         self.onContinue = onContinue
@@ -48,7 +52,10 @@ struct P21DoneScreen: View {
             .padding(.top, 26)
 
             HStack(spacing: Tokens.Space.lmetaGap) {
-                CButton(text: "去错题本", variant: .ghost, action: onOpenMistakes)
+                // #71 C09：未标错题不进错题本，不给出错去处。
+                if isMistake {
+                    CButton(text: "去错题本", variant: .ghost, action: onOpenMistakes)
+                }
                 CButton(text: "继续录下一题", variant: .ghost, action: onContinue)
             }
             .padding(.top, Tokens.Space.ghostY)
@@ -66,18 +73,26 @@ struct P21DoneScreen: View {
         .background(colors.page)
     }
 
-    private var ownershipText: String {
-        "这道题归到了 \(idioms.map(\.word).joined(separator: "、")) 下"
+    private var ownershipText: String { Self.ownershipText(for: idioms) }
+
+    /// #71 C09：多归属写「归到了 X 等 N 个成语下」，单归属保持原句。
+    static func ownershipText(for idioms: [SavedIdiom]) -> String {
+        guard let first = idioms.first else { return "" }
+        return idioms.count > 1
+            ? "归到了 \(first.word) 等 \(idioms.count) 个成语下"
+            : "这道题归到了 \(first.word) 下"
     }
 
-    /// 归属句：成语名用 text 加粗，其余 text2；拼接 Text 保留行内加粗与换行。
+    /// 归属句：首个成语名用 text 加粗，其余 text2；拼接 Text 保留行内加粗与换行。
     private func ownershipLine(_ colors: TokenColors) -> some View {
-        (
-            Text("这道题归到了 ")
-                + Text(idioms.map(\.word).joined(separator: "、"))
+        let many = idioms.count > 1
+        let first = idioms.first?.word ?? ""
+        return (
+            Text(many ? "归到了 " : "这道题归到了 ")
+                + Text(first)
                 .fontWeight(.semibold)
                 .foregroundColor(colors.text)
-                + Text(" 下")
+                + Text(many ? " 等 \(idioms.count) 个成语下" : " 下")
         )
         .font(.system(size: Tokens.Font.n12))
         .foregroundColor(colors.text2)

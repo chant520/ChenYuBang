@@ -73,7 +73,9 @@ internal fun P23ClearDialogContent(
             CLabel("会清空")
             Spacer(Modifier.size(Tokens.Space.lsubTop.dp))
             Text(
-                text = "错题 ${state.mistakes} 道 · 录入题 ${state.userExamples} 条 · 收藏 ${state.favorites} 个 · 学习状态",
+                text =
+                    "错题 ${state.mistakes} 道 · 收藏 ${state.favorites} 个 · " +
+                        "已学成语 ${state.learned} 个 · 待复习 ${state.pending} 条",
                 color = colors.text2,
                 fontSize = Tokens.FontRole.body.sp,
             )

@@ -111,6 +111,15 @@ class P10UserExampleSnapshotTest {
     @Test
     fun plainDetailDark() = capture(base(isMistake = false), night = true)
 
+    /** B01：遮罩态整页帧，答案卡（含错因/标签）整卡不渲染；与 blocksLight 逐项对照。 */
+    @Config(sdk = [34], qualifiers = "w360dp-h1800dp-xhdpi")
+    @Test
+    fun blocksMaskedLight() = capture(base(), night = false, fullPage = true)
+
+    @Config(sdk = [34], qualifiers = "w360dp-h1800dp-xhdpi")
+    @Test
+    fun blocksMaskedDark() = capture(base(), night = true, fullPage = true)
+
     /** 自然高度整页帧：高视口 qualifier 保证长页不被 812dp 截断，拍到 ⑤–⑩ 与底部删除行。 */
     @Config(sdk = [34], qualifiers = "w360dp-h1800dp-xhdpi")
     @Test

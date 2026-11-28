@@ -147,7 +147,7 @@ class RouterStateTest {
                     IdiomRef("first-idiom-id", "按部就班"),
                     IdiomRef("second-idiom-id", "别出心裁"),
                 )
-            val done = flow.captureSaved("saved-ue-id", savedIdioms)
+            val done = flow.captureSaved("saved-ue-id", savedIdioms, isMistake = true)
             assertEquals(Route.Done, done.current.route)
             assertEquals(source.stack, done.cancelCapture().stack)
             assertEquals(savedIdioms, done.capturedIdioms)
@@ -168,7 +168,7 @@ class RouterStateTest {
                 .nextCapture()
                 .nextCapture()
                 .attachOcrText(OcrDraft(stem = "题干", options = listOf("甲")))
-        val done = match.captureSaved("saved-id", listOf(IdiomRef("idiom-id", "按部就班")))
+        val done = match.captureSaved("saved-id", listOf(IdiomRef("idiom-id", "按部就班")), isMistake = true)
         assertEquals(1, done.contentRevision)
         assertEquals(2, done.bumpContentRevision().contentRevision)
     }
@@ -182,7 +182,7 @@ class RouterStateTest {
         assertEquals(Route.Match, match.current.route)
         assertTrue(systemBackEnabled(match))
 
-        val done = match.captureSaved("saved-id", listOf(IdiomRef("idiom-id", "按部就班")))
+        val done = match.captureSaved("saved-id", listOf(IdiomRef("idiom-id", "按部就班")), isMistake = true)
         assertEquals(Route.Done, done.current.route)
         assertFalse(systemBackEnabled(done))
         // P21 只能通过三个去处离开；系统返回键在 Done 不触发 back()。
@@ -218,7 +218,7 @@ class RouterStateTest {
 
         val again =
             first
-                .captureSaved("ue-same-photo", listOf(IdiomRef("idiom-id", "按部就班")))
+                .captureSaved("ue-same-photo", listOf(IdiomRef("idiom-id", "按部就班")), isMistake = true)
                 .captureDestination(Route.Camera)
         val second = shoot(again)
 
@@ -228,6 +228,24 @@ class RouterStateTest {
         assertEquals(first.captureCropPath, second.captureCropPath)
         assertEquals(first.captureDraft, second.captureDraft)
         assertNotEquals(first.current.instance, second.current.instance)
+    }
+
+    /** C09：标错状态随保存进入 P21，取消录题即清空，供 P21 决定「去错题本」显隐。 */
+    @Test
+    fun savedMistakeFlagFlowsToDoneAndClearsOnCancel() {
+        val marked =
+            RouterState(tab = AppTab.Mistake)
+                .startCapture().nextCapture().nextCapture().nextCapture()
+                .captureSaved("ue-marked", listOf(IdiomRef("idiom-id", "按部就班")), isMistake = true)
+        assertTrue(marked.capturedIsMistake)
+        assertEquals(Route.Done, marked.current.route)
+        assertFalse(marked.cancelCapture().capturedIsMistake)
+
+        val unmarked =
+            RouterState(tab = AppTab.Mistake)
+                .startCapture().nextCapture().nextCapture().nextCapture()
+                .captureSaved("ue-plain", listOf(IdiomRef("idiom-id", "按部就班")), isMistake = false)
+        assertFalse(unmarked.capturedIsMistake)
     }
 
     @Test
@@ -324,8 +342,21 @@ class RouterStateTest {
         assertEquals(1, returned.stack.size)
         assertEquals(1, returned.rootTopEpoch[AppTab.Mistake])
         val flow = otherTab.back().startCapture().nextCapture().nextCapture().nextCapture()
-        val done = flow.captureSaved("saved-id", listOf(IdiomRef("idiom-id", "按部就班")))
+        val done = flow.captureSaved("saved-id", listOf(IdiomRef("idiom-id", "按部就班")), isMistake = true)
         assertEquals(1, done.captureDestination(Route.Mistakes).stack.size)
+    }
+
+    /** B02/C06：P13 次级「清空数据」入口只弹 P23 对话框，不动栈；收起后原样回到 P13。 */
+    @Test
+    fun clearEntryFromMePresentsP23DialogAndDismissesInPlace() {
+        val me = RouterState(tab = AppTab.Me)
+        val clear = me.present(Route.Clear)
+        assertEquals(Route.Clear, clear.modal)
+        assertEquals(Presentation.Dialog, clear.modal!!.presentation)
+        assertEquals(me.stack, clear.stack)
+        assertFalse(clear.showFab)
+        assertEquals(me, clear.dismissModal())
+        assertTrue(me.showTabs)
     }
 
     @Test
@@ -371,7 +402,7 @@ class RouterStateTest {
         assertEquals(MistakeViewMode.ByTime, time.selectTab(AppTab.Idiom).goToMistakes().mistakesView)
         val done =
             time.startCapture().nextCapture().nextCapture().nextCapture()
-                .captureSaved("saved-id", listOf(IdiomRef("idiom-id", "按部就班")))
+                .captureSaved("saved-id", listOf(IdiomRef("idiom-id", "按部就班")), isMistake = true)
         assertEquals(MistakeViewMode.ByTime, done.captureDestination(Route.Mistakes).mistakesView)
     }
 

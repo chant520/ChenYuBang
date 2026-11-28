@@ -35,6 +35,7 @@ import com.chenyubang.core.ui.tokens.Tokens
 @Composable
 fun P21DoneScreen(
     idioms: List<IdiomRef>,
+    isMistake: Boolean,
     onOpenIdiom: () -> Unit,
     onOpenMistakes: () -> Unit,
     onContinue: () -> Unit,
@@ -85,27 +86,39 @@ fun P21DoneScreen(
                 textAlign = TextAlign.Center,
             )
         }
-        CButton("去成语详情", onOpenIdiom, Modifier.fillMaxWidth())
-        CButton("去错题本", onOpenMistakes, Modifier.fillMaxWidth(), CButtonVariant.Ghost)
-        CButton("继续录下一题", onContinue, Modifier.fillMaxWidth(), CButtonVariant.Ghost)
-        Text(
-            "只存在本机，不会上传",
-            color = colors.text3,
-            fontSize = Tokens.FontRole.caption.sp,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.fillMaxWidth().padding(bottom = Tokens.Space.fabBottom.dp),
-        )
+        P21Actions(isMistake, onOpenIdiom, onOpenMistakes, onContinue)
     }
 }
 
-/** 一条直显；多条按 checkedIdioms 顺序以「、」连接。 */
+@Composable
+private fun P21Actions(
+    isMistake: Boolean,
+    onOpenIdiom: () -> Unit,
+    onOpenMistakes: () -> Unit,
+    onContinue: () -> Unit,
+) {
+    val colors = if (isSystemInDarkTheme()) Tokens.Dark else Tokens.Light
+    CButton("去成语详情", onOpenIdiom, Modifier.fillMaxWidth())
+    // C09：未标错题不进错题本，隐藏入口而不是置灰。
+    if (isMistake) {
+        CButton("去错题本", onOpenMistakes, Modifier.fillMaxWidth(), CButtonVariant.Ghost)
+    }
+    CButton("继续录下一题", onContinue, Modifier.fillMaxWidth(), CButtonVariant.Ghost)
+    Text(
+        "只存在本机，不会上传",
+        color = colors.text3,
+        fontSize = Tokens.FontRole.caption.sp,
+        textAlign = TextAlign.Center,
+        modifier = Modifier.fillMaxWidth().padding(bottom = Tokens.Space.fabBottom.dp),
+    )
+}
+
+/** 一条直显；多条取首条 + N 个成语（C09：不拼全串）。 */
 internal fun attribution(idioms: List<IdiomRef>): String =
-    if (idioms.isEmpty()) {
-        ""
-    } else if (idioms.size == 1) {
-        "这道题归到了 ${idioms.single().word} 下"
-    } else {
-        "这道题归到了\n${idioms.joinToString("、") { it.word }} 下"
+    when {
+        idioms.isEmpty() -> ""
+        idioms.size == 1 -> "这道题归到了 ${idioms.single().word} 下"
+        else -> "归到了 ${idioms.first().word} 等 ${idioms.size} 个成语下"
     }
 
 private const val SUCCESS_ICON_SIZE = 64

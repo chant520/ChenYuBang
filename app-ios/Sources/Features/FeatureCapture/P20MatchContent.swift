@@ -83,7 +83,8 @@ public struct P20MatchContent: View {
                         }
                         CButton(
                             text: "保存到我的题库",
-                            enabled: state.canSave,
+                            // #71 C10：空选仍可点，由页面层给「请至少选择一条归属」提示并阻断。
+                            enabled: state.canAttemptSave,
                             loading: state.form.saving,
                             action: actions.onSave
                         )
@@ -148,6 +149,11 @@ public struct P20MatchContent: View {
     private var candidateCard: some View {
         CCard {
             CLabel("系统匹配的成语候选")
+            // #71 C10：候选区常驻防呆说明，与空选提示分开（提示只在点保存后出现）。
+            Text(P20Matcher.atLeastOneHint)
+                .font(.system(size: Tokens.Font.n11))
+                .foregroundStyle(colors.text3)
+                .padding(.top, Tokens.Space.lmetaTop)
             if state.loading {
                 Text("正在匹配…")
                     .font(.system(size: Tokens.Font.n12))
@@ -269,7 +275,7 @@ public struct P20MatchContent: View {
 
     private var disabledHints: String {
         var hints: [String] = []
-        if !state.hasChecked { hints.append(P20Matcher.atLeastOne) }
+        // 空选口径已由候选区常驻说明承担，此处不再重复（#71 C10）。
         if !state.canCycle { hints.append(P20Matcher.noMoreCandidates) }
         if !state.canAdd { hints.append(P20Matcher.candidateLimit) }
         return hints.joined(separator: "；")

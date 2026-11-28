@@ -85,7 +85,8 @@ public struct P20MatchScreen: View {
     private func save() {
         let state = model.state
         guard state.hasChecked else {
-            model.showInfo(P20Matcher.atLeastOne)
+            // #71 C10：空选点保存给「请至少选择一条归属」提示并阻断，不落库。
+            model.showInfo(P20Matcher.saveAtLeastOne)
             return
         }
         guard FileManager.default.fileExists(atPath: imageURL.path) else {

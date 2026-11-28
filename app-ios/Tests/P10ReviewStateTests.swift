@@ -185,6 +185,46 @@ final class P10ReviewStateTests: XCTestCase {
         XCTAssertNil(model.state.issue)
     }
 
+    /// #71 B01：遮罩态隐藏答案卡的状态机——默认遮住、显示后展开、重做对答案前复遮。
+    func testAnswerHiddenGateFollowsRevealAndReroll() async throws {
+        let reader = StubUserExampleReader()
+        reader.detail = makeDetail()
+        let model = try makeModel(reader, StubMistakeStateWriter())
+        await model.load()
+
+        XCTAssertTrue(model.state.answerHidden)
+        model.toggleAnswer()
+        XCTAssertFalse(model.state.answerHidden)
+
+        model.startReroll()
+        XCTAssertTrue(model.state.answerHidden)
+        model.pick(1)
+        XCTAssertTrue(model.state.answerHidden)
+        model.check()
+        XCTAssertFalse(model.state.answerHidden)
+    }
+
+    /// #71 B01：未标错录入题无遮罩，答案卡按既有口径常显。
+    func testUnmarkedDetailNeverHidesAnswer() {
+        let detail = UserExampleDetail(
+            id: "example-unmarked",
+            stem: "普通录入题",
+            options: ["甲", "乙", "丙", "丁"],
+            myAnswer: "B",
+            isMistake: false,
+            examType: "国考",
+            year: 2026,
+            imagePath: nil,
+            createdAt: "2026-11-25T00:00:00Z",
+            idioms: [LinkedIdiom(id: "idiom-1", word: "按部就班")],
+            mistakeState: nil,
+            mistakeID: nil,
+            reason: nil,
+            tagNames: []
+        )
+        XCTAssertFalse(UserExampleState(loading: false, detail: detail).answerHidden)
+    }
+
     private func makeModel(
         _ reader: StubUserExampleReader,
         _ writer: StubMistakeStateWriter,

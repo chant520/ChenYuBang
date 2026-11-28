@@ -231,7 +231,9 @@ private fun MatchRoute(
                     },
                 ),
             onBack = { onRoute(router.back()) },
-            onSaved = { userExampleId, idioms -> onRoute(router.captureSaved(userExampleId, idioms)) },
+            onSaved = { userExampleId, idioms, isMistake ->
+                onRoute(router.captureSaved(userExampleId, idioms, isMistake))
+            },
         )
     } ?: RoutePlaceholder(router, deps.scope, deps.database, onRoute)
 }
@@ -243,6 +245,7 @@ private fun DoneRoute(
 ) {
     P21DoneScreen(
         idioms = router.capturedIdioms,
+        isMistake = router.capturedIsMistake,
         onOpenIdiom = { onRoute(router.captureDestination(Route.Idiom)) },
         onOpenMistakes = { onRoute(router.captureDestination(Route.Mistakes)) },
         onContinue = { onRoute(router.captureDestination(Route.Camera)) },

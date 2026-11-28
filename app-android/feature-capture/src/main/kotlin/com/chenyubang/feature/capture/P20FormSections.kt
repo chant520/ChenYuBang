@@ -60,6 +60,13 @@ internal fun CandidateCard(
 ) {
     CCard {
         CLabel("系统匹配的成语候选")
+        // C10：常驻说明，不随勾选状态/加载态消失。
+        Text(
+            P20Matcher.AT_LEAST_ONE,
+            color = colors.text3,
+            fontSize = Tokens.FontRole.caption.sp,
+            modifier = Modifier.padding(top = Tokens.Space.lsubTop.dp),
+        )
         Spacer(Modifier.height(Tokens.Space.lmetaTop.dp))
         when {
             state.loading -> Text("正在匹配…", color = colors.text3, fontSize = Tokens.FontRole.supporting.sp)
@@ -123,7 +130,6 @@ internal fun CandidateRows(
     // 动态可达提示（加一个满 50 上限、全库耗尽）；CBar 只留保存失败等需确认信息。
     val hints =
         buildList {
-            if (!state.canSave && !state.loading) add(P20Matcher.AT_LEAST_ONE)
             if (!state.canCycle) add(P20Matcher.NO_MORE_CANDIDATES)
             state.candidateHint?.let { add(it) }
         }.distinct()

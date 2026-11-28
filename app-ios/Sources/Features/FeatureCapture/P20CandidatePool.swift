@@ -79,6 +79,9 @@ public enum P20Matcher {
     public static let noText = "（无识别文字）"
     public static let readFailed = "题库读取失败，请重试"
     public static let atLeastOne = "至少保留一条归属"
+    /// #71 C10：候选区常驻防呆说明与空选保存提示，逐字按拍板口径。
+    public static let atLeastOneHint = "至少选一条，可多选"
+    public static let saveAtLeastOne = "请至少选择一条归属"
     public static let tagRule = "标签需为 1–8 个字"
     public static let emptyStem = "题干为空，请返回识别结果补字后再保存"
     public static let noImage = "原图缺失，请返回重拍"
