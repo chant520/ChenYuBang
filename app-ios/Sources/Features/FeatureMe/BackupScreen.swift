@@ -234,18 +234,6 @@ public struct ImportModeSheet: View {
         inProgress: Bool,
         error: String?,
         onStart: @escaping () -> Bool,
-        onFinish: @escaping (Result<String, Phase4MessageError>) -> Void
-    ) {
-        self.init(backup: backup, service: service, inProgress: inProgress, error: error,
-                  onStart: onStart, onFinish: onFinish, initialConfirmingReplace: false)
-    }
-
-    init(
-        backup: ValidatedBackup,
-        service: BackupService,
-        inProgress: Bool,
-        error: String?,
-        onStart: @escaping () -> Bool,
         onFinish: @escaping (Result<String, Phase4MessageError>) -> Void,
         initialConfirmingReplace: Bool = false
     ) {
