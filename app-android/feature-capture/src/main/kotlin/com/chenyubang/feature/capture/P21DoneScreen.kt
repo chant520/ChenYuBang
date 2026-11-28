@@ -104,13 +104,28 @@ private fun P21Actions(
         CButton("去错题本", onOpenMistakes, Modifier.fillMaxWidth(), CButtonVariant.Ghost)
     }
     CButton("继续录下一题", onContinue, Modifier.fillMaxWidth(), CButtonVariant.Ghost)
-    Text(
-        "只存在本机，不会上传",
-        color = colors.text3,
-        fontSize = Tokens.FontRole.caption.sp,
-        textAlign = TextAlign.Center,
-        modifier = Modifier.fillMaxWidth().padding(bottom = Tokens.Space.fabBottom.dp),
-    )
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .padding(bottom = Tokens.Space.fabBottom.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(Tokens.Space.lt1Gap.dp),
+    ) {
+        Text(
+            "只存在本机，不会上传",
+            color = colors.text3,
+            fontSize = Tokens.FontRole.caption.sp,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.fillMaxWidth(),
+        )
+        Text(
+            "在成语详情里可随时增删这道题的归属",
+            color = colors.text3,
+            fontSize = Tokens.FontRole.caption.sp,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.fillMaxWidth(),
+        )
+    }
 }
 
 /** 一条直显；多条取首条 + N 个成语（C09：不拼全串）。 */

@@ -79,4 +79,9 @@ final class P21DoneSnapshotTests: XCTestCase {
         XCTAssertEqual(P21DoneScreen.ownershipText(for: single), "这道题归到了 按部就班 下")
         XCTAssertEqual(P21DoneScreen.ownershipText(for: multiple), "归到了 按部就班 等 2 个成语下")
     }
+
+    /// 文案断言：归属轻提示逐字按 2026-11-29 拍板口径。
+    func testOwnershipHintCopyMatchesApprovedWording() {
+        XCTAssertEqual(P21DoneScreen.ownershipHint, "在成语详情里可随时增删这道题的归属")
+    }
 }

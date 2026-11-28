@@ -131,12 +131,12 @@ private fun reviewQueueEmpty(
     val single = state.scopeIdiomId != null
     CEmptyState(
         title = if (single) "这个成语下没有待复习的错题" else "今天没有待复习的错题",
-        // 副文案逐字取高保真 D 组空态整句（2026-11-23 拍板：空态全按稿 D）。
+        // 副文案按 2026-11-29 文案对齐拍板逐字落地，屏内不留实现术语。
         description =
             if (single) {
-                "这个入口正常是灰的；直接进来时走这条兜底。可以回成语详情看它的真题。"
+                "这个成语下暂时没有需要复习的题，可以回成语详情看看它的相关题目"
             } else {
-                "MVP 不做记忆算法：待复习按最近录入优先排序，队列清空后这里就是空的。"
+                "当前按最近录入顺序安排复习，清空后这里就是空的"
             },
         actionText = if (single) "回成语详情" else "回错题本",
         onAction = onBackToSource,
