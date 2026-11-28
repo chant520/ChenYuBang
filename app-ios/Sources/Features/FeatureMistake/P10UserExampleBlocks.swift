@@ -35,7 +35,8 @@ public struct P10UserExampleBlocks: View {
             }
             sourceCard
             idiomCard
-            answerCard
+            // #71 B01：遮罩态隐藏整张答案卡，点「显示答案」后才展开（遮罩态屏幕无正确答案文本）。
+            if !state.answerHidden { answerCard }
             // ⑩：仅标错录入题显示手动两态切换；不新增红动作。
             if state.isMistake {
                 reviewStateCard
@@ -49,7 +50,7 @@ public struct P10UserExampleBlocks: View {
     }
 
     /// ⑤：答案遮罩行（规范 5.x `.maskrow`：底 inputbg、1px line、圆角 5、内边距 11×12）。
-    /// 本版正确答案无来源，遮罩盖的是 ⑨ 的「我的答案」（信息架构 v1.4 版内修订第 ③ 条）。
+    /// #71 B01：遮罩态整张 ⑨ 答案卡隐藏，点「显示答案」后才展开；重做态对答案前同样遮住。
     private var maskRow: some View {
         HStack(spacing: Tokens.Space.lmetaGap) {
             Text(state.answerHidden ? "答案已遮住" : "答案已显示")
@@ -156,7 +157,7 @@ public struct P10UserExampleBlocks: View {
         }
     }
 
-    /// ⑨：我的答案（标错的受 ⑤ 遮罩控制）、错因与自定义标签（未标错的不填这两项）。
+    /// ⑨：我的答案、错因与自定义标签；遮罩态整卡不渲染，展开后才可见（#71 B01）。
     private var answerCard: some View {
         CCard(soft: true) {
             CLabel("我的答案与错因")
@@ -182,11 +183,8 @@ public struct P10UserExampleBlocks: View {
         }
     }
 
-    /// 遮罩生效时 ⑨ 的答案不外泄，只写「已遮住」；未填答案走「暂无」占位。
+    /// 未填答案走「暂无」占位；遮罩态本卡不渲染（见 body）。
     private var answerText: String {
-        if state.answerHidden {
-            return "已遮住"
-        }
         let answer = detail.myAnswer?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
         return answer.isEmpty ? MistakeBrowse.placeholder : answer
     }

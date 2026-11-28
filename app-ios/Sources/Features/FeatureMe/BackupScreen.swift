@@ -218,6 +218,8 @@ private func backupImportUserMessage(for error: Error) -> String {
 
 public struct ImportModeSheet: View {
     @Environment(\.colorScheme) private var colorScheme
+    /// #71 C05：覆盖恢复的二次确认态；点「用覆盖方式恢复」后进入，取消可退回选方式。
+    @State private var confirmingReplace: Bool
 
     private let backup: ValidatedBackup
     private let service: BackupService
@@ -232,7 +234,8 @@ public struct ImportModeSheet: View {
         inProgress: Bool,
         error: String?,
         onStart: @escaping () -> Bool,
-        onFinish: @escaping (Result<String, Phase4MessageError>) -> Void
+        onFinish: @escaping (Result<String, Phase4MessageError>) -> Void,
+        initialConfirmingReplace: Bool = false
     ) {
         self.backup = backup
         self.service = service
@@ -240,49 +243,17 @@ public struct ImportModeSheet: View {
         self.error = error
         self.onStart = onStart
         self.onFinish = onFinish
+        _confirmingReplace = State(initialValue: initialConfirmingReplace)
     }
 
     public var body: some View {
         let colors = CangyuTheme.colors(for: colorScheme)
         VStack(alignment: .leading, spacing: Tokens.Space.block) {
-            Button { importBackup(.replace) } label: {
-                CCard(soft: true) {
-                    HStack {
-                        Text("覆盖")
-                            .font(.system(size: Tokens.Font.n13, weight: .semibold))
-                            .foregroundStyle(colors.text)
-                        Spacer()
-                        CBadge(text: "会丢现有数据", kind: .error)
-                    }
-                    Text("用备份文件替换本机现有记录。本机现在的错题、录入题、收藏、学习状态都会被清掉，之后无法找回。")
-                        .font(.system(size: Tokens.Font.n13))
-                        .cLineHeight(1.7, size: Tokens.Font.n13)
-                        .foregroundStyle(colors.text2)
-                        .padding(.top, Tokens.Space.lsubTop)
-                }
+            if confirmingReplace {
+                replaceConfirmCard(colors)
+            } else {
+                modeCards(colors)
             }
-            .buttonStyle(CPressDimStyle())
-            .disabled(inProgress)
-
-            Button { importBackup(.merge) } label: {
-                CCard(soft: true) {
-                    HStack {
-                        Text("合并")
-                            .font(.system(size: Tokens.Font.n13, weight: .semibold))
-                            .foregroundStyle(colors.text)
-                        Spacer()
-                        CTag(text: "保留本机", style: .solid)
-                    }
-                    Text("把文件里的记录并入本机，同一道题以本机记录为准，重复的不会叠加。")
-                        .font(.system(size: Tokens.Font.n13))
-                        .cLineHeight(1.7, size: Tokens.Font.n13)
-                        .foregroundStyle(colors.text2)
-                        .padding(.top, Tokens.Space.lsubTop)
-                }
-            }
-            .buttonStyle(CPressDimStyle())
-            .disabled(inProgress)
-
             if inProgress {
                 CBar(kind: .info, title: Phase4Copy.importBusy)
             }
@@ -292,6 +263,71 @@ public struct ImportModeSheet: View {
         }
         .accessibilityLabel("这份备份包含 \(backup.counts.mistakes) 条错题、"
             + "\(backup.counts.userExamples) 条录入题、\(backup.counts.reviews) 条复习记录")
+    }
+
+    /// #71 C05：两卡为可点 CTA——覆盖先入二次确认、合并直接恢复；原真实语义文案保留。
+    @ViewBuilder
+    private func modeCards(_ colors: TokenColors) -> some View {
+        Button { confirmingReplace = true } label: {
+            CCard(soft: true) {
+                HStack {
+                    Text("用覆盖方式恢复")
+                        .font(.system(size: Tokens.Font.n13, weight: .semibold))
+                        .foregroundStyle(colors.text)
+                    Spacer()
+                    CBadge(text: "会丢现有数据", kind: .error)
+                }
+                Text("用备份文件替换本机现有记录。本机现在的错题、录入题、收藏、学习状态都会被清掉，之后无法找回。")
+                    .font(.system(size: Tokens.Font.n13))
+                    .cLineHeight(1.7, size: Tokens.Font.n13)
+                    .foregroundStyle(colors.text2)
+                    .padding(.top, Tokens.Space.lsubTop)
+            }
+        }
+        .buttonStyle(CPressDimStyle())
+        .disabled(inProgress)
+
+        Button { importBackup(.merge) } label: {
+            CCard(soft: true) {
+                HStack {
+                    Text("用合并方式恢复")
+                        .font(.system(size: Tokens.Font.n13, weight: .semibold))
+                        .foregroundStyle(colors.text)
+                    Spacer()
+                    CTag(text: "保留本机", style: .solid)
+                }
+                Text("把文件里的记录并入本机，同一道题以本机记录为准，重复的不会叠加。")
+                    .font(.system(size: Tokens.Font.n13))
+                    .cLineHeight(1.7, size: Tokens.Font.n13)
+                    .foregroundStyle(colors.text2)
+                    .padding(.top, Tokens.Space.lsubTop)
+            }
+        }
+        .buttonStyle(CPressDimStyle())
+        .disabled(inProgress)
+    }
+
+    /// #71 C05：二次确认只列数据范围与自动留底，不编造题库条目数，严禁「用户数据不受影响」。
+    static func replaceConfirmText() -> String {
+        "将替换本机错题、录入题、收藏、学习状态。导入前会自动留底，可从留底备份恢复。"
+    }
+
+    @ViewBuilder
+    private func replaceConfirmCard(_ colors: TokenColors) -> some View {
+        CCard(soft: true) {
+            CLabel("确认覆盖恢复")
+            Text(Self.replaceConfirmText())
+                .font(.system(size: Tokens.Font.n13))
+                .cLineHeight(1.7, size: Tokens.Font.n13)
+                .foregroundStyle(colors.text2)
+                .padding(.top, Tokens.Space.lsubTop)
+        }
+        HStack(spacing: Tokens.Space.lmetaGap) {
+            CButton(text: "取消", variant: .ghost, enabled: !inProgress) { confirmingReplace = false }
+            CButton(text: "确认覆盖恢复", variant: .dangerFilled, enabled: !inProgress) {
+                importBackup(.replace)
+            }
+        }
     }
 
     private func importBackup(_ mode: BackupImportMode) {

@@ -282,16 +282,43 @@ final class P20MatchModelTests: XCTestCase {
         XCTAssertNil(model.state.info)
     }
 
-    private func tier(of id: String, in state: P20MatchState) -> MatchTier? {
-        state.candidates.first { $0.id == id }?.tier
+    /// #71 C10：空选时保存入口仍可点（用于提示），业务保存门保持阻断。
+    func testEmptySelectionBlocksSaveButAllowsAttempt() {
+        let model = P20MatchModel()
+        model.bootstrap(text: "今天天气不错，我们出去散步吧。", idioms: sampleIdioms)
+        XCTAssertTrue(model.state.empty)
+        XCTAssertFalse(model.state.hasChecked)
+        XCTAssertFalse(model.state.canSave)
+        XCTAssertTrue(model.state.canAttemptSave)
+
+        model.setManualPicker(visible: true)
+        model.pickManual(id: idBiechu)
+        model.select(id: idBiechu)
+        XCTAssertFalse(model.state.canSave)
+        XCTAssertTrue(model.state.canAttemptSave)
     }
 
-    private func idiom(
-        _ id: String,
-        _ word: String,
-        _ frequency: Int,
-        _ synonyms: String = "[]"
-    ) -> MatchIdiom {
-        MatchIdiom(id: id, word: word, synonyms: synonyms, frequency: frequency)
+}
+
+/// #71 C10：候选区常驻说明与空选保存提示逐字按拍板口径；拆类避免 type_body_length 超标。
+@MainActor
+final class P20MatchCopyTests: XCTestCase {
+    func testAtLeastOneCopyMatchesApprovedWording() {
+        XCTAssertEqual(P20Matcher.atLeastOneHint, "至少选一条，可多选")
+        XCTAssertEqual(P20Matcher.saveAtLeastOne, "请至少选择一条归属")
     }
+}
+
+/// 纯函数测试辅助移出类，避免 type_body_length 超标（SwiftLint §type_body_length）。
+private func tier(of id: String, in state: P20MatchState) -> MatchTier? {
+    state.candidates.first { $0.id == id }?.tier
+}
+
+private func idiom(
+    _ id: String,
+    _ word: String,
+    _ frequency: Int,
+    _ synonyms: String = "[]"
+) -> MatchIdiom {
+    MatchIdiom(id: id, word: word, synonyms: synonyms, frequency: frequency)
 }

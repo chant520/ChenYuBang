@@ -48,6 +48,11 @@ public struct P20MatchState: Equatable {
         !loading && hasChecked && !form.saving && !form.yearInvalid && !form.answerInvalid
     }
 
+    /// #71 C10：保存入口可点条件——字段级非法仍置灰，空选归属可点以触发「请至少选择一条归属」提示。
+    public var canAttemptSave: Bool {
+        !loading && !form.saving && !form.yearInvalid && !form.answerInvalid
+    }
+
     /// 多选或已选项不在当前窗口时，展示「已选归属」标签行，避免窗口切换后丢失可撤销入口。
     public var showsCheckedChips: Bool {
         checked.count > 1 || checked.contains { item in

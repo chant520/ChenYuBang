@@ -54,8 +54,29 @@ final class Phase4SnapshotTests: XCTestCase {
     func testP22BusyDark() throws { try assertImport(dark: true, inProgress: true) }
     func testP22FailureLight() throws { try assertImport(dark: false, error: Phase4Copy.importFailure) }
     func testP22FailureDark() throws { try assertImport(dark: true, error: Phase4Copy.importFailure) }
+    func testP22ReplaceConfirmLight() throws { try assertImport(dark: false, confirmingReplace: true) }
+    func testP22ReplaceConfirmDark() throws { try assertImport(dark: true, confirmingReplace: true) }
+
+    /// #71 C05：覆盖二次确认只列数据范围与自动留底，不编造题库条目数。
+    func testP22ReplaceConfirmCopyMatchesApprovedWording() {
+        let text = ImportModeSheet.replaceConfirmText()
+        XCTAssertEqual(text, "将替换本机错题、录入题、收藏、学习状态。导入前会自动留底，可从留底备份恢复。")
+        XCTAssertFalse(text.contains("题库内容"))
+        XCTAssertFalse(text.contains("不受影响"))
+        XCTAssertFalse(text.contains("丢失错题"))
+    }
+
     func testP23Light() throws { try assertClear(dark: false) }
     func testP23Dark() throws { try assertClear(dark: true) }
+
+    /// #71 B02：P23 四项影响数字文案按拍板口径，学习状态含已学成语与待复习进度。
+    func testP23ImpactCopyMatchesApprovedWording() {
+        let counts = ClearDataCounts(mistakes: 12, userExamples: 4, favorites: 4, learned: 18, pending: 7)
+        XCTAssertEqual(
+            ClearDataSheet.impactText(counts),
+            "错题 12 道 · 收藏 4 个 · 已学成语 18 个 · 待复习 7 条"
+        )
+    }
 
     private func assertBackup(dark: Bool, snapshot: BackupCase = .main,
                               file: StaticString = #filePath, testName: String = #function,
@@ -114,6 +135,7 @@ final class Phase4SnapshotTests: XCTestCase {
     }
 
     private func assertImport(dark: Bool, inProgress: Bool = false, error: String? = nil,
+                              confirmingReplace: Bool = false,
                               file: StaticString = #filePath, testName: String = #function,
                               line: UInt = #line) throws {
         let fixture = try makeFixture()
@@ -123,7 +145,8 @@ final class Phase4SnapshotTests: XCTestCase {
             inProgress: inProgress,
             error: error,
             onStart: { true },
-            onFinish: { _ in }
+            onFinish: { _ in },
+            initialConfirmingReplace: confirmingReplace
         )
         let view = COverlay(style: .sheet, title: "读入这份备份，用哪种方式",
                             description: "两种方式结果不同，选之前看清楚。",

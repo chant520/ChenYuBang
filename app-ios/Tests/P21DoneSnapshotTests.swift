@@ -15,6 +15,7 @@ final class P21DoneSnapshotTests: XCTestCase {
 
     private func assertP21(
         idioms: [SavedIdiom],
+        isMistake: Bool = true,
         dark: Bool,
         file: StaticString = #filePath,
         testName: String = #function,
@@ -22,6 +23,7 @@ final class P21DoneSnapshotTests: XCTestCase {
     ) {
         let view = P21DoneScreen(
             idioms: idioms,
+            isMistake: isMistake,
             onOpenIdiom: { _ in },
             onOpenMistakes: {},
             onContinue: {}
@@ -61,5 +63,20 @@ final class P21DoneSnapshotTests: XCTestCase {
 
     func testMultipleDark() {
         assertP21(idioms: multiple, dark: true)
+    }
+
+    /// #71 C09：未标错不进错题本，新增两帧钉住「去错题本」隐藏。
+    func testUnmarkedSingleLight() {
+        assertP21(idioms: single, isMistake: false, dark: false)
+    }
+
+    func testUnmarkedSingleDark() {
+        assertP21(idioms: single, isMistake: false, dark: true)
+    }
+
+    /// #71 C09：归属文案——单归属原句、多归属「等 N 个成语」。
+    func testOwnershipCopyMatchesApprovedWording() {
+        XCTAssertEqual(P21DoneScreen.ownershipText(for: single), "这道题归到了 按部就班 下")
+        XCTAssertEqual(P21DoneScreen.ownershipText(for: multiple), "归到了 按部就班 等 2 个成语下")
     }
 }

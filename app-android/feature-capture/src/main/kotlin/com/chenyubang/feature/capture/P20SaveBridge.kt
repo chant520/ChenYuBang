@@ -40,7 +40,7 @@ internal suspend fun performSave(
     draft: OcrDraft,
     deps: P20FormDeps,
     model: P20FormViewModel,
-    onSaved: (String, List<IdiomRef>) -> Unit,
+    onSaved: (String, List<IdiomRef>, Boolean) -> Unit,
 ) {
     // 点击时的快照不作落库依据：进入协程后重读，避免 saving 期间的改动落库与界面不一致。
     val current = model.state.value
@@ -49,7 +49,7 @@ internal suspend fun performSave(
     try {
         val saved: SavedCapture = withContext(Dispatchers.IO) { deps.saver.save(buildInput(draft, deps, current)) }
         model.form.setSaveState(saving = false)
-        onSaved(saved.userExampleId, saved.idioms.map { IdiomRef(it.id, it.word) })
+        onSaved(saved.userExampleId, saved.idioms.map { IdiomRef(it.id, it.word) }, saved.mistakeId != null)
     } catch (cancelled: CancellationException) {
         model.form.setSaveState(saving = false)
         throw cancelled

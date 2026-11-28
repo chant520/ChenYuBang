@@ -77,7 +77,8 @@ struct RoutePlaceholderPage: View {
             CButton(text: "成语自测", variant: .ghost) { router.beginSelfTest() }
             CButton(text: "备份与恢复", variant: .ghost) { router.push(.backup) }
             CButton(text: "题库版本", variant: .ghost) { router.push(.pack) }
-            CButton(text: "清空确认", variant: .dangerOutline) { router.openOverlay(.clear) }
+            // #71 B02：次级灰字入口，不强调；点击进入 P23 清空确认弹层。
+            CButton(text: "清空数据", variant: .ghost) { router.openOverlay(.clear) }
         case .backup:
             CButton(text: "导入方式", variant: .ghost) { router.openOverlay(.importMode) }
         case .mistakes:

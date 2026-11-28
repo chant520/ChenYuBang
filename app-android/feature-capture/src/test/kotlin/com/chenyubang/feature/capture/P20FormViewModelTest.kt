@@ -212,6 +212,26 @@ class P20FormViewModelTest {
         assertTrue(model.state.value.form.yearInvalid)
     }
 
+    /** C10：空选仍可点保存，阻断走既有 saveError 通道；常驻说明文案逐字固定。 */
+    @Test
+    fun emptySelectionKeepsSaveClickableAndBlockedBySaveError() {
+        val model = newModel().also { it.candidate.bootstrap("按部就班 墨守成规 别出心裁", sample) }
+        model.candidate.select("id-anbu")
+        assertTrue(model.state.value.checked.isEmpty())
+        assertFalse(model.state.value.canSave)
+        assertTrue(model.state.value.canSaveClick)
+
+        assertEquals("至少选一条，可多选", P20Matcher.AT_LEAST_ONE)
+        model.form.setSaveState(saving = false, error = P20Matcher.NO_ATTRIBUTION)
+        assertEquals("请至少选择一条归属", model.state.value.form.saveError)
+        assertFalse(model.state.value.canSave)
+
+        model.candidate.select("id-biechu")
+        assertTrue(model.state.value.canSave)
+        model.form.setSaveState(saving = false)
+        assertNull(model.state.value.form.saveError)
+    }
+
     @Test
     fun savingStateGatesSaveAndFailureStaysOnPage() {
         val model = newModel().also { it.candidate.bootstrap("按部就班", sample) }

@@ -83,7 +83,7 @@ class P20SaveBridgeTest {
             val draft = OcrDraft("题干", listOf("甲", "乙", "丙", "丁"))
 
             var savedId: String? = null
-            performSave(draft, deps, model) { id, _ -> savedId = id }
+            performSave(draft, deps, model) { id, _, _ -> savedId = id }
             database.close()
 
             assertEquals(listOf("B"), answers)
@@ -146,7 +146,7 @@ class P20SaveBridgeTest {
                     source.absolutePath,
                 )
 
-            performSave(OcrDraft("题干", listOf("甲")), deps, model) { _, _ -> Unit }
+            performSave(OcrDraft("题干", listOf("甲")), deps, model) { _, _, _ -> Unit }
 
             assertTrue(answers.isEmpty())
             assertTrue(model.state.value.form.saving)

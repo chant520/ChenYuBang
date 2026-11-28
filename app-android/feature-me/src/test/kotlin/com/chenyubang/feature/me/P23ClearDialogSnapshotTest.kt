@@ -4,8 +4,10 @@ import android.content.res.Configuration
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithText
 import com.chenyubang.core.ui.ChenYuBangTheme
 import com.github.takahirom.roborazzi.captureRoboImage
 import org.junit.Rule
@@ -52,7 +54,22 @@ class P23ClearDialogSnapshotTest {
         return config
     }
 
-    private fun main() = P23ClearUiState(mistakes = 12, userExamples = 7, favorites = 4)
+    private fun main() = P23ClearUiState(mistakes = 12, userExamples = 7, favorites = 4, learned = 18, pending = 7)
+
+    /** B02/C07：影响卡逐项列出四项数字，与 P13 数据概览一一对应；确认按钮无输入文字步骤。 */
+    @Test
+    fun impactCardListsFourNumbersAndConfirmIsDangerOnly() {
+        composeTestRule.setContent {
+            P23ClearDialogContent(
+                state = P23ClearUiState(mistakes = 12, favorites = 4, learned = 18, pending = 7),
+            )
+        }
+        composeTestRule
+            .onNodeWithText("错题 12 道 · 收藏 4 个 · 已学成语 18 个 · 待复习 7 条")
+            .assertIsDisplayed()
+        composeTestRule.onNodeWithText("确认清空").assertIsDisplayed()
+        composeTestRule.onNodeWithText("取消").assertIsDisplayed()
+    }
 
     @Test
     fun p23ClearDialogLight() = capture(night = false, state = main())

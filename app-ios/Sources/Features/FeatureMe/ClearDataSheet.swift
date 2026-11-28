@@ -34,6 +34,9 @@ public struct ClearDataSheet: View {
     public var body: some View {
         let colors = CangyuTheme.colors(for: colorScheme)
         VStack(alignment: .leading, spacing: Tokens.Space.block) {
+            Text("删除本机全部学习数据，不可恢复")
+                .font(.system(size: Tokens.Font.n115))
+                .foregroundStyle(colors.text3)
             CCard(soft: true) {
                 CLabel("会清空")
                 Text(impactText)
@@ -61,10 +64,15 @@ public struct ClearDataSheet: View {
         .onAppear { loadCounts() }
     }
 
+    /// #71 B02 / C07：四项影响数字——错题 / 收藏 / 已学成语 / 待复习，录入题不单列数字。
+    static func impactText(_ counts: ClearDataCounts) -> String {
+        "错题 \(counts.mistakes) 道 · 收藏 \(counts.favorites) 个 · "
+            + "已学成语 \(counts.learned) 个 · 待复习 \(counts.pending) 条"
+    }
+
     private var impactText: String {
         guard let counts else { return "正在读取学习数据条数" }
-        return "错题 \(counts.mistakes) 道 · 录入题 \(counts.userExamples) 条 · "
-            + "收藏 \(counts.favorites) 个 · 学习状态"
+        return Self.impactText(counts)
     }
 
     private func loadCounts() {

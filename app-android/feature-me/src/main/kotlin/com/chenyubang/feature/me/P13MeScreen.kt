@@ -52,7 +52,8 @@ fun P13MeContent(
             fontSize = Tokens.FontRole.supporting.sp,
             lineHeight = (Tokens.FontRole.supporting * 1.6f).sp,
         )
-        SettingsRow("清空数据", onClick = actions.onClear)
+        // B02/C06：清空数据为次级灰字入口，不强调、不加箭头。
+        SettingsRow("清空数据", onClick = actions.onClear, secondary = true)
         SettingsRow("拍照录题", onClick = actions.onCapture)
     }
 }
@@ -62,6 +63,7 @@ private fun SettingsRow(
     title: String,
     subtitle: String? = null,
     onClick: () -> Unit,
+    secondary: Boolean = false,
 ) {
     val colors = if (isSystemInDarkTheme()) Tokens.Dark else Tokens.Light
     Row(
@@ -73,7 +75,12 @@ private fun SettingsRow(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {
-            Text(title, color = colors.text, fontSize = Tokens.FontRole.itemTitle.sp, fontWeight = FontWeight.W600)
+            Text(
+                title,
+                color = if (secondary) colors.text3 else colors.text,
+                fontSize = Tokens.FontRole.itemTitle.sp,
+                fontWeight = if (secondary) FontWeight.Normal else FontWeight.W600,
+            )
             if (subtitle != null) {
                 Text(
                     subtitle,
@@ -83,6 +90,8 @@ private fun SettingsRow(
                 )
             }
         }
-        CChromeGlyph(CChromeIcon.Chevron, colors.accent, Modifier.padding(start = Tokens.Space.lt1Gap.dp))
+        if (!secondary) {
+            CChromeGlyph(CChromeIcon.Chevron, colors.accent, Modifier.padding(start = Tokens.Space.lt1Gap.dp))
+        }
     }
 }

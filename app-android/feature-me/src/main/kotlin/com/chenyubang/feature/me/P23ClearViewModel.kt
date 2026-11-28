@@ -22,9 +22,20 @@ data class P23ClearUiState(
     val mistakes: Int = 0,
     val userExamples: Int = 0,
     val favorites: Int = 0,
+    /** B02/C07：与 P13 数据概览同源的已学成语、待复习，四项影响数字逐项对应。 */
+    val learned: Int = 0,
+    val pending: Int = 0,
     val clearing: Boolean = false,
     val failed: Boolean = false,
     val cleared: Boolean = false,
+)
+
+private data class ClearCounts(
+    val mistakes: Int,
+    val userExamples: Int,
+    val favorites: Int,
+    val learned: Int,
+    val pending: Int,
 )
 
 /**
@@ -48,13 +59,18 @@ class P23ClearViewModel(
                         val mistakes = scalar(sqlite, "SELECT COUNT(*) FROM mistake")
                         val userExamples = scalar(sqlite, "SELECT COUNT(*) FROM user_example")
                         val favorites = scalar(sqlite, "SELECT COUNT(*) FROM idiom_state WHERE favorite = 1")
-                        Triple(mistakes, userExamples, favorites)
+                        val learned =
+                            scalar(sqlite, "SELECT COUNT(*) FROM idiom_state WHERE status IN ('学过', '已掌握')")
+                        val pending = scalar(sqlite, "SELECT COUNT(*) FROM mistake WHERE state = '待复习'")
+                        ClearCounts(mistakes, userExamples, favorites, learned, pending)
                     }
                 _state.value =
                     _state.value.copy(
-                        mistakes = counts.first,
-                        userExamples = counts.second,
-                        favorites = counts.third,
+                        mistakes = counts.mistakes,
+                        userExamples = counts.userExamples,
+                        favorites = counts.favorites,
+                        learned = counts.learned,
+                        pending = counts.pending,
                     )
             } catch (cancelled: CancellationException) {
                 throw cancelled

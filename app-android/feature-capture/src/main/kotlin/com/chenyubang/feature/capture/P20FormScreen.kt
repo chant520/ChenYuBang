@@ -48,7 +48,7 @@ fun P20FormScreen(
     instance: Long,
     deps: P20FormDeps,
     onBack: () -> Unit,
-    onSaved: (String, List<IdiomRef>) -> Unit,
+    onSaved: (String, List<IdiomRef>, Boolean) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val text = P20Matcher.mergedText(draft)
@@ -77,7 +77,7 @@ private fun buildActions(
     deps: P20FormDeps,
     model: P20FormViewModel,
     onBack: () -> Unit,
-    onSaved: (String, List<IdiomRef>) -> Unit,
+    onSaved: (String, List<IdiomRef>, Boolean) -> Unit,
 ): P20CaptureActions =
     P20CaptureActions(
         onEdit = onBack,
@@ -108,12 +108,14 @@ private fun saveAction(
     deps: P20FormDeps,
     model: P20FormViewModel,
     draft: OcrDraft,
-    onSaved: (String, List<IdiomRef>) -> Unit,
+    onSaved: (String, List<IdiomRef>, Boolean) -> Unit,
 ): () -> Unit =
     {
         val clickSnapshot = model.state.value
         when {
-            !clickSnapshot.canSave -> Unit
+            !clickSnapshot.canSaveClick -> Unit
+            clickSnapshot.checked.isEmpty() ->
+                model.form.setSaveState(saving = false, error = P20Matcher.NO_ATTRIBUTION)
             deps.imagePath.isBlank() -> model.candidate.setInfo(P20Matcher.NO_IMAGE)
             else -> model.viewModelScope.launch { performSave(draft, deps, model, onSaved) }
         }
@@ -161,7 +163,7 @@ internal fun P20FormContent(
                 "保存到我的题库",
                 onClick = actions.onSave,
                 modifier = Modifier.fillMaxWidth(),
-                enabled = state.canSave,
+                enabled = state.canSaveClick,
                 loading = state.form.saving,
             )
         }

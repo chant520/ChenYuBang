@@ -44,6 +44,36 @@ class P10UserExampleViewModelTest {
             reviewState = state,
         )
 
+    /** B01：答案卡只由 answerHidden 门控；遮罩态隐藏、点显示展开，重做/编辑期不可切换。 */
+    @Test
+    fun answerCardHiddenOnLoadUntilToggleAndRelockedDuringRerollOrEdit() =
+        runBlocking {
+            val model =
+                P10UserExampleViewModel(
+                    loadDetail = { detail() },
+                    isImageReadable = { false },
+                )
+            model.load("ue-1")
+            assertTrue(model.state.value.answerHidden)
+            assertTrue(model.state.value.canToggleMask)
+
+            model.toggleAnswer()
+            assertFalse(model.state.value.answerHidden)
+
+            model.startReroll()
+            assertTrue(model.state.value.answerHidden)
+            assertFalse(model.state.value.canToggleMask)
+            model.toggleAnswer()
+            assertTrue(model.state.value.answerHidden)
+
+            model.exitReroll()
+            assertFalse(model.state.value.answerHidden)
+            model.startEdit()
+            assertFalse(model.state.value.canToggleMask)
+            model.toggleAnswer()
+            assertFalse(model.state.value.answerHidden)
+        }
+
     @Test
     fun successfulChangeWritesLatestMistakeReloadsAndNotifies() =
         runBlocking {
