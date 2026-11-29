@@ -98,6 +98,10 @@
 		A00000000000000000000090 /* P04SearchScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000190 /* P04SearchScreen.swift */; };
 		A00000000000000000000091 /* ExampleDetail.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000191 /* ExampleDetail.swift */; };
 		A00000000000000000000092 /* P07ExampleDetailScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000192 /* P07ExampleDetailScreen.swift */; };
+		B000000000000000000000001 /* P06ExamplesState.swift in Sources */ = {isa = PBXBuildFile; fileRef = B000000000000000000001001 /* P06ExamplesState.swift */; };
+		B000000000000000000000002 /* P06ExamplesScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = B000000000000000000001002 /* P06ExamplesScreen.swift */; };
+		B000000000000000000000003 /* P06ExamplesSnapshotTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B000000000000000000001003 /* P06ExamplesSnapshotTests.swift */; };
+		B000000000000000000000004 /* P06ExamplesModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B000000000000000000001004 /* P06ExamplesModelTests.swift */; };
 		A00000000000000000000093 /* ExampleDetailTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000193 /* ExampleDetailTests.swift */; };
 		A00000000000000000000099 /* DatabaseMigrationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000199 /* DatabaseMigrationTests.swift */; };
 		A000000000000000000000A0 /* P17CaptureScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = A000000000000000000001A0 /* P17CaptureScreen.swift */; };
@@ -272,6 +276,10 @@
 		A00000000000000000000190 /* P04SearchScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = P04SearchScreen.swift; sourceTree = "<group>"; };
 		A00000000000000000000191 /* ExampleDetail.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExampleDetail.swift; sourceTree = "<group>"; };
 		A00000000000000000000192 /* P07ExampleDetailScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = P07ExampleDetailScreen.swift; sourceTree = "<group>"; };
+		B000000000000000000001001 /* P06ExamplesState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = P06ExamplesState.swift; sourceTree = "<group>"; };
+		B000000000000000000001002 /* P06ExamplesScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = P06ExamplesScreen.swift; sourceTree = "<group>"; };
+		B000000000000000000001003 /* P06ExamplesSnapshotTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = P06ExamplesSnapshotTests.swift; sourceTree = "<group>"; };
+		B000000000000000000001004 /* P06ExamplesModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = P06ExamplesModelTests.swift; sourceTree = "<group>"; };
 		A00000000000000000000193 /* ExampleDetailTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExampleDetailTests.swift; sourceTree = "<group>"; };
 		A00000000000000000000199 /* DatabaseMigrationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DatabaseMigrationTests.swift; sourceTree = "<group>"; };
 		A000000000000000000001A0 /* P17CaptureScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = P17CaptureScreen.swift; sourceTree = "<group>"; };
@@ -441,6 +449,8 @@
 				A00000000000000000000131 /* ExampleFeature.swift */,
 				A00000000000000000000191 /* ExampleDetail.swift */,
 				A00000000000000000000192 /* P07ExampleDetailScreen.swift */,
+				B000000000000000000001001 /* P06ExamplesState.swift */,
+				B000000000000000000001002 /* P06ExamplesScreen.swift */,
 			);
 			path = FeatureExample;
 			sourceTree = "<group>";
@@ -558,6 +568,8 @@
 				A0000000000000000000018B /* CSpinnerSnapshotTests.swift */,
 				A0000000000000000000018C /* CIconSnapshotTests.swift */,
 				A00000000000000000000193 /* ExampleDetailTests.swift */,
+				B000000000000000000001003 /* P06ExamplesSnapshotTests.swift */,
+				B000000000000000000001004 /* P06ExamplesModelTests.swift */,
 				A00000000000000000000199 /* DatabaseMigrationTests.swift */,
 				A00000000000000000000194 /* CCardSnapshotTests.swift */,
 				A00000000000000000000195 /* CEmptyStateSnapshotTests.swift */,
@@ -761,6 +773,8 @@
 				A00000000000000000000021 /* ExampleFeature.swift in Sources */,
 				A00000000000000000000091 /* ExampleDetail.swift in Sources */,
 				A00000000000000000000092 /* P07ExampleDetailScreen.swift in Sources */,
+				B000000000000000000000001 /* P06ExamplesState.swift in Sources */,
+				B000000000000000000000002 /* P06ExamplesScreen.swift in Sources */,
 				A00000000000000000000022 /* MistakeFeature.swift in Sources */,
 				A000000000000000000000BF /* MistakeBrowse.swift in Sources */,
 				A000000000000000000000C0 /* P08MistakeScreen.swift in Sources */,
@@ -879,6 +893,8 @@
 				A000000000000000000000D5 /* ReviewBrowseTests.swift in Sources */,
 				A000000000000000000000D6 /* P11ReviewFlowTests.swift in Sources */,
 				A000000000000000000000D7 /* P11ReviewSnapshotTests.swift in Sources */,
+				B000000000000000000000003 /* P06ExamplesSnapshotTests.swift in Sources */,
+				B000000000000000000000004 /* P06ExamplesModelTests.swift in Sources */,
 				A000000000000000000000D8 /* P12SummarySnapshotTests.swift in Sources */,
 				A000000000000000000000DD /* P12RetryQueueTests.swift in Sources */,
 				A000000000000000000000D9 /* P08ReviewHintTests.swift in Sources */,

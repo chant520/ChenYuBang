@@ -14,12 +14,12 @@
 //  - 允许依赖：DesignSystem / Tokens / Data 等 core 层。
 //  - 禁止依赖：任何其他 feature 分组——feature 之间不得互相依赖。
 //
-// swiftlint:disable todo
-// TODO(P06–P07): 按路由表逐页接入界面与视图模型；
 // 视觉一律取 Tokens 令牌常量，禁止在页面里写颜色 / 字号 / 圆角 / 间距字面量。
-// swiftlint:enable todo
+//
+// P06：P06ExamplesScreen / P06ExamplesState（本机列表 + 三态 + 禁用搜索位）。
+// P07：P07ExampleDetailScreen / ExampleDetail。
 
-/// feature-example 模块占位类型。真实页面实现后由本类型持有各页的入口。
+/// feature-example 模块入口类型，持有各页归属号便于路由接线核对。
 public enum ExampleFeature {
 
     /// 本模块负责的页面号，便于路由接线时核对归属（信息架构 v1.2 §3）。

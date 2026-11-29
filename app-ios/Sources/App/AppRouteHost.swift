@@ -162,6 +162,16 @@ private struct AppRoutePage: View {
                 },
                 revision: router.userContentRevision
             )
+        } else if entry.route == .examples, let reader = launch.exampleReader {
+            P06ExamplesScreen(
+                reader: reader,
+                refreshTrigger: launch.packUpdates,
+                updateFailure: { launch.packUpdates?.failureMessage },
+                onOpenPack: { _ = router.push(.pack) },
+                onOpenScope: { _ = router.push(.scope) },
+                onOpenExample: { id in _ = router.push(.exampleDetail, recordID: id) },
+                isActive: isActive
+            )
         } else if entry.route == .exampleDetail,
                   let reader = launch.exampleReader,
                   let exampleID = entry.recordID {

@@ -33,7 +33,7 @@ struct PackVersionPresentation: Equatable {
 }
 
 @MainActor
-final class PackVersionViewModel: ObservableObject, LibraryRefreshTrigger {
+final class PackVersionViewModel: ObservableObject, LibraryRefreshTrigger, ExamplesRefreshTrigger {
     @Published private(set) var presentation: PackVersionPresentation
     private(set) var installedPack: ValidatedPack
     private var usesMock: Bool
@@ -68,6 +68,11 @@ final class PackVersionViewModel: ObservableObject, LibraryRefreshTrigger {
     }
 
     nonisolated func onEnterLibrary() async {
+        await check(automatic: true)
+    }
+
+    /// P06 复用同一题库检查，不新增联网路径（与 P03 同触发点）。
+    nonisolated func onEnterExamples() async {
         await check(automatic: true)
     }
 
