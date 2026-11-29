@@ -398,6 +398,7 @@
 <p><b>v2.2 变更说明</b>（2026-11-19，省份口径同步）：取消「未选省份」异常态与整套橙警示——省考勾选时省份默认全选、省份仅作筛选维度。页首色语义说明删去「未选省份」；P03 原「省考未选省份」屏改为中性「省份筛选后无匹配」空态（范围行去橙字、链接改「调整省份」，下方中性筛选说明，空态主按钮「调整省份筛选」）；P01 启动页副标题去掉对决策 I 橙提示的引用；覆盖表第 4 行同步改口径。仅文案、措辞与状态展示同步，颜色/字号/圆角/间距/图标数值不变。</p>
 
   <p><b>v2.3 变更说明</b>（2026-11-28）：补齐搜索/列表加载态、空态与无网络边界态；P11 判分（B6）经决策 3 定为二期，本版不出新判分稿面，只在此注明口径。仅新增屏与文案同步，颜色/字号/圆角/间距/图标数值不变。</p>
+  <p><b>v2.4 变更说明</b>（2026-11-29）：批次 2 补 P04 结果加载中与末尾态专屏（浅/深各一屏），沿用 .skel 与 listfoot；不新增入口与联网路径，颜色/字号/圆角/间距/图标数值不变。</p>
   <p>这一批把 IA v1.1 · 5.4 空态与异常态清单落成可见屏：清单共 25 行，其中 <b>22 行</b>在这里单独出稿（浅/深各一屏，共 44 屏），另 <b>3 行</b>按规范处理 — 见文末覆盖表。</p>
   <p>色语义沿用定稿口径：<b>中性</b>＝空、无数据、纯信息；<b>橙</b>＝可恢复异常（权限、识别失败、检查失败 / 下载中断）；<b>红</b>＝硬错误（删除、清空）。红永不作主按钮，空态里的主按钮一律是绿。省份仅作筛选维度，不再属于异常态，不设橙警示。</p>
 
@@ -1969,6 +1970,146 @@
     <p class="et1">输入成语开始搜索</p>
     <p class="et2">支持完整成语、单字、全拼与拼音首字母，比如「bubujiu」或「bbjb」。</p>
   </div>
+</div>
+</div>
+  </div>
+
+</div>
+
+
+<p class="grphd">P04 · 搜索成语 · 加载中<span>结果区沿用 .skel 骨架占位；页脚沿用 listfoot 给加载提示，不新增入口</span></p>
+
+<div class="row">
+
+  <div class="col">
+    <p class="vname">浅色模式 · 搜索成语 · 加载中<em>P04</em></p>
+
+    <div class="phone h812 lt">
+<div class="top"><svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6l-12 12"/></svg><div class="pname">搜索</div></div>
+<div class="body" style="padding-top:14px">
+  <div class="editinput focus">
+    <svg class="ic dim" viewBox="0 0 24 24" style="width:15px;height:15px"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.6-4.6"/></svg>
+    <span style="flex:1">按部</span>
+    <svg viewBox="0 0 24 24" style="width:14px;height:14px;fill:none;stroke:var(--text3);stroke-width:1.6"><path d="M7 7l10 10M17 7l-10 10"/></svg>
+  </div>
+  <p class="hint" style="margin:8px 0 0">完整成语 / 单字 / 全拼 / 拼音首字母都能搜</p>
+
+  <div class="skel" style="margin-top:18px">
+    <div class="skbox h2"></div>
+    <div class="skbox"></div>
+    <div class="skbox h2"></div>
+  </div>
+  <p class="listfoot">正在加载结果…</p>
+
+  <p class="hint" style="text-align:center;margin-top:auto">输入内容保持不变</p>
+</div>
+</div>
+  </div>
+
+  <div class="col">
+    <p class="vname">深色模式 · 搜索成语 · 加载中<em>P04</em></p>
+
+    <div class="phone h812 dk">
+<div class="top"><svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6l-12 12"/></svg><div class="pname">搜索</div></div>
+<div class="body" style="padding-top:14px">
+  <div class="editinput focus">
+    <svg class="ic dim" viewBox="0 0 24 24" style="width:15px;height:15px"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.6-4.6"/></svg>
+    <span style="flex:1">按部</span>
+    <svg viewBox="0 0 24 24" style="width:14px;height:14px;fill:none;stroke:var(--text3);stroke-width:1.6"><path d="M7 7l10 10M17 7l-10 10"/></svg>
+  </div>
+  <p class="hint" style="margin:8px 0 0">完整成语 / 单字 / 全拼 / 拼音首字母都能搜</p>
+
+  <div class="skel" style="margin-top:18px">
+    <div class="skbox h2"></div>
+    <div class="skbox"></div>
+    <div class="skbox h2"></div>
+  </div>
+  <p class="listfoot">正在加载结果…</p>
+
+  <p class="hint" style="text-align:center;margin-top:auto">输入内容保持不变</p>
+</div>
+</div>
+  </div>
+
+</div>
+
+
+<p class="grphd">P04 · 搜索成语 · 末尾态<span>结果已全部加载；页脚沿用 listfoot 标注已到末尾</span></p>
+
+<div class="row">
+
+  <div class="col">
+    <p class="vname">浅色模式 · 搜索成语 · 末尾态<em>P04</em></p>
+
+    <div class="phone h812 lt">
+<div class="top"><svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6l-12 12"/></svg><div class="pname">搜索</div></div>
+<div class="body" style="padding-top:14px">
+  <div class="editinput focus">
+    <svg class="ic dim" viewBox="0 0 24 24" style="width:15px;height:15px"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.6-4.6"/></svg>
+    <span style="flex:1">按部</span>
+    <svg viewBox="0 0 24 24" style="width:14px;height:14px;fill:none;stroke:var(--text3);stroke-width:1.6"><path d="M7 7l10 10M17 7l-10 10"/></svg>
+  </div>
+  <p class="hint" style="margin:8px 0 0">完整成语 / 单字 / 全拼 / 拼音首字母都能搜</p>
+
+  <div class="list" style="margin-top:18px">
+    <div class="lrow">
+      <div class="lt1"><span class="lname">按部就班</span><span class="lpy">àn bù jiù bān</span></div>
+      <p class="lsub">原指依照一定的条理与步骤，后多含墨守成规之意。</p>
+    </div>
+    <div class="lrow">
+      <div class="lt1"><span class="lname">按图索骥</span><span class="lpy">àn tú suǒ jì</span></div>
+      <p class="lsub">按图上所画的样子去寻找，比喻依照线索办事。</p>
+    </div>
+    <div class="lrow">
+      <div class="lt1"><span class="lname">按兵不动</span><span class="lpy">àn bīng bù dòng</span></div>
+      <p class="lsub">军队暂不行动，后泛指暂不开展行动。</p>
+    </div>
+    <div class="lrow">
+      <div class="lt1"><span class="lname">按名责实</span><span class="lpy">àn míng zé shí</span></div>
+      <p class="lsub">按照名称去核实际内容，要求名实相符。</p>
+    </div>
+  </div>
+  <p class="listfoot">共 4 条 · 已到末尾</p>
+
+  <p class="hint" style="text-align:center;margin-top:auto">结果已全部加载</p>
+</div>
+</div>
+  </div>
+
+  <div class="col">
+    <p class="vname">深色模式 · 搜索成语 · 末尾态<em>P04</em></p>
+
+    <div class="phone h812 dk">
+<div class="top"><svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6l-12 12"/></svg><div class="pname">搜索</div></div>
+<div class="body" style="padding-top:14px">
+  <div class="editinput focus">
+    <svg class="ic dim" viewBox="0 0 24 24" style="width:15px;height:15px"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.6-4.6"/></svg>
+    <span style="flex:1">按部</span>
+    <svg viewBox="0 0 24 24" style="width:14px;height:14px;fill:none;stroke:var(--text3);stroke-width:1.6"><path d="M7 7l10 10M17 7l-10 10"/></svg>
+  </div>
+  <p class="hint" style="margin:8px 0 0">完整成语 / 单字 / 全拼 / 拼音首字母都能搜</p>
+
+  <div class="list" style="margin-top:18px">
+    <div class="lrow">
+      <div class="lt1"><span class="lname">按部就班</span><span class="lpy">àn bù jiù bān</span></div>
+      <p class="lsub">原指依照一定的条理与步骤，后多含墨守成规之意。</p>
+    </div>
+    <div class="lrow">
+      <div class="lt1"><span class="lname">按图索骥</span><span class="lpy">àn tú suǒ jì</span></div>
+      <p class="lsub">按图上所画的样子去寻找，比喻依照线索办事。</p>
+    </div>
+    <div class="lrow">
+      <div class="lt1"><span class="lname">按兵不动</span><span class="lpy">àn bīng bù dòng</span></div>
+      <p class="lsub">军队暂不行动，后泛指暂不开展行动。</p>
+    </div>
+    <div class="lrow">
+      <div class="lt1"><span class="lname">按名责实</span><span class="lpy">àn míng zé shí</span></div>
+      <p class="lsub">按照名称去核实际内容，要求名实相符。</p>
+    </div>
+  </div>
+  <p class="listfoot">共 4 条 · 已到末尾</p>
+
+  <p class="hint" style="text-align:center;margin-top:auto">结果已全部加载</p>
 </div>
 </div>
   </div>
