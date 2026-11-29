@@ -23,7 +23,7 @@
       "group": "D",
       "source": "高保真空态与异常态-emerald-D-v2.html",
       "desc": "空态与异常态",
-      "screens": 78
+      "screens": 82
     },
     {
       "group": "E",
@@ -905,6 +905,30 @@
     },
     {
       "group": "D",
+      "file": "D/P05_light_成语详情_收藏（预留）兼容态.png",
+      "page": "P05",
+      "mode": "light",
+      "label": "浅色模式 · 成语详情 · 收藏（预留）兼容态",
+      "size": [
+        375,
+        812
+      ],
+      "sha256": "43a97403e0a41337d5d5898145e0a34119c909d7645ffb3489f3af3eb6d62ceb"
+    },
+    {
+      "group": "D",
+      "file": "D/P05_dark_成语详情_收藏（预留）兼容态.png",
+      "page": "P05",
+      "mode": "dark",
+      "label": "深色模式 · 成语详情 · 收藏（预留）兼容态",
+      "size": [
+        375,
+        812
+      ],
+      "sha256": "a01ab08cefc79199ca6fdb5bc49d0544c6c34c167415c985ad25ff4bac772452"
+    },
+    {
+      "group": "D",
       "file": "D/P05_light_成语详情_复习按钮置灰.png",
       "page": "P05",
       "mode": "light",
@@ -1166,6 +1190,30 @@
         812
       ],
       "sha256": "14239407404529a1e361224df0516b02c440c89017ee2b4c0cabd3802456e46d"
+    },
+    {
+      "group": "D",
+      "file": "D/P15_light_备份与恢复_网盘存储权限被拒.png",
+      "page": "P15",
+      "mode": "light",
+      "label": "浅色模式 · 备份与恢复 · 网盘存储权限被拒",
+      "size": [
+        375,
+        812
+      ],
+      "sha256": "01efc2f50bf42c6447dc506da40806913aeb863b6ef3ac74622d18eda58cec9f"
+    },
+    {
+      "group": "D",
+      "file": "D/P15_dark_备份与恢复_网盘存储权限被拒.png",
+      "page": "P15",
+      "mode": "dark",
+      "label": "深色模式 · 备份与恢复 · 网盘存储权限被拒",
+      "size": [
+        375,
+        812
+      ],
+      "sha256": "ec2fda9fb2a8d0d0e6cf10cbb7949f2ddc206a3ac8a52219c03387ca03740e56"
     },
     {
       "group": "D",
