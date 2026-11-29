@@ -380,6 +380,7 @@
 
 <p><b>v2.2 变更说明</b>（2026-11-19，省份口径同步）：省考勾选时省份默认全选、省份仅作筛选维度，取消「未选省份」异常态与整套橙警示。P14 省份多选区删除橙警示条，省考行「已选 · 未选省份」改「已选 · 省份全选」，示例省份标签由未选（幽灵）改已选，并给中性说明「省份用于筛选省考内容，可自行增减」；P23 范围行「省考（未选省份）」改普通「省考」。仅文案、措辞与状态展示同步，颜色/字号/圆角/间距/图标数值不变，P14–P23 编号不变。</p>
 <p><b>v2.3 变更说明</b>（2026-11-28，设计师开工清单 v3 基准）：P14 省份区禁用态（C17）、P15 备份时间空/有值两态（C12）；P16 联网文案去重与批注移出 UI（C01/C04）、新增题库更新失败独立 mock 屏含 2–3 条退路（DEC-04，用户拍板）；P19 页码泄漏（D04）；P20 归属校验、答案字段选填、归宿说明与文案歧义（C08/C10/C18/D05/D18）；P21 成功页按钮联动与轻提示（C09/C19）；P22 导入两方式改可点 CTA + 覆盖二次确认说明（C05）；P23 清空范围对齐概览（C07）。全局字号下限 12px。颜色/圆角/字号档不变。</p>
+<p><b>v2.4 变更说明</b>（2026-11-29，批次 4）：P15 网盘存储权限被拒态为非主流程补屏，见 D v2，说明含「开启权限后回到这里即可继续」；通知权限拒绝态不出稿，P15 主态网盘入口与色值/字号/圆角/间距档不变。P17 相册入口以 aria-label/title 标注「相册」，左上 X 以 aria-label 标注「放弃整流程」、稿面注明返回箭头为「回到上一步」；均为最小文案标注，图标语义与稿面视觉不变。</p>
 
   <p>第三批 P14–P23：设置三页、拍照链路五页、两个弹层。至此 23 页齐全。全部取值同规范；深色按页底口径。</p>
   <p>P19 本文件画成功态（可编辑文本框），失败态沿用 v0.10 稿的警示条 + 三条退路；P10 原图丢失同理。橙红只出现在写明的三处 + P22、P23，其余一律绿系；P14 省份仅作筛选，不设橙警示。</p>
@@ -871,7 +872,7 @@
 
 </div>
 
-<p class="grphd">P17 · 拍照 / 相册选择<span>全屏浮层；相机取景、快门、相册入口与取消</span></p>
+<p class="grphd">P17 · 拍照 / 相册选择<span>全屏浮层；相机取景、快门、相册入口与取消；左上角 X＝放弃整流程，返回箭头＝回到上一步，两者语义不混用</span></p>
 
 <div class="row">
 
@@ -879,7 +880,7 @@
     <p class="vname">浅色模式 · 拍照 / 相册选择<em>P17</em></p>
 
     <div class="phone h812 lt">
-<div class="top" style="padding-bottom:12px"><svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6l-12 12"/></svg><div class="pname sub" style="font-size:15px">拍照</div><span class="steptxt">第 1 步 / 共 5 步</span></div>
+<div class="top" style="padding-bottom:12px"><svg class="ic" viewBox="0 0 24 24" role="img" aria-label="放弃整流程"><title>放弃整流程</title><path d="M6 6l12 12M18 6l-12 12"/></svg><div class="pname sub" style="font-size:15px">拍照</div><span class="steptxt">第 1 步 / 共 5 步</span></div>
 <div class="camview">
   <div class="paper">
     <b>言语理解与表达</b><br>
@@ -891,7 +892,7 @@
   </div>
 </div>
 <div class="shutter">
-  <div class="gbtn"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14"/><circle cx="12" cy="12" r="3.4"/></svg></div>
+  <div class="gbtn" role="button" aria-label="相册" title="相册"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14"/><circle cx="12" cy="12" r="3.4"/></svg></div>
   <div class="ring"><i></i></div>
   <div class="ctxt">取消</div>
 </div>
@@ -902,7 +903,7 @@
     <p class="vname">深色模式 · 拍照 / 相册选择<em>P17</em></p>
 
     <div class="phone h812 dk">
-<div class="top" style="padding-bottom:12px"><svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6l-12 12"/></svg><div class="pname sub" style="font-size:15px">拍照</div><span class="steptxt">第 1 步 / 共 5 步</span></div>
+<div class="top" style="padding-bottom:12px"><svg class="ic" viewBox="0 0 24 24" role="img" aria-label="放弃整流程"><title>放弃整流程</title><path d="M6 6l12 12M18 6l-12 12"/></svg><div class="pname sub" style="font-size:15px">拍照</div><span class="steptxt">第 1 步 / 共 5 步</span></div>
 <div class="camview">
   <div class="paper">
     <b>言语理解与表达</b><br>
@@ -914,7 +915,7 @@
   </div>
 </div>
 <div class="shutter">
-  <div class="gbtn"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14"/><circle cx="12" cy="12" r="3.4"/></svg></div>
+  <div class="gbtn" role="button" aria-label="相册" title="相册"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14"/><circle cx="12" cy="12" r="3.4"/></svg></div>
   <div class="ring"><i></i></div>
   <div class="ctxt">取消</div>
 </div>
