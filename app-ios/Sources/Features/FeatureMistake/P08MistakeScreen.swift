@@ -149,9 +149,9 @@ public struct P08MistakeContent: View {
                 .lineSpacing(0)
                 .foregroundStyle(hot ? colors.hot : colors.head)
             Text(label)
-                .font(.system(size: Tokens.Font.n11))
+                .font(.system(size: Tokens.Font.n12))
                 // letter-spacing .06em、上距 9px（页面 `.numl`）。
-                .tracking(Tokens.Font.n11 * 0.06)
+                .tracking(Tokens.Font.n12 * 0.06)
                 .foregroundStyle(colors.text2)
                 .padding(.top, 9)
         }

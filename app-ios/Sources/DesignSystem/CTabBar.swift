@@ -40,7 +40,7 @@ public struct CTabBar: View {
                             .frame(width: Tokens.Icon.n24, height: Tokens.Icon.n24)
                             .accessibilityHidden(true)
                         Text(item.label)
-                            .font(.system(size: Tokens.Font.n11, weight: item == selected ? .semibold : .regular))
+                            .font(.system(size: Tokens.Font.n12, weight: item == selected ? .semibold : .regular))
                     }
                     .foregroundStyle(item == selected ? colors.accent : colors.text3)
                     .padding(.top, Tokens.Space.tabTop)

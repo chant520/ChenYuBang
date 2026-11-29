@@ -84,7 +84,7 @@ struct P19OcrScreen: View {
                     .padding(.bottom, Tokens.Space.ocrInputGap)
             }
             Text("识别有缺漏就在这里逐字补")
-                .font(.system(size: Tokens.Font.n11))
+                .font(.system(size: Tokens.Font.n12))
                 .foregroundStyle(colors.text3)
                 .padding(.bottom, Tokens.Space.ocrHintBottom)
             CButton(text: "重新识别", variant: .ghost) {

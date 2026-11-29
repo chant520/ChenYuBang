@@ -4,7 +4,7 @@ import CangyuTokens
 /// 分段控件（规范 5.14，状态矩阵：默认 / 换段选中 / 含禁用项 / 三段及以上）。
 ///
 /// 外框：padding 3pt、圆角 5pt、底 seg、描边 1px line；
-/// 项：等分（flex:1）、padding 8pt 0、居中、11pt text2、圆角 4pt；
+/// 项：等分（flex:1）、padding 8pt 0、居中、12pt text2、圆角 4pt；
 /// 选中项：底 segon、字 segonfg、700；禁用项：字 disfg、底不变、不可点。
 /// 按下按规范 5.0 亮度 ×0.9；加载 / 错误态不适用。
 public struct CSegmentedControl: View {
@@ -46,7 +46,7 @@ public struct CSegmentedControl: View {
             action: { selection = idx },
             label: {
                 Text(items[idx])
-                    .font(.system(size: Tokens.Font.n11, weight: isOn ? .bold : .regular))
+                    .font(.system(size: Tokens.Font.n12, weight: isOn ? .bold : .regular))
                     .foregroundStyle(itemForeground(isOn: isOn, isDisabled: isDisabled, colors: colors))
                     // 不设 lineLimit：AX3 字号下允许换行增高、不裁切（开发规范 §9.3）。
                     .padding(.vertical, Tokens.Space.segY)

@@ -12,7 +12,7 @@ public enum CBarKind: String, CaseIterable, Sendable {
 }
 
 /// 提示条（规范 5.4 / 5.5）：r6、padding 12px 14px、gap 10px；
-/// 图标 18pt stroke 1.8；标题 13px/700/1.55；副文案 11.5px/1.65 text2；
+/// 图标 18pt stroke 1.8；标题 13px/700/1.55；副文案 13pt/1.65 text2；
 /// 条内操作链接 12px/700 + 下划线、色随标题、靠右（v1.3 收编）。
 /// 状态提示非交互控件，激活 / 禁用 / 加载 / 错误态不适用（操作链接按下按 5.0 反馈）。
 public struct CBar: View {
@@ -58,8 +58,8 @@ public struct CBar: View {
                     .foregroundStyle(tint(colors))
                 if let subtitle {
                     Text(subtitle)
-                        .font(.system(size: Tokens.Font.n115))
-                        .cLineHeight(1.65, size: Tokens.Font.n115)
+                        .font(.system(size: Tokens.Font.n13))
+                        .cLineHeight(1.65, size: Tokens.Font.n13)
                         .foregroundStyle(colors.text2)
                 }
             }

@@ -87,7 +87,7 @@ public struct P20FormSection: View {
             tagEditor
                 .padding(.top, Tokens.Space.lt1Gap)
             Text("标签 1–8 个字；仅在标错时保存。")
-                .font(.system(size: Tokens.Font.n11))
+                .font(.system(size: Tokens.Font.n12))
                 .foregroundStyle(colors.text3)
                 .padding(.top, Tokens.Space.lmetaTop)
         }
@@ -104,7 +104,7 @@ public struct P20FormSection: View {
             )
             .padding(.top, Tokens.Space.lmetaTop)
             Text("仅勾选后才进错题本；不勾只存入我的题库。")
-                .font(.system(size: Tokens.Font.n11))
+                .font(.system(size: Tokens.Font.n12))
                 .foregroundStyle(colors.text3)
                 .padding(.top, Tokens.Space.ghostY)
         }
@@ -175,7 +175,7 @@ public struct P20FormSection: View {
     private func tagChip(_ tag: String) -> some View {
         HStack(spacing: 4) {
             Text(tag)
-                .font(.system(size: Tokens.Font.n11))
+                .font(.system(size: Tokens.Font.n12))
                 .foregroundStyle(colors.tintfg)
             if form.isMistake && !form.saving {
                 Button {

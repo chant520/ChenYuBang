@@ -9,9 +9,9 @@ public enum CButtonVariant: String, CaseIterable, Sendable {
     case dangerFilled
     /// 危险按钮·描边：透明底 / errfg / 1px errline，r6，13.5px/700，padding 12px 0。
     case dangerOutline
-    /// 幽灵按钮：透明底 / text2 / 1px line，r5，11.5px，padding 10px 0。
+    /// 幽灵按钮：透明底 / text2 / 1px line，r5，13pt，padding 10px 0。
     case ghost
-    /// 顶部按钮：btnbg / btnfg，r5，11.5px/700，padding 7px 11px，内含 14pt 图标。
+    /// 顶部按钮：btnbg / btnfg，r5，13pt/700，padding 7px 11px，内含 14pt 图标。
     case top
 }
 
@@ -148,7 +148,7 @@ public struct CButton: View {
                 foreground: colors.text2,
                 border: colors.line,
                 radius: Tokens.Radius.r5,
-                fontSize: Tokens.Font.n115,
+                fontSize: Tokens.Font.n13,
                 fontWeight: .regular,
                 padY: Tokens.Space.ghostY,
                 padX: 0
@@ -160,7 +160,7 @@ public struct CButton: View {
                 foreground: colors.btnfg,
                 border: Color.clear,
                 radius: Tokens.Radius.r5,
-                fontSize: Tokens.Font.n115,
+                fontSize: Tokens.Font.n13,
                 fontWeight: .bold,
                 padY: Tokens.Space.topBtnY,
                 padX: Tokens.Space.topBtnX
@@ -177,7 +177,7 @@ public struct CButton: View {
                 foreground: colors.disfg,
                 border: Color.clear,
                 radius: Tokens.Radius.r5,
-                fontSize: Tokens.Font.n115,
+                fontSize: Tokens.Font.n13,
                 fontWeight: .bold,
                 padY: Tokens.Space.topBtnY,
                 padX: Tokens.Space.topBtnX

@@ -217,7 +217,7 @@ public struct P09CapturedContent: View {
 
     private var footer: some View {
         Text(MistakeBrowse.capturedFooter(state.examples.count))
-            .font(.system(size: Tokens.Font.n11))
+            .font(.system(size: Tokens.Font.n12))
             .foregroundStyle(colors.text3)
             .frame(maxWidth: .infinity, alignment: .center)
     }

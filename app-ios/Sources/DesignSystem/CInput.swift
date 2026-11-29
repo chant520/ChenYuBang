@@ -31,7 +31,7 @@ public struct CInput: View {
     ///   - text: 文本绑定。
     ///   - state: 外部状态；.focus 也可由真实聚焦自动触发，.disabled / .error 以外部为准。
     ///   - placeholder: 占位文案（色 text3，规范 5.3）。
-    ///   - errorHint: 校验错误提示，仅 .error 态渲染于框下（11.5px/1.55 errfg）。
+    ///   - errorHint: 校验错误提示，仅 .error 态渲染于框下（13pt/1.55 errfg）。
     ///   - autoFocus: P04 搜索进页自动聚焦（信息架构 v1.3 P04 ①）。
     ///   - clearAction: 非空时显示输入框内清空按钮（P04 顶部清空）。
     public init(
@@ -57,8 +57,8 @@ public struct CInput: View {
             field(colors)
             if effectiveState == .error, let errorHint {
                 Text(errorHint)
-                    .font(.system(size: Tokens.Font.n115))
-                    .cLineHeight(1.55, size: Tokens.Font.n115)
+                    .font(.system(size: Tokens.Font.n13))
+                    .cLineHeight(1.55, size: Tokens.Font.n13)
                     .foregroundStyle(colors.errfg)
                     .fixedSize(horizontal: false, vertical: true)
             }

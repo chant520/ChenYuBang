@@ -320,7 +320,7 @@ public struct LibraryScreen: View {
                 VStack(alignment: .leading, spacing: 0) {
                     if let letter = section.letter {
                         Text(letter)
-                            .font(.system(size: Tokens.Font.n10))
+                            .font(.system(size: Tokens.Font.n12))
                             .foregroundStyle(colors.text3)
                             .padding(.top, Tokens.Space.lmetaTop)
                             .padding(.bottom, Tokens.Space.lsubTop)
@@ -373,7 +373,7 @@ public struct LibraryScreen: View {
 
     private func footer(_ colors: TokenColors) -> some View {
         Text("共 \(model.page.count) 条 · 已到末尾")
-            .font(.system(size: Tokens.Font.n11))
+            .font(.system(size: Tokens.Font.n12))
             .foregroundStyle(colors.text3)
             .frame(maxWidth: .infinity, alignment: .center)
             .padding(.top, Tokens.Space.ghostY)

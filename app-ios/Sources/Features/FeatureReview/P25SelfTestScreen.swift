@@ -166,7 +166,7 @@ public struct P25SelfTestContent: View {
                     .fixedSize(horizontal: false, vertical: true)
                 if let statusText {
                     Text(statusText)
-                        .font(.system(size: Tokens.Font.n11, weight: .semibold))
+                        .font(.system(size: Tokens.Font.n12, weight: .semibold))
                         .foregroundStyle(isCorrect ? colors.tintfg : colors.errfg)
                 }
             }

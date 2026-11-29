@@ -60,7 +60,7 @@ public struct P10UserExampleBlocks: View {
             Spacer(minLength: 0)
             Button(action: actions.onToggleAnswer) {
                 Text(state.answerHidden ? "显示答案" : "隐藏答案")
-                    .font(.system(size: Tokens.Font.n115, weight: .bold))
+                    .font(.system(size: Tokens.Font.n13, weight: .bold))
                     .foregroundStyle(colors.accent)
             }
             // 重做中对答案前不给看首次作答，按钮在位、置灰。
@@ -107,7 +107,7 @@ public struct P10UserExampleBlocks: View {
                 .padding(.top, Tokens.Space.lsubTop)
                 .fixedSize(horizontal: false, vertical: true)
             Text(MistakeBrowse.rerollNote)
-                .font(.system(size: Tokens.Font.n11))
+                .font(.system(size: Tokens.Font.n12))
                 .foregroundStyle(colors.text3)
                 .padding(.top, Tokens.Space.lmetaTop)
                 .fixedSize(horizontal: false, vertical: true)
@@ -212,7 +212,7 @@ public struct P10UserExampleBlocks: View {
                 HStack(spacing: Tokens.Space.lmetaGap) {
                     CSpinner()
                     Text("正在更新掌握状态…")
-                        .font(.system(size: Tokens.Font.n11))
+                        .font(.system(size: Tokens.Font.n12))
                         .foregroundStyle(colors.text3)
                 }
                 .padding(.top, Tokens.Space.lmetaTop)
@@ -220,7 +220,7 @@ public struct P10UserExampleBlocks: View {
                 Text(state.reviewState == .proficient
                      ? "已掌握的题仍保留在错题本中，但不再进入待复习队列。"
                      : "切到待复习后，这道题会重新进入对应范围的复习队列。")
-                    .font(.system(size: Tokens.Font.n11))
+                    .font(.system(size: Tokens.Font.n12))
                     .foregroundStyle(colors.text3)
                     .padding(.top, Tokens.Space.lmetaTop)
                     .fixedSize(horizontal: false, vertical: true)
@@ -234,7 +234,7 @@ public struct P10UserExampleBlocks: View {
             CButton(text: UserExampleEditCopy.deleteMistakeRow, variant: .dangerOutline,
                     enabled: !state.deleting && !state.saving && !state.updatingReviewState, action: actions.onDelete)
             Text(UserExampleEditCopy.deleteMistakeNote)
-                .font(.system(size: Tokens.Font.n11))
+                .font(.system(size: Tokens.Font.n12))
                 .foregroundStyle(colors.text3)
                 .padding(.top, Tokens.Space.lmetaTop)
                 .fixedSize(horizontal: false, vertical: true)

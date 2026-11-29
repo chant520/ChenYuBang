@@ -33,7 +33,7 @@ public struct P11ReviewContent: View {
                 // 空队列没有进度可丢弃，稿 D 的空态帧也没有这一行，故只在有题时出现。
                 if !state.items.isEmpty {
                     Text("退出会丢弃本轮进度，需二次确认")
-                        .font(.system(size: Tokens.Font.n11))
+                        .font(.system(size: Tokens.Font.n12))
                         .foregroundStyle(colors.text3)
                         .frame(maxWidth: .infinity, alignment: .center)
                         .padding(.top, Tokens.Space.lmetaTop)

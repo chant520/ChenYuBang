@@ -76,14 +76,14 @@ public struct P13OverviewContent: View {
         }
     }
 
-    /// 单个数字格：数字 20/700 + 标签 11，纯展示不可点；待复习标签取 hot 色。
+    /// 单个数字格：数字 20/700 + 标签 12，纯展示不可点；待复习标签取 hot 色。
     private func numberCell(_ label: String, _ value: Int, hot: Bool) -> some View {
         VStack(spacing: Tokens.Space.lsubTop) {
             Text("\(value)")
                 .font(.system(size: Tokens.Font.n20, weight: .bold))
                 .foregroundStyle(colors.text)
             Text(label)
-                .font(.system(size: Tokens.Font.n11))
+                .font(.system(size: Tokens.Font.n12))
                 .foregroundStyle(hot ? colors.hot : colors.text3)
         }
         .frame(maxWidth: .infinity)

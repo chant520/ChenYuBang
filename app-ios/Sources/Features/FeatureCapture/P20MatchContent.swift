@@ -118,7 +118,7 @@ public struct P20MatchContent: View {
                     .foregroundStyle(colors.head)
                 Spacer(minLength: 0)
                 Text("第 4 步 / 共 5 步")
-                    .font(.system(size: Tokens.Font.n11))
+                    .font(.system(size: Tokens.Font.n12))
                     .foregroundStyle(colors.text3)
             }
             .padding(.horizontal, Tokens.Space.pageX)
@@ -151,7 +151,7 @@ public struct P20MatchContent: View {
             CLabel("系统匹配的成语候选")
             // #71 C10：候选区常驻防呆说明，与空选提示分开（提示只在点保存后出现）。
             Text(P20Matcher.atLeastOneHint)
-                .font(.system(size: Tokens.Font.n11))
+                .font(.system(size: Tokens.Font.n12))
                 .foregroundStyle(colors.text3)
                 .padding(.top, Tokens.Space.lmetaTop)
             if state.loading {
@@ -196,7 +196,7 @@ public struct P20MatchContent: View {
             let hints = disabledHints
             if !hints.isEmpty {
                 Text(hints)
-                    .font(.system(size: Tokens.Font.n11))
+                    .font(.system(size: Tokens.Font.n12))
                     .foregroundStyle(colors.text3)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.top, Tokens.Space.ghostY)
@@ -212,7 +212,7 @@ public struct P20MatchContent: View {
     private var checkedChips: some View {
         HStack(alignment: .top, spacing: Tokens.Space.lmetaGap) {
             Text("已选归属")
-                .font(.system(size: Tokens.Font.n11))
+                .font(.system(size: Tokens.Font.n12))
                 .foregroundStyle(colors.text3)
                 .padding(.top, Tokens.Space.tagY)
             ScrollView(.horizontal, showsIndicators: false) {
@@ -223,7 +223,7 @@ public struct P20MatchContent: View {
                         } label: {
                             HStack(spacing: 4) {
                                 Text(item.word)
-                                    .font(.system(size: Tokens.Font.n11))
+                                    .font(.system(size: Tokens.Font.n12))
                                     .foregroundStyle(colors.tintfg)
                                 CIcon(.close, size: 11, strokeWidth: 1.8, color: colors.tintfg)
                             }

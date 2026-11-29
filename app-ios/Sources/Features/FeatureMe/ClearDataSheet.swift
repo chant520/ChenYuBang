@@ -35,7 +35,7 @@ public struct ClearDataSheet: View {
         let colors = CangyuTheme.colors(for: colorScheme)
         VStack(alignment: .leading, spacing: Tokens.Space.block) {
             Text("删除本机全部学习数据，不可恢复")
-                .font(.system(size: Tokens.Font.n115))
+                .font(.system(size: Tokens.Font.n13))
                 .foregroundStyle(colors.text3)
             CCard(soft: true) {
                 CLabel("会清空")
