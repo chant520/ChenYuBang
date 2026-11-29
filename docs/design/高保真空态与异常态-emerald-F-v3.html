@@ -393,6 +393,7 @@
 <p><b>v3 变更说明</b>：阶段6 变更状态补稿，色值字号沿用 v2。</p>
 <p><b>v3.1 变更说明</b>（2026-11-28，设计师开工清单 v3 基准）：P03 索引当前分组高亮与清除文案（A08/D20）；P05 释义+出处合并「词义」卡（A17）、「未学」改正常辅助色（A05）、空态术语「题目」统一（D13）；P09 状态标识统一（B08）。全局字号下限 12px、徽标提至 12px。颜色档/圆角/页面编号不变。</p>
 <p><b>v3.2 变更说明</b>（2026-11-29，批次 5）：按用户已拍板「按清单改法」，P03 默认「按考试范围」视图隐藏频度标签（「考频 N」仅在切到「按考频」视图显示），与 D v2 注记逐字一致，不回退；P05 铅笔图标补明确可见「编辑」文案（内联 SVG 图标保留），「点数字看录入题」语义注记为跳 P09 录入题列表（P09 为内部页码，不入用户可见文案）；上线主路径无「预留」字样。仅文案/注记调整，颜色/圆角/字号档与屏数不变。</p>
+<p><b>v3.3 变更说明</b>（2026-11-29，批次 6）：经用户拍板，v3.2 的 T-P05-06「铅笔改编辑」口径作废，双端实现该位置实际是「读音朗读预留位」/sound 图标、从未有铅笔或编辑按钮。P05 成语名右侧恢复为与实现一致的内联 SVG sound 图标（21px、`--text3`，不新增行为、不触发朗读），移除可见「编辑」文案与 `role="button"` / `aria-label="编辑"`。本版只保留两条口径：「点数字＝跳 P09 录入题列表」与「上线主路径不出现『预留』字样」。颜色/圆角/字号档/屏数不变，仅语义与注记作废。</p>
 </header>
 <p class="grphd">P03 · 成语库 · 三态列表<span>默认「按考试范围」视图隐藏频度标签（仅「按考频」视图显示「考频 N」），与 D v2 注记一致；三态标签同屏可见；字母索引 G/H/J/K；底部条数</span></p>
 <div class="row">
@@ -496,7 +497,7 @@
 </div>
   </div>
 </div>
-<p class="grphd">P05 · 成语详情 · 三态自评与收藏<span>顶部学习状态与收藏双标签；正文五卡；铅笔按钮文案「编辑」，点数字进入 P09（语义注记，非用户可见文案）</span></p>
+<p class="grphd">P05 · 成语详情 · 三态自评与收藏<span>顶部学习状态与收藏双标签；正文五卡；成语名右侧为「读音朗读预留位」/sound 图标（内联 SVG，不触发朗读、无编辑行为，v3.3 作废铅笔/编辑口径）；点数字进入 P09（语义注记，非用户可见文案）</span></p>
 <div class="row">
   <div class="col">
     <p class="vname">浅色模式 · 成语详情 · 三态自评与收藏<em>P05</em></p>
@@ -506,7 +507,8 @@
   <div style="margin-bottom:12px">
     <div class="row1" style="align-items:flex-start">
       <div><p style="margin:0;font-size:20px;font-weight:700;color:var(--head);letter-spacing:.06em">按部就班</p><p style="margin:6px 0 0;font-size:12px;color:var(--text3)">àn bù jiù bān</p></div>
-      <span class="linkbtn" role="button" aria-label="编辑" style="display:inline-flex;align-items:center;gap:4px"><svg class="ic sm dim" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13v6h6l10-10-6-6z"/><path d="M9 5l6 6"/></svg>编辑</span>
+      <!-- 读音朗读预留位（sound 图标）：内联 SVG 21px / --text3，本期只展示不触发朗读、无编辑行为 -->
+      <svg class="ic dim" viewBox="0 0 24 24"><path d="M4 13v6h6l10-10-6-6z"/><path d="M9 5l6 6"/></svg>
     </div>
     <div class="tagrow" style="margin-top:10px"><span class="tag">贬义</span></div>
   </div>
@@ -532,7 +534,8 @@
   <div style="margin-bottom:12px">
     <div class="row1" style="align-items:flex-start">
       <div><p style="margin:0;font-size:20px;font-weight:700;color:var(--head);letter-spacing:.06em">按部就班</p><p style="margin:6px 0 0;font-size:12px;color:var(--text3)">àn bù jiù bān</p></div>
-      <span class="linkbtn" role="button" aria-label="编辑" style="display:inline-flex;align-items:center;gap:4px"><svg class="ic sm dim" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13v6h6l10-10-6-6z"/><path d="M9 5l6 6"/></svg>编辑</span>
+      <!-- 读音朗读预留位（sound 图标）：内联 SVG 21px / --text3，本期只展示不触发朗读、无编辑行为 -->
+      <svg class="ic dim" viewBox="0 0 24 24"><path d="M4 13v6h6l10-10-6-6z"/><path d="M9 5l6 6"/></svg>
     </div>
     <div class="tagrow" style="margin-top:10px"><span class="tag">贬义</span></div>
   </div>
