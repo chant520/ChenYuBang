@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
@@ -59,14 +60,7 @@ fun CLetterIndex(
                         .background(
                             if (active) c.tintbg else Color.Transparent,
                             RoundedCornerShape(Tokens.Radius.r3.dp),
-                        )
-                        .clickable(
-                            interactionSource = interaction,
-                            indication = null,
-                            role = Role.Button,
-                            onClick = { onSelect(letter) },
-                        )
-                        .semantics { contentDescription = "首字母 $letter" },
+                        ),
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
@@ -74,6 +68,18 @@ fun CLetterIndex(
                     color = if (active) c.accent else c.text3,
                     fontSize = Tokens.FontRole.label.sp,
                     fontWeight = if (active) FontWeight.W700 else FontWeight.Normal,
+                )
+                // 透明命中区 44×44，视觉行高/间距保持稿面数值（规范 §7.4）。
+                Box(
+                    Modifier
+                        .size(Tokens.Space.hitMin.dp)
+                        .clickable(
+                            interactionSource = interaction,
+                            indication = null,
+                            role = Role.Button,
+                            onClick = { onSelect(letter) },
+                        )
+                        .semantics { contentDescription = "首字母 $letter" },
                 )
             }
         }

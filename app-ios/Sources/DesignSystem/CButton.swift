@@ -63,7 +63,7 @@ public struct CButton: View {
         )
         .buttonStyle(CPressDimStyle())
         .disabled(!enabled || loading)
-        .frame(minHeight: Tokens.Space.hitMin)
+        .frame(minWidth: Tokens.Space.hitMin, minHeight: Tokens.Space.hitMin)
         .contentShape(Rectangle())
     }
 

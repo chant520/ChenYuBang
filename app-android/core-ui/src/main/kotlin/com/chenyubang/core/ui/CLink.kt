@@ -3,11 +3,14 @@ package com.chenyubang.core.ui
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
@@ -35,6 +38,8 @@ fun CLink(
         textDecoration = TextDecoration.Underline,
         modifier =
             modifier
+                .heightIn(min = Tokens.Space.hitMin.dp)
+                .wrapContentSize(Alignment.CenterStart)
                 .pressDim(pressed)
                 .clickable(interactionSource = interaction, indication = null, onClick = onClick)
                 .padding(vertical = Tokens.Space.ghostY.dp),

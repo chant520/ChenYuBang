@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -154,12 +155,15 @@ private fun P10TagEditor(
             horizontalArrangement = Arrangement.spacedBy(Tokens.Space.lmetaGap.dp),
         ) {
             draft.tags.forEach { tag ->
-                CTag(
-                    tag,
+                Box(
                     Modifier
+                        .defaultMinSize(minWidth = Tokens.Space.hitMin.dp, minHeight = Tokens.Space.hitMin.dp)
                         .clickable(enabled = !saving) { actions.onRemoveTag(tag) }
                         .semantics { contentDescription = "删除标签$tag" },
-                )
+                    contentAlignment = Alignment.Center,
+                ) {
+                    CTag(tag)
+                }
             }
         }
     }
@@ -209,12 +213,15 @@ private fun P10IdiomEditCard(
             val words = state.detail?.idioms?.associate { it.id to it.word }.orEmpty()
             draft.idiomIds.forEach { id ->
                 val word = words[id] ?: id
-                CTag(
-                    word,
+                Box(
                     Modifier
+                        .defaultMinSize(minWidth = Tokens.Space.hitMin.dp, minHeight = Tokens.Space.hitMin.dp)
                         .clickable(enabled = !saving) { actions.onRemoveIdiom(id) }
                         .semantics { contentDescription = "移除归属$word" },
-                )
+                    contentAlignment = Alignment.Center,
+                ) {
+                    CTag(word)
+                }
             }
         }
         if (!saving) {

@@ -93,6 +93,8 @@ public struct CBar: View {
                 .fixedSize()
         })
         .buttonStyle(CPressDimStyle())
+        // 12pt 链接文字命中区外扩到 ≥44pt，视觉字号不变（规范 7.4）。
+        .contentShape(Rectangle().inset(by: -15))
         .layoutPriority(1)
     }
 

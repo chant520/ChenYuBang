@@ -3,10 +3,13 @@ package com.chenyubang.feature.mistake
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -68,6 +71,7 @@ internal fun P10QuestionCard(
                     Modifier
                         .padding(top = Tokens.Space.lmetaTop.dp)
                         .background(if (selected) c.tintbg else Color.Transparent)
+                        .heightIn(min = Tokens.Space.hitMin.dp)
                         .clickable(enabled = state.rerolling) { actions.onPickOption(index) }
                         .padding(horizontal = Tokens.Space.lmetaGap.dp, vertical = Tokens.Space.lmetaTop.dp),
             )
@@ -168,10 +172,14 @@ internal fun P10IdiomCard(
         } else {
             FlowRow(Modifier.padding(top = Tokens.Space.lmetaTop.dp)) {
                 idioms.forEach { idiom ->
-                    CTag(
-                        idiom.word,
-                        Modifier.clickable { onOpenIdiom(idiom.id) },
-                    )
+                    Box(
+                        Modifier
+                            .defaultMinSize(minWidth = Tokens.Space.hitMin.dp, minHeight = Tokens.Space.hitMin.dp)
+                            .clickable { onOpenIdiom(idiom.id) },
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        CTag(idiom.word)
+                    }
                 }
             }
         }

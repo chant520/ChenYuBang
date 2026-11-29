@@ -85,6 +85,8 @@ struct CaptureShutterRow: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(CPressDimStyle())
+        // 40pt 相册图标透明命中区外扩到 ≥44pt（规范 7.4）。
+        .contentShape(Rectangle().inset(by: -2))
         .accessibilityLabel("从相册选择")
     }
 
@@ -109,7 +111,8 @@ struct CaptureShutterRow: View {
             .font(.system(size: Tokens.Font.n12))
             .foregroundStyle(Tokens.dark.camdim)
             .frame(width: Tokens.Space.camGallery)
-            .contentShape(Rectangle())
+            // 纯文字「取消」透明命中区外扩到 ≥44×44pt，视觉字号/字色不变（规范 7.4）。
+            .contentShape(Rectangle().inset(by: -15))
             .onTapGesture(perform: onCancel)
             .accessibilityLabel("取消拍照")
             .accessibilityAddTraits(.isButton)
@@ -177,6 +180,8 @@ struct CaptureDeniedPanel: View {
                 .frame(maxWidth: .infinity)
                 .contentShape(Rectangle())
                 .padding(.top, Tokens.Space.camDenyHint)
+                // 纯文字取消提示透明命中区外扩到 ≥44pt（规范 7.4）。
+                .contentShape(Rectangle().inset(by: -15))
                 .onTapGesture(perform: onCancel)
         }
         .padding(.horizontal, Tokens.Space.pageX)

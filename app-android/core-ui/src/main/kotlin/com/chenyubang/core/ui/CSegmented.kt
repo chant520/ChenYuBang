@@ -8,6 +8,7 @@ import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
@@ -58,29 +59,37 @@ fun CSegmentedControl(
                         selected -> c.segonfg
                         else -> c.text2
                     }
+                // 透明命中区 ≥44dp，视觉段块尺寸不变（规范 §7.4）。
                 Box(
                     modifier =
                         Modifier
                             .weight(1f)
-                            .clip(item)
-                            .background(if (selected) c.segon else Color.Transparent, item)
+                            .heightIn(min = Tokens.Space.hitMin.dp)
                             .pressDim(pressed && !disabled)
                             .clickable(
                                 interactionSource = interaction,
                                 indication = null,
                                 enabled = !disabled,
                                 onClick = { onSelect(index) },
-                            )
-                            .padding(vertical = Tokens.Space.segY.dp),
+                            ),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Text(
-                        text = label,
-                        color = foreground,
-                        fontSize = Tokens.FontRole.label.sp,
-                        fontWeight = if (selected) FontWeight.W700 else FontWeight.Normal,
-                        textAlign = TextAlign.Center,
-                    )
+                    Box(
+                        modifier =
+                            Modifier
+                                .clip(item)
+                                .background(if (selected) c.segon else Color.Transparent, item)
+                                .padding(vertical = Tokens.Space.segY.dp),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Text(
+                            text = label,
+                            color = foreground,
+                            fontSize = Tokens.FontRole.label.sp,
+                            fontWeight = if (selected) FontWeight.W700 else FontWeight.Normal,
+                            textAlign = TextAlign.Center,
+                        )
+                    }
                 }
             }
         }

@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -273,10 +274,14 @@ private fun RelatedIdiomTags(
         verticalArrangement = Arrangement.spacedBy(Tokens.Space.lmetaGap.dp),
     ) {
         relatedIdiomIds.forEach { idiomId ->
-            CTag(
-                text = wordIndex[idiomId] ?: ExampleDetail.PLACEHOLDER,
-                modifier = Modifier.clickable(onClick = { onOpenIdiom(idiomId) }),
-            )
+            Box(
+                Modifier
+                    .defaultMinSize(minWidth = Tokens.Space.hitMin.dp, minHeight = Tokens.Space.hitMin.dp)
+                    .clickable(onClick = { onOpenIdiom(idiomId) }),
+                contentAlignment = Alignment.Center,
+            ) {
+                CTag(text = wordIndex[idiomId] ?: ExampleDetail.PLACEHOLDER)
+            }
         }
     }
 }

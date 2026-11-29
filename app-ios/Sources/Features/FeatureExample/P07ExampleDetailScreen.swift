@@ -211,6 +211,8 @@ public struct P07ExampleDetailScreen: View {
                                 CTag(text: item.word)
                             }
                             .buttonStyle(CPressDimStyle())
+                            // 可点标签透明命中区外扩到 ≥44pt（规范 7.4）。
+                            .contentShape(Rectangle().inset(by: -10))
                         }
                         Spacer(minLength: 0)
                     }

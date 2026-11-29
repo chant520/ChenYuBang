@@ -164,7 +164,8 @@ struct CropAdjustPanel: View {
             Text("复位")
                 .font(.system(size: Tokens.Font.n12))
                 .foregroundStyle(colors.accent)
-                .contentShape(Rectangle())
+                // 「复位」纯文字透明命中区外扩到 ≥44pt（规范 7.4）。
+                .contentShape(Rectangle().inset(by: -15))
                 .onTapGesture { fineDegrees = 0 }
         }
         .padding(.top, Tokens.Space.cropAdjustTop)

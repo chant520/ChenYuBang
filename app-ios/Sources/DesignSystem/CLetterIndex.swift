@@ -39,6 +39,8 @@ public struct CLetterIndex: View {
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(CPressDimStyle())
+                // 视觉行 24×20pt；透明命中区外扩到 ≥44×44pt，字母行距不变（规范 7.4）。
+                .contentShape(Rectangle().inset(by: -(Tokens.Space.hitMin - Self.rowHeight) / 2))
                 .accessibilityLabel("首字母 \(letter)")
                 .accessibilityAddTraits(letter == selected ? .isSelected : [])
             }

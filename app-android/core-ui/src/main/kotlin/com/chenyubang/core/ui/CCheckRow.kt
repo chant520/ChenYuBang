@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -58,6 +59,7 @@ fun CCheckRow(
         modifier =
             modifier
                 .fillMaxWidth()
+                .heightIn(min = Tokens.Space.hitMin.dp)
                 .pressDim(pressed && enabled)
                 .clickable(
                     interactionSource = interaction,
@@ -70,18 +72,7 @@ fun CCheckRow(
         horizontalArrangement = Arrangement.spacedBy(Tokens.Space.chkGap.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(
-            modifier =
-                Modifier
-                    .size(Tokens.Space.chkSize.dp)
-                    .background(boxBackground, boxShape)
-                    .border(1.dp, boxLine, boxShape),
-            contentAlignment = Alignment.Center,
-        ) {
-            if (checked && enabled) {
-                CIcon(kind = CIconKind.Check, size = Tokens.Icon.n12.dp, stroke = CHECK_STROKE, color = c.chkfg)
-            }
-        }
+        CheckMark(checked && enabled, boxBackground, boxLine, boxShape, c.chkfg)
         Text(
             text = label,
             color = if (enabled) c.text else c.disfg,
@@ -93,6 +84,28 @@ fun CCheckRow(
         } else if (trailing != null) {
             Spacer(modifier = Modifier.weight(1f))
             Text(text = trailing, color = c.text3, fontSize = Tokens.FontRole.caption.sp)
+        }
+    }
+}
+
+@Composable
+private fun CheckMark(
+    checked: Boolean,
+    background: Color,
+    line: Color,
+    shape: RoundedCornerShape,
+    checkColor: Color,
+) {
+    Box(
+        modifier =
+            Modifier
+                .size(Tokens.Space.chkSize.dp)
+                .background(background, shape)
+                .border(1.dp, line, shape),
+        contentAlignment = Alignment.Center,
+    ) {
+        if (checked) {
+            CIcon(kind = CIconKind.Check, size = Tokens.Icon.n12.dp, stroke = CHECK_STROKE, color = checkColor)
         }
     }
 }

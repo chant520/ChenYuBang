@@ -6,6 +6,9 @@ import CangyuTokens
 public struct CLink: View {
     @Environment(\.colorScheme) private var colorScheme
 
+    // 12pt 文字 + 上下 10pt padding ≈ 35pt；负 inset 外扩到 ≥44pt，不改视觉尺寸（规范 7.4）。
+    private static let hitInset: CGFloat = 6
+
     private let text: String
     private let action: () -> Void
 
@@ -25,5 +28,6 @@ public struct CLink: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(CPressDimStyle())
+        .contentShape(Rectangle().inset(by: -Self.hitInset))
     }
 }

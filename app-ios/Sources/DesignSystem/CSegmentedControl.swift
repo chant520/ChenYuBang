@@ -59,6 +59,8 @@ public struct CSegmentedControl: View {
         )
         .buttonStyle(CPressDimStyle())
         .disabled(isDisabled)
+        // 12pt + 上下 8pt padding ≈ 31pt；负 inset 外扩到 ≥44pt，视觉段块不变（规范 7.4）。
+        .contentShape(Rectangle().inset(by: -7))
         .accessibilityAddTraits(isOn ? .isSelected : [])
     }
 

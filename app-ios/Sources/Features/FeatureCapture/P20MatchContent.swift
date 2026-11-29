@@ -237,6 +237,8 @@ public struct P20MatchContent: View {
                             )
                         }
                         .buttonStyle(CPressDimStyle())
+                        // 可点标签透明命中区外扩到 ≥44pt，标签视觉尺寸不变（规范 7.4）。
+                        .contentShape(Rectangle().inset(by: -10))
                         .accessibilityLabel("取消归属\(item.word)")
                     }
                 }

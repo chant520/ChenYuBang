@@ -21,9 +21,11 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
@@ -204,7 +206,11 @@ private fun CameraHint(
                 "改用相册",
                 color = Tokens.Dark.camfg,
                 fontSize = Tokens.FontRole.button.sp,
-                modifier = Modifier.clickable(onClick = onPick),
+                modifier =
+                    Modifier
+                        .widthIn(min = Tokens.Space.hitMin.dp)
+                        .heightIn(min = Tokens.Space.hitMin.dp)
+                        .clickable(onClick = onPick),
             )
         }
     }
@@ -236,7 +242,9 @@ private fun ShutterRow(
             fontSize = Tokens.FontRole.caption.sp,
             textAlign = TextAlign.Center,
             modifier =
-                Modifier.width(Tokens.Space.camGallery.dp)
+                Modifier
+                    .widthIn(min = Tokens.Space.hitMin.dp)
+                    .heightIn(min = Tokens.Space.hitMin.dp)
                     .clickable(onClick = onCancel)
                     .semantics { contentDescription = "取消拍照" },
         )
@@ -246,13 +254,19 @@ private fun ShutterRow(
 @Composable
 private fun GalleryButton(onPick: () -> Unit) {
     Box(
-        Modifier.size(Tokens.Space.camGallery.dp)
-            .border(1.dp, Tokens.Dark.camstroke, RoundedCornerShape(Tokens.Radius.r5.dp))
+        Modifier.size(Tokens.Space.hitMin.dp)
             .clickable(onClick = onPick)
             .semantics { contentDescription = "从相册选择" },
         contentAlignment = Alignment.Center,
     ) {
-        CChromeGlyph(CChromeIcon.Gallery, Tokens.Dark.camfg, Modifier.size(Tokens.Icon.n20.dp))
+        Box(
+            Modifier
+                .size(Tokens.Space.camGallery.dp)
+                .border(1.dp, Tokens.Dark.camstroke, RoundedCornerShape(Tokens.Radius.r5.dp)),
+            contentAlignment = Alignment.Center,
+        ) {
+            CChromeGlyph(CChromeIcon.Gallery, Tokens.Dark.camfg, Modifier.size(Tokens.Icon.n20.dp))
+        }
     }
 }
 

@@ -59,6 +59,8 @@ public struct BackupScreen: View {
                         CIcon(.back, size: Tokens.Icon.n21, strokeWidth: 1.8, color: colors.text)
                     }
                     .buttonStyle(.plain)
+                    // 21pt 返回图标透明命中区外扩到 ≥44pt（规范 7.4）。
+                    .contentShape(Rectangle().inset(by: -12))
                     .accessibilityLabel("返回")
                     Text("备份与恢复")
                         .font(.system(size: Tokens.Font.n20, weight: .semibold))

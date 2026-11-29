@@ -145,7 +145,7 @@ public struct P12SummaryContent: View {
                     ForEach(state.idioms) { idiom in
                         Button(action: { actions.onOpenIdiom(idiom.id) }, label: {
                             CTag(text: idiom.word, style: .solid)
-                                .contentShape(Rectangle())
+                                .contentShape(Rectangle().inset(by: -10))
                         })
                         .buttonStyle(CPressDimStyle())
                         .accessibilityLabel("成语 \(idiom.word)")

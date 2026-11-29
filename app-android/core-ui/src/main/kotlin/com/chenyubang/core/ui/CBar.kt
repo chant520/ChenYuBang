@@ -9,7 +9,9 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -102,21 +104,33 @@ fun CBar(
             }
         }
         if (actionText != null && onAction != null) {
-            val interaction = remember { MutableInteractionSource() }
-            val pressed by interaction.collectIsPressedAsState()
-            Text(
-                text = actionText,
-                color = palette.foreground,
-                fontSize = Tokens.FontRole.button.sp,
-                fontWeight = FontWeight.W700,
-                textDecoration = TextDecoration.Underline,
-                modifier =
-                    Modifier
-                        .pressDim(pressed)
-                        .clickable(interactionSource = interaction, indication = null, onClick = onAction),
-            )
+            BarAction(text = actionText, color = palette.foreground, onClick = onAction)
         }
     }
+}
+
+/** 条内操作链接：透明命中区 ≥44dp，视觉字号/下划线不变（规范 §7.4）。 */
+@Composable
+private fun BarAction(
+    text: String,
+    color: Color,
+    onClick: () -> Unit,
+) {
+    val interaction = remember { MutableInteractionSource() }
+    val pressed by interaction.collectIsPressedAsState()
+    Text(
+        text = text,
+        color = color,
+        fontSize = Tokens.FontRole.button.sp,
+        fontWeight = FontWeight.W700,
+        textDecoration = TextDecoration.Underline,
+        modifier =
+            Modifier
+                .heightIn(min = Tokens.Space.hitMin.dp)
+                .wrapContentSize(Alignment.Center)
+                .pressDim(pressed)
+                .clickable(interactionSource = interaction, indication = null, onClick = onClick),
+    )
 }
 
 /** 行内警示（规范 §5.4）：12/600 warnfg + 13px 图标。 */

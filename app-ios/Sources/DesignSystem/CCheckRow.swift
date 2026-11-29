@@ -49,7 +49,8 @@ public struct CCheckRow: View {
         )
         .buttonStyle(CPressDimStyle())
         .disabled(!enabled)
-        .contentShape(Rectangle())
+        // 整行命中区 ≥44pt，负 inset 外扩不改视觉行高（规范 7.4）。
+        .contentShape(Rectangle().inset(by: -4))
         .accessibilityAddTraits(isOn ? .isSelected : [])
     }
 
