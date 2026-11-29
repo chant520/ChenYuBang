@@ -9,7 +9,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 
-/// 最近中心命中映射：20dp 行高 / 1dp 间距，首行中心 y=10。
+// 最近中心命中映射：20dp 行高 / 1dp 间距，首行中心 y=10。
 @RunWith(RobolectricTestRunner::class)
 class CLetterIndexHitTest {
     @get:Rule

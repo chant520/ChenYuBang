@@ -22,9 +22,9 @@ public struct CLetterIndex: View {
     }
 
     /// 触点 y → 最近字母行中心（行高 20pt、spacing 0，首行中心 y=10）；clamp 到数组范围。
-    private static func nearestIndex(y: CGFloat, count: Int) -> Int? {
+    private static func nearestIndex(offsetY: CGFloat, count: Int) -> Int? {
         guard count > 0 else { return nil }
-        let raw = Int(((y - rowHeight / 2) / rowHeight).rounded())
+        let raw = Int(((offsetY - rowHeight / 2) / rowHeight).rounded())
         return min(max(raw, 0), count - 1)
     }
 
@@ -57,7 +57,7 @@ public struct CLetterIndex: View {
                 .frame(width: Tokens.Space.hitMin)
                 .contentShape(Rectangle())
                 .onTapGesture { location in
-                    guard let index = Self.nearestIndex(y: location.y, count: letters.count) else { return }
+                    guard let index = Self.nearestIndex(offsetY: location.y, count: letters.count) else { return }
                     onSelect(letters[index])
                 }
                 .accessibilityHidden(true)

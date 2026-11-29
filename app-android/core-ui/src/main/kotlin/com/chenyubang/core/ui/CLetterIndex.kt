@@ -5,8 +5,8 @@ import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.requiredWidth
 import androidx.compose.foundation.layout.width
@@ -37,7 +37,10 @@ private const val LETTER_ROW_HEIGHT = 20
  * 触点 y → 最近字母中心索引；视觉行高 20dp、间距 1dp，首行中心 y=10dp，行 i 中心 y=10+i*(20+1)。
  * 命中区整列 44dp 宽，重叠带的触点按离哪个字母中心更近判定，避免 z-order 误选。
  */
-internal fun letterIndexForOffset(offsetY: Float, count: Int): Int {
+internal fun letterIndexForOffset(
+    offsetY: Float,
+    count: Int,
+): Int {
     if (count <= 0) return -1
     val raw = ((offsetY - LETTER_ROW_HEIGHT / 2f) / (LETTER_ROW_HEIGHT + LETTER_GAP)).roundToInt()
     return raw.coerceIn(0, count - 1)
@@ -81,7 +84,10 @@ fun CLetterIndex(
                             .semantics(mergeDescendants = true) {
                                 role = Role.Button
                                 contentDescription = "首字母 $letter"
-                                onClick { onSelect(letter); true }
+                                onClick {
+                                    onSelect(letter)
+                                    true
+                                }
                             },
                     contentAlignment = Alignment.Center,
                 ) {
