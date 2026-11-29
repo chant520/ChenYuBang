@@ -141,10 +141,12 @@ private struct AppRoutePage: View {
                 reader: reader,
                 examplesReader: exampleReader,
                 reviewCounter: launch.reviewReader as PendingReviewCountReading?,
+                userExampleCounter: launch.mistakeReader,
                 contentRevision: router.userContentRevision,
                 stateStore: launch.idiomStateStore as IdiomStateWriting?,
                 onBack: { router.back() },
                 onOpenMistakes: { router.goToMistakes() },
+                onOpenIdiomMistakes: { _ = router.push(.idiomMistakes, recordID: idiomID) },
                 onOpenExample: { id in _ = router.push(.exampleDetail, recordID: id) },
                 onReviewIdiom: { word in
                     self.startReview(source: .idiom(id: idiomID, word: word))
@@ -289,7 +291,8 @@ private struct AppRoutePage: View {
         } else if entry.route == .pack, let updates = launch.packUpdates {
             PackVersionRouteScreen(
                 updates: updates,
-                onBack: { router.back() }
+                onBack: { router.back() },
+                onOpenLibrary: { _ = router.push(.library) }
             )
         } else if entry.route == .selfTest, let reader = launch.libraryReader {
             P25SelfTestScreen(

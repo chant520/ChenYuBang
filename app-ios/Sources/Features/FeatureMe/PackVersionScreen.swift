@@ -10,20 +10,24 @@ public struct PackVersionScreen: View {
     private let onBack: () -> Void
     private let onRetry: () -> Void
     private let onContinueOffline: () -> Void
+    private let onOpenLibrary: () -> Void
 
     public init(pack: ValidatedPack, onBack: @escaping () -> Void) {
         presentation = .builtin(pack)
         self.onBack = onBack
         onRetry = {}
         onContinueOffline = {}
+        onOpenLibrary = {}
     }
 
     init(presentation: PackVersionPresentation, onBack: @escaping () -> Void = {},
-         onRetry: @escaping () -> Void = {}, onContinueOffline: @escaping () -> Void = {}) {
+         onRetry: @escaping () -> Void = {}, onContinueOffline: @escaping () -> Void = {},
+         onOpenLibrary: @escaping () -> Void = {}) {
         self.presentation = presentation
         self.onBack = onBack
         self.onRetry = onRetry
         self.onContinueOffline = onContinueOffline
+        self.onOpenLibrary = onOpenLibrary
     }
 
     public var body: some View {
@@ -36,35 +40,40 @@ public struct PackVersionScreen: View {
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel("返回")
-                    Text("题库版本与更新")
+                    Text(presentation.status == .recoverableFailure ? "题库更新失败" : "题库版本与更新")
                         .font(.system(size: Tokens.Font.n20, weight: .semibold))
                         .foregroundStyle(colors.text)
                         .accessibilityAddTraits(.isHeader)
                 }
 
-                if presentation.version == Phase4Copy.testVersion {
-                    mockVersionBlock(colors)
+                // T-P16-03：独立失败态屏，标题相同、副句区分两类原因、三条可点退路。
+                if presentation.status == .recoverableFailure {
+                    failureScreen(colors)
                 } else {
-                    builtinVersionBlock(colors)
-                }
-                updateArea()
+                    if presentation.version == Phase4Copy.testVersion {
+                        mockVersionBlock(colors)
+                    } else {
+                        builtinVersionBlock(colors)
+                    }
+                    updateArea()
 
-                Text("每次进入成语库页或例题页时自动尝试拉取一次；失败后可在本页重试或继续离线使用。")
-                    .font(.system(size: Tokens.Font.n14))
-                    .cLineHeight(1.65, size: Tokens.Font.n14)
-                    .foregroundStyle(colors.text3)
-                Text("随安装包内置的题库作离线底座，联网获取成功即更新、失败回落内置包（版本号不变、可重试）；内置包也没有时才用标注 TEST 的 mock 兜底。")
-                    .font(.system(size: Tokens.Font.n14))
-                    .cLineHeight(1.65, size: Tokens.Font.n14)
-                    .foregroundStyle(colors.text3)
-                Text("联网只用于获取/更新题库内容，不改动本机学习记录。")
-                    .font(.system(size: Tokens.Font.n14))
-                    .cLineHeight(1.65, size: Tokens.Font.n14)
-                    .foregroundStyle(colors.text3)
-                if presentation.status == .builtin || presentation.status == .offline {
-                    Text(Phase4Copy.offlineNotice)
-                        .font(.system(size: Tokens.Font.n13))
+                    Text("每次进入成语库页或例题页时自动尝试拉取一次；失败后可在本页重试或继续离线使用。")
+                        .font(.system(size: Tokens.Font.n14))
+                        .cLineHeight(1.65, size: Tokens.Font.n14)
                         .foregroundStyle(colors.text3)
+                    Text("随安装包内置的题库作离线底座，联网获取成功即更新、失败回落内置包（版本号不变、可重试）；内置包也没有时才用标注 TEST 的 mock 兜底。")
+                        .font(.system(size: Tokens.Font.n14))
+                        .cLineHeight(1.65, size: Tokens.Font.n14)
+                        .foregroundStyle(colors.text3)
+                    Text("联网只用于获取/更新题库内容，不改动本机学习记录。")
+                        .font(.system(size: Tokens.Font.n14))
+                        .cLineHeight(1.65, size: Tokens.Font.n14)
+                        .foregroundStyle(colors.text3)
+                    if presentation.status == .builtin || presentation.status == .offline {
+                        Text(Phase4Copy.offlineNotice)
+                            .font(.system(size: Tokens.Font.n13))
+                            .foregroundStyle(colors.text3)
+                    }
                 }
             }
             .padding(.horizontal, Tokens.Space.pageX)
@@ -131,6 +140,30 @@ public struct PackVersionScreen: View {
     }
 
     @ViewBuilder
+    /// C v2 唯一独立失败态：同一标题、副句区分检查失败 / 下载中断、三条退路各自有去向。
+    private func failureScreen(_ colors: TokenColors) -> some View {
+        VStack(alignment: .leading, spacing: Tokens.Space.block) {
+            CCard {
+                Text("题库更新失败")
+                    .font(.system(size: Tokens.Font.n20, weight: .bold))
+                    .foregroundStyle(colors.head)
+                Text(presentation.failureCause == .download
+                     ? "下载中途中断，可重试"
+                     : "检查更新时没有连上网络")
+                    .font(.system(size: Tokens.Font.n14))
+                    .foregroundStyle(colors.text2)
+                    .padding(.top, Tokens.Space.lsubTop)
+            }
+            CBar(kind: .warn, title: "版本号不变，本机题库照常可用",
+                 subtitle: "失败只影响这次更新，学习记录未被改动。")
+            CButton(text: "重试", action: onRetry)
+            HStack(spacing: Tokens.Space.lt1Gap) {
+                CButton(text: "查看当前题库", variant: .ghost, action: onOpenLibrary)
+                CButton(text: "返回", variant: .ghost, action: onBack)
+            }
+        }
+    }
+
     private func updateArea() -> some View {
         switch presentation.status {
         case .builtin, .offline:

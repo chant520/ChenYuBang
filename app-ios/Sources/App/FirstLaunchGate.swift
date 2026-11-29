@@ -134,7 +134,7 @@ final class FirstLaunchState: ObservableObject {
 
 /// P01 启动页（首次引导）。与 P14 设置页共用 `FeatureMe` 的同一控件、同一份数据
 /// （信息架构 v1.4 决策 F / 1.9）：省考勾选且省份默认全选，省份仅为筛选维度；
-/// 「进入」与「跳过」同效，都写 `exam_scope` 后进 P02。
+/// 「进入＝保存当前勾选」，「跳过＝不改默认、沿用首启写入的既有范围」，两者结果可区分后进 P02。
 struct FirstLaunchGate: View {
     @ObservedObject var launch: FirstLaunchState
     @ObservedObject var router: RouterState

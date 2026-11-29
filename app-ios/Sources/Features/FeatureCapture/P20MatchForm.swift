@@ -65,15 +65,16 @@ public struct P20FormSection: View {
 
     private var answerCard: some View {
         CCard {
-            CLabel("我的答案")
+            // T-P20-02：未勾「做错」时两栏置灰并标「选填」，勾选后展开为「必填」。
+            CLabel(form.isMistake ? "我的答案（必填）" : "我的答案（选填）")
             CInput(
                 text: Binding(get: { form.answerText }, set: actions.onAnswer),
-                state: form.saving ? .disabled : .default,
-                placeholder: "选 A / B / C / D"
+                state: form.isMistake && !form.saving ? .default : .disabled,
+                placeholder: form.isMistake ? "选 A / B / C / D" : "勾选「是否做错」后可填"
             )
             .padding(.top, Tokens.Space.lt1Gap)
 
-            CLabel("我的错因")
+            CLabel(form.isMistake ? "我的错因（必填）" : "我的错因（选填）")
                 .padding(.top, Tokens.Space.block)
             CInput(
                 text: Binding(get: { form.reason }, set: actions.onReason),

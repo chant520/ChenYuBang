@@ -14,6 +14,9 @@ public enum LibraryDimension: Int, CaseIterable, Sendable {
         case .frequency: return "按考频"
         }
     }
+
+    /// T-P03-03：仅「按考频」视图显示「考频 N」标签。
+    public var showsFrequencyTag: Bool { self == .frequency }
 }
 
 /// 一个字母分组；`letter == nil` 表示不分组的整段列表（按范围 / 按考频）。

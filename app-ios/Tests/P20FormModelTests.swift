@@ -76,6 +76,25 @@ final class P20FormModelTests: XCTestCase {
         XCTAssertTrue(model.state.canSave)
     }
 
+    /// T-P20-02：默认态无预填；未勾「做错」时答案/错因不可填，勾选后展开。
+    func testConditionalFieldsStartEmptyAndExpandOnMistake() {
+        let model = P20MatchModel()
+        model.bootstrap(text: "按部就班", idioms: sampleIdioms)
+        XCTAssertTrue(model.state.form.answerText.isEmpty)
+        XCTAssertTrue(model.state.form.reason.isEmpty)
+
+        model.setAnswerText("B")
+        XCTAssertEqual(model.state.form.answerText, "B")
+        model.setReason("勾选前不可填")
+        XCTAssertTrue(model.state.form.reason.isEmpty)
+
+        model.toggleMistake()
+        model.setReason("望文生义")
+        XCTAssertEqual(model.state.form.reason, "望文生义")
+        model.toggleMistake()
+        XCTAssertTrue(model.state.form.reason.isEmpty)
+    }
+
     private func idiom(
         _ id: String,
         _ word: String,

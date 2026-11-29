@@ -71,7 +71,12 @@ class P16PackSnapshotTest {
             exampleCount = 12,
         )
 
-    private fun recoverable() = builtin().copy(status = PackVersionStatus.RECOVERABLE_FAIL, reason = "下载中断")
+    private fun recoverable() =
+        builtin().copy(
+            status = PackVersionStatus.RECOVERABLE_FAIL,
+            reason = "下载中断",
+            failureCause = com.chenyubang.core.data.PackFailureCause.Download,
+        )
 
     private fun testMock() =
         PackVersionState(

@@ -16,6 +16,12 @@ enum class PackVersionStatus {
     TEST_MOCK,
 }
 
+/** P16 独立失败态的两类原因（C v2：同标题、副句区分）。 */
+enum class PackFailureCause {
+    Check,
+    Download,
+}
+
 data class PackVersionState(
     val status: PackVersionStatus,
     val version: String,
@@ -26,6 +32,8 @@ data class PackVersionState(
     val isTest: Boolean = false,
     val reason: String? = null,
     val progress: Int = 0,
+    /** 失败发生在检查阶段还是下载阶段；默认检查，置于末尾以兼容既有位置参数调用。 */
+    val failureCause: PackFailureCause = PackFailureCause.Check,
 ) {
     val canRetry: Boolean
         get() = status == PackVersionStatus.RECOVERABLE_FAIL || status == PackVersionStatus.TEST_MOCK

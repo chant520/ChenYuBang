@@ -62,7 +62,12 @@ internal fun RouteContent(
                 vm = requireNotNull(deps.backupVm),
                 onPresentImportMode = { onRoute(router.present(Route.ImportMode)) },
             )
-        Route.Pack -> P16PackRoute(deps.packUpdates)
+        Route.Pack ->
+            P16PackRoute(
+                packUpdates = deps.packUpdates,
+                onBack = back,
+                onOpenLibrary = { onRoute(router.push(Route.Library)) },
+            )
         else -> CaptureRouteContent(entry, router, deps, onRoute)
     }
 }

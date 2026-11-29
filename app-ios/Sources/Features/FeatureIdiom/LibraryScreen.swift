@@ -333,7 +333,10 @@ public struct LibraryScreen: View {
                                 action: { onOpenIdiom(idiom.id) },
                                 showsDivider: index != section.items.count - 1,
                                 meta: {
-                                    CTag(text: "考频 \(idiom.frequency)")
+                                    // T-P03-03：仅「按考频」视图显示频度标签，默认「按考试范围」及按首字母均隐藏。
+                                    if model.dimension.showsFrequencyTag {
+                                        CTag(text: "考频 \(idiom.frequency)")
+                                    }
                                     // A6 学习状态位：按 idiom_state 三态展示，缺行补未学；只读不切换。
                                     let tag = statusTag(for: model.status(of: idiom.id).status)
                                     CTag(text: tag.text, style: tag.style)

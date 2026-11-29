@@ -59,10 +59,22 @@ class P14ExamScopeViewModel(
     }
 
     /**
-     * 保存并回调 [onSaved]；[complete] 用于 P01 首启（写 `firstLaunch.complete`）。
+     * 「进入」：把当前勾选写为考试范围并回调 [onSaved]；[complete] 用于 P01 首启（写 `firstLaunch.complete`）。
      * 保存失败保留当前草稿并置 [P14ExamScopeUiState.failed]，由页面给橙提示重试。
      */
     fun save(
+        complete: Boolean,
+        onSaved: (ExamScopeSelection) -> Unit,
+    ) = saveSelection(_state.value.draft.toSelection(), complete, onSaved)
+
+    /**
+     * 「跳过」：不改默认，沿用进入时的既有范围（[P14ExamScopeUiState.initial]），
+     * 只完成首启流程；与「进入＝保存当前勾选」形成可区分的两种结果。
+     */
+    fun skip(onSaved: (ExamScopeSelection) -> Unit) = saveSelection(_state.value.initial, complete = true, onSaved)
+
+    private fun saveSelection(
+        selection: ExamScopeSelection,
         complete: Boolean,
         onSaved: (ExamScopeSelection) -> Unit,
     ) {
@@ -71,10 +83,9 @@ class P14ExamScopeViewModel(
         _state.value = current.copy(saving = true, failed = false)
         viewModelScope.launch {
             try {
-                val saved = current.draft.toSelection()
-                saver.save(saved, complete)
-                _state.value = _state.value.copy(saving = false, initial = saved)
-                onSaved(saved)
+                saver.save(selection, complete)
+                _state.value = _state.value.copy(saving = false, initial = selection)
+                onSaved(selection)
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (_: Exception) {

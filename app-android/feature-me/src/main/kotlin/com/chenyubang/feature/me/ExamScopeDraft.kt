@@ -57,14 +57,14 @@ data class ExamScopeDraft(
 
     /**
      * 省考行右侧的说明文字：省份覆盖全部可选省份时写「省份全选」，
-     * 收窄后逐个列出；全省份取消（筛选维度允许）或题库暂无省份数据时只写「已选」。
+     * 收窄后逐个列出；全省份取消（筛选维度允许）或题库暂无省份数据时只写「已勾选」。
      */
     fun provincialTrailing(availableProvinces: List<String>): String =
         when {
             !provincial -> "未选"
-            provinces.isEmpty() -> "已选"
-            availableProvinces.isNotEmpty() && provinces == availableProvinces.toSet() -> "已选 · 省份全选"
-            else -> "已选 · " + provinces.sorted().joinToString("、")
+            provinces.isEmpty() -> "已勾选"
+            availableProvinces.isNotEmpty() && provinces == availableProvinces.toSet() -> "已勾选 · 省份全选"
+            else -> "已勾选 · " + provinces.sorted().joinToString("、")
         }
 
     companion object {

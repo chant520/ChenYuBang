@@ -9,6 +9,10 @@ enum class LibraryDimension(
     Scope("按考试范围"),
     Initial("按首字母"),
     Frequency("按考频"),
+    ;
+
+    /** T-P03-03：仅「按考频」视图显示「考频 N」标签。 */
+    val showsFrequencyTag: Boolean get() = this == Frequency
 }
 
 /** 成语库列表行所需字段，避免页面层直接依赖 core-data 实体。 */
