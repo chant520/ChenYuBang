@@ -80,7 +80,6 @@ public struct P06ExamplesContent: View {
         .buttonStyle(CPressDimStyle())
         .disabled(true)
         .accessibilityLabel("搜索（进阶预留，暂不可用）")
-        .accessibilityAddTraits(.notEnabled)
     }
 
     private var filterCard: some View {
