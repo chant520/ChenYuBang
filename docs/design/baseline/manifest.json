@@ -23,7 +23,7 @@
       "group": "D",
       "source": "高保真空态与异常态-emerald-D-v2.html",
       "desc": "空态与异常态",
-      "screens": 74
+      "screens": 78
     },
     {
       "group": "E",
@@ -121,7 +121,7 @@
         375,
         812
       ],
-      "sha256": "3ab5a46feaf885a43c6e9ddd181553e15d254dc7acd1878e2031e8339e6e3dc0"
+      "sha256": "cd89c3683f5a88b27af25bfe910bd2b32cafb9c6e68de8c6b284336cf698967d"
     },
     {
       "group": "A",
@@ -133,7 +133,7 @@
         375,
         812
       ],
-      "sha256": "acaa3cadefc0bee1e256ac2af9514adbb4ba0d6ea216690f48e71ad82e217a92"
+      "sha256": "6cd9af9a4f19ff15f93e10badc24b39491a762759b983e1187055d7a9152166f"
     },
     {
       "group": "A",
@@ -1310,6 +1310,54 @@
         812
       ],
       "sha256": "71d702bc17f9d652327587c8b5a2acac8bfff463a110841d2d02ecfc77c086e7"
+    },
+    {
+      "group": "D",
+      "file": "D/P04_light_搜索成语_加载中.png",
+      "page": "P04",
+      "mode": "light",
+      "label": "浅色模式 · 搜索成语 · 加载中",
+      "size": [
+        375,
+        812
+      ],
+      "sha256": "023e5ce72f9dae9eefd4ce9ffc54bc45b7d3f6510246e3b184916ab406b77752"
+    },
+    {
+      "group": "D",
+      "file": "D/P04_dark_搜索成语_加载中.png",
+      "page": "P04",
+      "mode": "dark",
+      "label": "深色模式 · 搜索成语 · 加载中",
+      "size": [
+        375,
+        812
+      ],
+      "sha256": "db10a2822f04b94b474e855e268a543a1c444b9702f4c44453c97be04affb73a"
+    },
+    {
+      "group": "D",
+      "file": "D/P04_light_搜索成语_末尾态.png",
+      "page": "P04",
+      "mode": "light",
+      "label": "浅色模式 · 搜索成语 · 末尾态",
+      "size": [
+        375,
+        812
+      ],
+      "sha256": "93b9aa7c9749a148bcd33f4f7fff0c9f5fd46844893c33df4492de5f161397a3"
+    },
+    {
+      "group": "D",
+      "file": "D/P04_dark_搜索成语_末尾态.png",
+      "page": "P04",
+      "mode": "dark",
+      "label": "深色模式 · 搜索成语 · 末尾态",
+      "size": [
+        375,
+        812
+      ],
+      "sha256": "3236655866a6d29a96574fd104e2d3964807022b3eb0fdc2da91503ce0b26c28"
     },
     {
       "group": "D",
