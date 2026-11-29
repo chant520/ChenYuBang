@@ -1,4 +1,5 @@
 import CangyuData
+import CangyuDesignSystem
 import CangyuTokens
 import SnapshotTesting
 import SwiftUI
@@ -20,6 +21,12 @@ final class P24FavoriteSnapshotTests: XCTestCase {
         let colors = dark ? Tokens.dark : Tokens.light
         let view = P24FavoriteContent(state: state, actions: actions(), colors: colors)
             .environment(\.colorScheme, dark ? .dark : .light)
+            // 冻结 CSpinner 相位：reduce-motion 覆盖 + 禁用事务动画，record/verify 抓同一帧。
+            .environment(\.cangyuReduceMotionOverride, true)
+            .transaction { transaction in
+                transaction.animation = nil
+                transaction.disablesAnimations = true
+            }
         assertSnapshot(of: view, as: .image(layout: .fixed(width: 390, height: 844)),
                        file: file, testName: testName, line: line)
     }
