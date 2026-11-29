@@ -164,6 +164,7 @@ public struct PackVersionScreen: View {
         }
     }
 
+    @ViewBuilder
     private func updateArea() -> some View {
         switch presentation.status {
         case .builtin, .offline:
