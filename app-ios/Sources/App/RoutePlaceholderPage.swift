@@ -7,7 +7,6 @@ struct RoutePlaceholderPage: View {
     @Environment(\.colorScheme) private var colorScheme
     @ObservedObject var router: RouterState
     @ObservedObject var launch: FirstLaunchState
-    @State private var updateFailure: String?
     let entry: RouteEntry
     let tab: AppTab
     let isActive: Bool
@@ -26,13 +25,6 @@ struct RoutePlaceholderPage: View {
                         CButton(text: entry.route == .camera ? "取消拍照" : "返回",
                                 variant: .ghost, action: router.back)
                     }
-                    if entry.route == .examples, let updateFailure {
-                        CBar(
-                            kind: .warn,
-                            title: updateFailure,
-                            subtitle: "当前题库仍可离线浏览，版本号不变；可到题库版本页重试。"
-                        )
-                    }
                     PendingPageText(text: "页面待接入。没有真实数据时不展示题目、统计或示例详情。")
                     actions
                 }
@@ -44,15 +36,6 @@ struct RoutePlaceholderPage: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(colors.page)
-        .task(id: packUpdateTaskID) {
-            guard isActive, entry.route == .examples, let updates = launch.packUpdates else { return }
-            await updates.onEnterLibrary()
-            updateFailure = updates.failureMessage
-        }
-    }
-
-    var packUpdateTaskID: Int? {
-        isActive ? router.tabEntryEpoch[tab] : nil
     }
 
     @ViewBuilder
