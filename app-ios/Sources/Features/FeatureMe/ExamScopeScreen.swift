@@ -84,12 +84,12 @@ public struct ExamScopeDraft: Equatable {
     }
 
     /// 省考行右侧的说明文字：省份覆盖全部可选省份时写「省份全选」，
-    /// 收窄后逐个列出；全省份取消（筛选维度允许）或题库暂无省份数据时只写「已选」。
+    /// 收窄后逐个列出；全省份取消（筛选维度允许）或题库暂无省份数据时只写「已勾选」。
     public func provincialTrailing(availableProvinces: [String]) -> String {
         if !provincial { return "未选" }
-        if provinces.isEmpty { return "已选" }
-        if !availableProvinces.isEmpty && provinces == Set(availableProvinces) { return "已选 · 省份全选" }
-        return "已选 · " + provinces.sorted().joined(separator: "、")
+        if provinces.isEmpty { return "已勾选" }
+        if !availableProvinces.isEmpty && provinces == Set(availableProvinces) { return "已勾选 · 省份全选" }
+        return "已勾选 · " + provinces.sorted().joined(separator: "、")
     }
 }
 
@@ -106,6 +106,8 @@ public struct ExamScopeScreen: View {
     @State private var failed = false
 
     private let mode: ExamScopeMode
+    /// 「跳过」沿用进入时的既有默认范围，不写入当前勾选。
+    private let initial: ExamScopeSelection
     private let availableProvinces: [String]
     private let onSave: (ExamScopeSelection, Bool) throws -> Void
     private let onCancel: (() -> Void)?
@@ -120,6 +122,7 @@ public struct ExamScopeScreen: View {
     ) {
         _draft = State(initialValue: ExamScopeDraft(selection: initial))
         self.mode = mode
+        self.initial = initial
         self.availableProvinces = availableProvinces
         self.onSave = onSave
         self.onCancel = onCancel
@@ -157,7 +160,11 @@ public struct ExamScopeScreen: View {
                     action: save
                 )
                 if mode == .onboarding {
-                    CButton(text: "跳过，沿用默认", variant: .ghost, enabled: !saving, action: save)
+                    Text("进入＝保存当前勾选")
+                        .font(.system(size: Tokens.Font.n12))
+                        .foregroundStyle(colors.text3)
+                        .fixedSize(horizontal: false, vertical: true)
+                    CButton(text: "跳过，不改默认", variant: .ghost, enabled: !saving, action: skip)
                 } else if let onCancel {
                     CButton(text: "取消", variant: .ghost, enabled: !saving, action: onCancel)
                 }
@@ -187,21 +194,23 @@ public struct ExamScopeScreen: View {
 
     private func scopeCard(_ colors: TokenColors) -> some View {
         CCard {
-            CLabel(mode == .onboarding ? "首次打开 · 先定考试范围" : "勾选要考的类别")
+            CLabel(mode == .onboarding ? "设置考试范围（可跳过）" : "勾选要考的类别")
             Color.clear.frame(height: Tokens.Space.lsubTop)
-            CCheckRow(
-                label: "国考",
-                isOn: binding(for: .national),
-                enabled: !saving,
-                trailingText: draft.national ? "已选" : "未选"
-            )
-            CCheckRow(
-                label: "省考",
-                isOn: binding(for: .provincial),
-                enabled: !saving,
-                trailingText: draft.provincialTrailing(availableProvinces: availableProvinces),
-                showsDivider: draft.provincial
-            )
+        CCheckRow(
+            label: "国考",
+            isOn: binding(for: .national),
+            enabled: !saving,
+            trailingText: draft.national ? "已勾选" : "未选"
+        )
+        .frame(minHeight: Tokens.Space.hitMin)
+        CCheckRow(
+            label: "省考",
+            isOn: binding(for: .provincial),
+            enabled: !saving,
+            trailingText: draft.provincialTrailing(availableProvinces: availableProvinces),
+            showsDivider: draft.provincial
+        )
+        .frame(minHeight: Tokens.Space.hitMin)
             if draft.provincial {
                 provinceGroup(colors)
             }
@@ -210,9 +219,10 @@ public struct ExamScopeScreen: View {
                 label: "事业编",
                 isOn: binding(for: .institution),
                 enabled: !saving,
-                trailingText: draft.institution ? "已选" : "未选",
+                trailingText: draft.institution ? "已勾选" : "未选",
                 showsDivider: false
             )
+            .frame(minHeight: Tokens.Space.hitMin)
             CCheckRow(
                 label: "教师编",
                 isOn: .constant(false),
@@ -220,6 +230,7 @@ public struct ExamScopeScreen: View {
                 trailingText: "题库到位后开放",
                 showsDivider: false
             )
+            .frame(minHeight: Tokens.Space.hitMin)
         }
     }
 
@@ -252,6 +263,7 @@ public struct ExamScopeScreen: View {
                         enabled: !saving,
                         showsDivider: province != availableProvinces.last
                     )
+                    .frame(minHeight: Tokens.Space.hitMin)
                 }
             }
         }
@@ -299,6 +311,7 @@ public struct ExamScopeScreen: View {
         }
     }
 
+    /// 「进入」：写入当前勾选后完成首启（与 Android P14ExamScopeViewModel.save 对齐）。
     private func save() {
         guard !saving else { return }
         saving = true
@@ -306,6 +319,19 @@ public struct ExamScopeScreen: View {
         defer { saving = false }
         do {
             try onSave(draft.toSelection(), mode == .onboarding)
+        } catch {
+            failed = true
+        }
+    }
+
+    /// 「跳过」：不改默认，沿用进入时的既有范围，只完成首启流程。
+    private func skip() {
+        guard !saving else { return }
+        saving = true
+        failed = false
+        defer { saving = false }
+        do {
+            try onSave(initial, true)
         } catch {
             failed = true
         }

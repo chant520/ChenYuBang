@@ -12,6 +12,12 @@ enum PackVersionStatus: Equatable {
     case mock
 }
 
+/// P16 独立失败态的两类原因（与 Android PackFailureCause 对齐）。
+enum PackFailureCause: Equatable {
+    case check
+    case download
+}
+
 struct PackVersionPresentation: Equatable {
     let status: PackVersionStatus
     let version: String
@@ -19,6 +25,8 @@ struct PackVersionPresentation: Equatable {
     let exampleCount: Int
     var progress: Double = 0
     var reason: String?
+    /// 失败发生在检查阶段还是下载阶段；默认检查，保护既有快照与调用。
+    var failureCause: PackFailureCause = .check
 
     static func builtin(_ pack: ValidatedPack) -> PackVersionPresentation {
         PackVersionPresentation(status: .builtin, version: pack.version,
@@ -181,6 +189,8 @@ final class PackVersionViewModel: ObservableObject, LibraryRefreshTrigger {
     }
 
     private func fail(_ error: Error) {
+        // 进入 DOWNLOADING 后失败即下载中断，否则归检查失败。
+        let cause: PackFailureCause = presentation.status == .downloading ? .download : .check
         let reason: String
         if let channel = error as? PackChannelError {
             reason = channel.message
@@ -199,7 +209,8 @@ final class PackVersionViewModel: ObservableObject, LibraryRefreshTrigger {
             version: displayVersion,
             idiomCount: installedPack.counts.idioms,
             exampleCount: installedPack.counts.examples,
-            reason: reason
+            reason: reason,
+            failureCause: cause
         )
     }
 }
@@ -208,13 +219,15 @@ final class PackVersionViewModel: ObservableObject, LibraryRefreshTrigger {
 struct PackVersionRouteScreen: View {
     @ObservedObject var updates: PackVersionViewModel
     let onBack: () -> Void
+    var onOpenLibrary: () -> Void = {}
 
     var body: some View {
         PackVersionScreen(
             presentation: updates.presentation,
             onBack: onBack,
             onRetry: { Task { await updates.retry() } },
-            onContinueOffline: { updates.continueOffline() }
+            onContinueOffline: { updates.continueOffline() },
+            onOpenLibrary: onOpenLibrary
         )
     }
 }

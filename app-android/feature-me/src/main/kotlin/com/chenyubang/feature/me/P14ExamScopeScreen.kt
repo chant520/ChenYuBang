@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -67,7 +68,7 @@ fun P14ExamScopeRoute(
         onToggleType = scope::toggleType,
         onToggleProvince = scope::toggleProvince,
         onSave = { scope.save(complete = onboarding, onSaved = onSaved) },
-        onSkip = { scope.save(complete = true, onSaved = onSaved) },
+        onSkip = { scope.skip(onSaved = onSaved) },
         onBack = onCancel,
     )
     if (confirmDiscard) {
@@ -145,17 +146,19 @@ private fun ScopeCard(
 ) {
     val draft = state.draft
     CCard {
-        CLabel(if (mode == ExamScopeMode.Onboarding) "首次打开 · 先定考试范围" else "勾选要考的类别")
+        CLabel(if (mode == ExamScopeMode.Onboarding) "设置考试范围（可跳过）" else "勾选要考的类别")
         Spacer(Modifier.height(Tokens.Space.lsubTop.dp))
         CCheckRow(
             label = "国考",
             checked = draft.national,
             onCheckedChange = { onToggleType(ExamScopeType.National) },
             enabled = !state.saving,
-            trailing = if (draft.national) "已选" else "未选",
+            trailing = if (draft.national) "已勾选" else "未选",
+            modifier = Modifier.heightIn(min = Tokens.Space.hitMin.dp),
         )
         CCheckRow(
             label = "省考",
+            modifier = Modifier.heightIn(min = Tokens.Space.hitMin.dp),
             checked = draft.provincial,
             onCheckedChange = { onToggleType(ExamScopeType.Provincial) },
             enabled = !state.saving,
@@ -171,8 +174,9 @@ private fun ScopeCard(
             checked = draft.institution,
             onCheckedChange = { onToggleType(ExamScopeType.Institution) },
             enabled = !state.saving,
-            trailing = if (draft.institution) "已选" else "未选",
+            trailing = if (draft.institution) "已勾选" else "未选",
             showDivider = false,
+            modifier = Modifier.heightIn(min = Tokens.Space.hitMin.dp),
         )
         CCheckRow(
             label = "教师编",
@@ -181,6 +185,7 @@ private fun ScopeCard(
             enabled = false,
             trailing = "题库到位后开放",
             showDivider = false,
+            modifier = Modifier.heightIn(min = Tokens.Space.hitMin.dp),
         )
     }
 }
@@ -223,14 +228,21 @@ private fun ScopeActions(
     onSkip: () -> Unit,
     onBack: () -> Unit,
 ) {
+    val colors = if (isSystemInDarkTheme()) Tokens.Dark else Tokens.Light
     CButton(
         text = if (mode == ExamScopeMode.Onboarding) "进入" else "保存",
         onClick = onSave,
         loading = saving,
     )
     if (mode == ExamScopeMode.Onboarding) {
+        Text(
+            text = "进入＝保存当前勾选",
+            color = colors.text3,
+            fontSize = Tokens.FontRole.caption.sp,
+            modifier = Modifier.padding(top = Tokens.Space.lsubTop.dp),
+        )
         CButton(
-            text = "跳过，沿用默认",
+            text = "跳过，不改默认",
             onClick = onSkip,
             variant = CButtonVariant.Ghost,
             enabled = !saving,
@@ -304,6 +316,7 @@ private fun ProvinceGroup(
                     onCheckedChange = { onToggleProvince(province) },
                     enabled = !state.saving,
                     showDivider = index != state.availableProvinces.lastIndex,
+                    modifier = Modifier.heightIn(min = Tokens.Space.hitMin.dp),
                 )
             }
         }

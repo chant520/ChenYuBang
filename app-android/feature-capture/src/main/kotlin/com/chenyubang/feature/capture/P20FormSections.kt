@@ -197,13 +197,18 @@ private fun AnswerAndTagsCard(
 ) {
     val form = state.form
     CCard {
-        CLabel("我的答案（可选）")
+        // T-P20-02：未勾「做错」时两栏置灰并标「选填」，勾选后展开为「必填」。
+        CLabel(if (form.isMistake) "我的答案（必填）" else "我的答案（选填）")
         CSegmentedControl(
             items = ANSWER_OPTIONS,
             selectedIndex = ANSWER_OPTIONS.indexOf(form.answer),
             onSelect = { actions.onAnswer(ANSWER_OPTIONS[it]) },
+            disabledIndices = if (form.isMistake) emptySet() else ANSWER_OPTIONS.indices.toSet(),
         )
-        CLabel("我的错因", Modifier.padding(top = Tokens.Space.lmetaTop.dp))
+        CLabel(
+            if (form.isMistake) "我的错因（必填）" else "我的错因（选填）",
+            Modifier.padding(top = Tokens.Space.lmetaTop.dp),
+        )
         CInput(
             value = form.reason,
             onValueChange = actions.onReason,

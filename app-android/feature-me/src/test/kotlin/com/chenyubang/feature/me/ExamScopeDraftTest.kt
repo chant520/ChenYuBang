@@ -29,7 +29,7 @@ class ExamScopeDraftTest {
 
         assertTrue(draft.provincial)
         assertEquals(provinces.toSet(), draft.provinces)
-        assertEquals("已选 · 省份全选", draft.provincialTrailing(provinces))
+        assertEquals("已勾选 · 省份全选", draft.provincialTrailing(provinces))
     }
 
     @Test
@@ -57,7 +57,7 @@ class ExamScopeDraftTest {
                 .toggleProvince("河南")
 
         assertEquals(provinces.toSet() - "河南", draft.provinces)
-        assertEquals("已选 · 北京、广东、贵州", draft.provincialTrailing(provinces))
+        assertEquals("已勾选 · 北京、广东、贵州", draft.provincialTrailing(provinces))
     }
 
     @Test
@@ -69,7 +69,7 @@ class ExamScopeDraftTest {
 
         assertTrue(draft.provincial)
         assertTrue(draft.provinces.isEmpty())
-        assertEquals("已选", draft.provincialTrailing(provinces))
+        assertEquals("已勾选", draft.provincialTrailing(provinces))
     }
 
     @Test
@@ -101,11 +101,11 @@ class ExamScopeDraftTest {
 
     @Test
     fun trailingTextReflectsProvincialState() {
-        assertEquals("已选", ExamScopeDraft().provincialTrailing(emptyList()))
-        assertEquals("已选 · 省份全选", ExamScopeDraft(provinces = provinces.toSet()).provincialTrailing(provinces))
+        assertEquals("已勾选", ExamScopeDraft().provincialTrailing(emptyList()))
+        assertEquals("已勾选 · 省份全选", ExamScopeDraft(provinces = provinces.toSet()).provincialTrailing(provinces))
         assertEquals("未选", ExamScopeDraft(provincial = false).provincialTrailing(provinces))
         assertEquals(
-            "已选 · 河南、贵州",
+            "已勾选 · 河南、贵州",
             ExamScopeDraft(provinces = setOf("贵州", "河南")).provincialTrailing(provinces),
         )
     }
@@ -123,6 +123,6 @@ class ExamScopeDraftTest {
 
         assertEquals(selection, draft.toSelection())
         assertFalse(draft.isEmpty)
-        assertEquals("已选 · 贵州", draft.provincialTrailing(provinces))
+        assertEquals("已勾选 · 贵州", draft.provincialTrailing(provinces))
     }
 }

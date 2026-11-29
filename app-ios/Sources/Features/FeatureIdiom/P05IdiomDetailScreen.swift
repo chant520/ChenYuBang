@@ -89,6 +89,8 @@ public final class IdiomDetailViewModel: ObservableObject {
     @Published public private(set) var failed = false
     /// 该成语的待复习错题数（决策 H：0 时「复习这个成语」保持置灰）。
     @Published public private(set) var pendingReviewCount = 0
+    /// A5 该成语下全部录入题数（含未标错），N>0 时数字可点进 P09。
+    @Published public private(set) var userExampleCount = 0
     /// 点击时最新队列已空或读取失败：来源页如实提示，不静默无反应。
     @Published public private(set) var reviewMessage: String?
     /// A6 自评 + A7 收藏当前值；缺行由 Store.state 投影补未学、未收藏。
@@ -100,6 +102,7 @@ public final class IdiomDetailViewModel: ObservableObject {
     private let reader: IdiomDetailReading
     private let examplesReader: IdiomExamplesReading
     private let reviewCounter: PendingReviewCountReading?
+    private let userExampleCounter: IdiomUserExampleCountReading?
     private let stateStore: IdiomStateWriting?
     private var currentID = ""
 
@@ -107,11 +110,13 @@ public final class IdiomDetailViewModel: ObservableObject {
         reader: IdiomDetailReading,
         examplesReader: IdiomExamplesReading,
         reviewCounter: PendingReviewCountReading? = nil,
+        userExampleCounter: IdiomUserExampleCountReading? = nil,
         stateStore: IdiomStateWriting? = nil
     ) {
         self.reader = reader
         self.examplesReader = examplesReader
         self.reviewCounter = reviewCounter
+        self.userExampleCounter = userExampleCounter
         self.stateStore = stateStore
     }
 
@@ -122,6 +127,7 @@ public final class IdiomDetailViewModel: ObservableObject {
         missing = false
         failed = false
         pendingReviewCount = 0
+        userExampleCount = 0
         reviewMessage = nil
         learningState = IdiomLearningState(idiomID: "", status: .notStarted, favorite: false)
         loading = true
@@ -130,6 +136,7 @@ public final class IdiomDetailViewModel: ObservableObject {
                 detail = IdiomDetail.view(of: record)
                 examples = try examplesReader.examples(idiomID: id).map(IdiomExamples.view(of:))
                 pendingReviewCount = try reviewCounter?.pendingCount(idiomID: id) ?? 0
+                userExampleCount = try userExampleCounter?.countUserExamples(idiomID: id) ?? 0
                 learningState = try stateStore?.state(idiomID: id)
                     ?? IdiomLearningState(idiomID: "", status: .notStarted, favorite: false)
             } else {
@@ -215,6 +222,7 @@ public struct P05IdiomDetailScreen: View {
     private let idiomID: String
     private let onBack: () -> Void
     private let onOpenMistakes: () -> Void
+    private let onOpenIdiomMistakes: () -> Void
     private let onOpenExample: (String) -> Void
     /// 单成语复习入口（决策 H）：返回 false 表示点击时最新队列已空或读取失败。
     private let onReviewIdiom: (String) -> Bool
@@ -230,10 +238,12 @@ public struct P05IdiomDetailScreen: View {
         reader: IdiomDetailReading,
         examplesReader: IdiomExamplesReading,
         reviewCounter: PendingReviewCountReading? = nil,
+        userExampleCounter: IdiomUserExampleCountReading? = nil,
         contentRevision: UUID = UUID(),
         stateStore: IdiomStateWriting? = nil,
         onBack: @escaping () -> Void,
         onOpenMistakes: @escaping () -> Void,
+        onOpenIdiomMistakes: @escaping () -> Void = {},
         onOpenExample: @escaping (String) -> Void,
         onReviewIdiom: @escaping (String) -> Bool = { _ in false },
         onStateChanged: @escaping () -> Void = {}
@@ -242,11 +252,13 @@ public struct P05IdiomDetailScreen: View {
             reader: reader,
             examplesReader: examplesReader,
             reviewCounter: reviewCounter,
+            userExampleCounter: userExampleCounter,
             stateStore: stateStore
         ))
         self.idiomID = id
         self.onBack = onBack
         self.onOpenMistakes = onOpenMistakes
+        self.onOpenIdiomMistakes = onOpenIdiomMistakes
         self.onOpenExample = onOpenExample
         self.onReviewIdiom = onReviewIdiom
         self.contentRevision = contentRevision
@@ -363,7 +375,9 @@ public struct P05IdiomDetailScreen: View {
                 colors: colors,
                 pendingReviewCount: model.pendingReviewCount,
                 examples: model.examples,
+                userExampleCount: model.userExampleCount,
                 onOpenMistakes: onOpenMistakes,
+                onOpenIdiomMistakes: onOpenIdiomMistakes,
                 onOpenExample: onOpenExample,
                 onReviewIdiom: { word in
                     if !onReviewIdiom(word) { model.showUnavailableReview() }

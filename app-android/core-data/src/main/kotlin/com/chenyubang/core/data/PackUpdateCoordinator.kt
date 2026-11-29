@@ -165,12 +165,35 @@ class PackUpdateCoordinator(
         base: PackVersionState?,
         reason: String,
     ): PackCheckOutcome {
+        // 进入 DOWNLOADING 后失败即下载中断，否则归检查失败；两类原因共用独立失败态屏。
+        val cause =
+            if (_state.value?.status == PackVersionStatus.DOWNLOADING) {
+                PackFailureCause.Download
+            } else {
+                PackFailureCause.Check
+            }
         setState(
             when {
                 base?.isTest == true ->
-                    base.copy(status = PackVersionStatus.RECOVERABLE_FAIL, reason = reason, progress = 0)
-                base == null -> testPackState(mock).copy(status = PackVersionStatus.RECOVERABLE_FAIL, reason = reason)
-                else -> base.copy(status = PackVersionStatus.RECOVERABLE_FAIL, reason = reason, progress = 0)
+                    base.copy(
+                        status = PackVersionStatus.RECOVERABLE_FAIL,
+                        reason = reason,
+                        progress = 0,
+                        failureCause = cause,
+                    )
+                base == null ->
+                    testPackState(mock).copy(
+                        status = PackVersionStatus.RECOVERABLE_FAIL,
+                        reason = reason,
+                        failureCause = cause,
+                    )
+                else ->
+                    base.copy(
+                        status = PackVersionStatus.RECOVERABLE_FAIL,
+                        reason = reason,
+                        progress = 0,
+                        failureCause = cause,
+                    )
             },
         )
         return PackCheckOutcome.FAILED

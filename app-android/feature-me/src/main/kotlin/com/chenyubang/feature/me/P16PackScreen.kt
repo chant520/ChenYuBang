@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -26,6 +27,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import com.chenyubang.core.data.PackFailureCause
 import com.chenyubang.core.data.PackUpdateController
 import com.chenyubang.core.data.PackVersionState
 import com.chenyubang.core.data.PackVersionStatus
@@ -40,7 +42,11 @@ import com.chenyubang.core.ui.tokens.Tokens
 
 /** P16 题库版本与更新（路由 settings/pack）。主态逐字文案见视觉契约第 3.1 节。 */
 @Composable
-fun P16PackRoute(packUpdates: PackUpdateController) {
+fun P16PackRoute(
+    packUpdates: PackUpdateController,
+    onBack: () -> Unit = {},
+    onOpenLibrary: () -> Unit = {},
+) {
     val factory =
         remember(packUpdates) {
             viewModelFactory { initializer { P16PackViewModel(packUpdates) } }
@@ -51,7 +57,8 @@ fun P16PackRoute(packUpdates: PackUpdateController) {
     P16PackContent(
         state = current,
         onCheck = vm::check,
-        onContinueOffline = vm::continueOffline,
+        onBack = onBack,
+        onOpenLibrary = onOpenLibrary,
     )
 }
 
@@ -60,7 +67,8 @@ fun P16PackRoute(packUpdates: PackUpdateController) {
 internal fun P16PackContent(
     state: PackVersionState,
     onCheck: () -> Unit = {},
-    onContinueOffline: () -> Unit = {},
+    onBack: () -> Unit = {},
+    onOpenLibrary: () -> Unit = {},
 ) {
     val colors = if (isSystemInDarkTheme()) Tokens.Dark else Tokens.Light
     Column(
@@ -71,13 +79,68 @@ internal fun P16PackContent(
             .paddingScreen(),
         verticalArrangement = Arrangement.spacedBy(Tokens.Space.block.dp),
     ) {
-        if (state.isTest) {
-            MockVersionBlock(state)
+        // T-P16-03：独立失败态屏，标题相同、副句按原因区分、三条可点退路。
+        if (state.status == PackVersionStatus.RECOVERABLE_FAIL) {
+            FailureScreen(state, onCheck, onBack, onOpenLibrary)
         } else {
-            RealVersionBlock(state)
+            if (state.isTest) {
+                MockVersionBlock(state)
+            } else {
+                RealVersionBlock(state)
+            }
+            UpdateArea(state, onCheck)
         }
-        UpdateArea(state, onCheck, onContinueOffline)
         Spacer(Modifier.size(Tokens.Space.fabBottom.dp))
+    }
+}
+
+/** C v2 唯一独立失败态：同标题、副句区分检查失败 / 下载中断、三条退路各自有去向。 */
+@Composable
+private fun FailureScreen(
+    state: PackVersionState,
+    onCheck: () -> Unit,
+    onBack: () -> Unit,
+    onOpenLibrary: () -> Unit,
+) {
+    val colors = if (isSystemInDarkTheme()) Tokens.Dark else Tokens.Light
+    CCard {
+        Text(
+            text = "题库更新失败",
+            color = colors.head,
+            fontSize = Tokens.FontRole.contentTitle.sp,
+            fontWeight = FontWeight.W700,
+        )
+        Text(
+            text =
+                if (state.failureCause == PackFailureCause.Download) {
+                    "下载中途中断，可重试"
+                } else {
+                    "检查更新时没有连上网络"
+                },
+            color = colors.text2,
+            fontSize = Tokens.FontRole.body.sp,
+            modifier = Modifier.padding(top = Tokens.Space.lsubTop.dp),
+        )
+    }
+    CBar(
+        kind = CBarKind.Warn,
+        title = "版本号不变，本机题库照常可用",
+        subtitle = "失败只影响这次更新，学习记录未被改动。",
+    )
+    CButton(text = "重试", onClick = onCheck)
+    Row(horizontalArrangement = Arrangement.spacedBy(Tokens.Space.lmetaGap.dp)) {
+        CButton(
+            text = "查看当前题库",
+            onClick = onOpenLibrary,
+            modifier = Modifier.weight(1f),
+            variant = CButtonVariant.Ghost,
+        )
+        CButton(
+            text = "返回",
+            onClick = onBack,
+            modifier = Modifier.weight(1f),
+            variant = CButtonVariant.Ghost,
+        )
     }
 }
 
@@ -140,7 +203,6 @@ private fun MockVersionBlock(state: PackVersionState) {
 private fun UpdateArea(
     state: PackVersionState,
     onCheck: () -> Unit,
-    onContinueOffline: () -> Unit,
 ) {
     val colors = if (isSystemInDarkTheme()) Tokens.Dark else Tokens.Light
     when (state.status) {
@@ -152,7 +214,7 @@ private fun UpdateArea(
             CButton(text = "正在下载题库更新（${state.progress}%）", onClick = {}, loading = true)
             CheckNote()
         }
-        PackVersionStatus.RECOVERABLE_FAIL -> RecoverableArea(state, onCheck, onContinueOffline)
+        PackVersionStatus.RECOVERABLE_FAIL -> Unit // 独立失败态屏由 P16PackContent 顶层渲染。
         PackVersionStatus.UPDATE_OK -> {
             CLabel("更新状态")
             CTag("题库已更新")
@@ -199,41 +261,6 @@ private fun UpdateArea(
         fontSize = Tokens.FontRole.caption.sp,
         lineHeight = (Tokens.FontRole.caption * NOTE_LINE_HEIGHT).sp,
     )
-}
-
-@Composable
-private fun RecoverableArea(
-    state: PackVersionState,
-    onCheck: () -> Unit,
-    onContinueOffline: () -> Unit,
-) {
-    val colors = if (isSystemInDarkTheme()) Tokens.Dark else Tokens.Light
-    CBar(
-        kind = CBarKind.Warn,
-        title = "检查失败，请检查网络后重试",
-        subtitle = "当前版本号不变，仍是 ${state.version}；题库本身可离线继续用。",
-    )
-    CButton(text = "重试", onClick = onCheck)
-    CButton(text = "继续离线使用", onClick = onContinueOffline, variant = CButtonVariant.Ghost)
-    Text(
-        text = "失败不影响本机学习记录",
-        color = colors.text3,
-        fontSize = Tokens.FontRole.caption.sp,
-    )
-    CCard(soft = true) {
-        CLabel("重试前可以确认")
-        Text(
-            text = "是否连上了网络；下载中断时，重新点一次通常就能接上。",
-            color = colors.text2,
-            fontSize = Tokens.FontRole.body.sp,
-            lineHeight = (Tokens.FontRole.body * NOTE_LINE_HEIGHT).sp,
-        )
-        Text(
-            text = "只获取或更新题库内容，不改动错题、收藏与学习状态。",
-            color = colors.text3,
-            fontSize = Tokens.FontRole.caption.sp,
-        )
-    }
 }
 
 @Composable

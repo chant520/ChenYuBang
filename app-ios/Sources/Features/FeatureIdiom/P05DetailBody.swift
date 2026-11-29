@@ -3,6 +3,18 @@ import CangyuData
 import CangyuDesignSystem
 import CangyuTokens
 
+/// P05 A5「我在这个成语下录入了 N 道题」的真实计数口子；由 app 注入 MistakeLibraryReader。
+/// 与 Android `countUserExamples` 同口径：含未标错的全部录入题，N>0 时数字可点进 P09。
+public protocol IdiomUserExampleCountReading {
+    func countUserExamples(idiomID: String) throws -> Int
+}
+
+extension MistakeLibraryReader: IdiomUserExampleCountReading {
+    public func countUserExamples(idiomID: String) throws -> Int {
+        try capturedExamples(idiomID: idiomID).count
+    }
+}
+
 /// P05 详情正文（词义 → 易错点 → 近义与反义 → 相关题目 → 录入题占位 → 单成语复习入口）。
 /// 稿面 A P05 v2.4：释义+出处合并为「词义」卡；标签区上方与页尾各有一个「复习这个成语」入口。
 struct P05DetailBody: View {
@@ -10,7 +22,9 @@ struct P05DetailBody: View {
     private let colors: TokenColors
     private let pendingReviewCount: Int
     private let examples: [IdiomExampleView]
+    private let userExampleCount: Int
     private let onOpenMistakes: () -> Void
+    private let onOpenIdiomMistakes: () -> Void
     private let onOpenExample: (String) -> Void
     private let onReviewIdiom: (String) -> Void
 
@@ -19,7 +33,9 @@ struct P05DetailBody: View {
         colors: TokenColors,
         pendingReviewCount: Int,
         examples: [IdiomExampleView],
+        userExampleCount: Int = 0,
         onOpenMistakes: @escaping () -> Void,
+        onOpenIdiomMistakes: @escaping () -> Void = {},
         onOpenExample: @escaping (String) -> Void,
         onReviewIdiom: @escaping (String) -> Void
     ) {
@@ -27,7 +43,9 @@ struct P05DetailBody: View {
         self.colors = colors
         self.pendingReviewCount = pendingReviewCount
         self.examples = examples
+        self.userExampleCount = userExampleCount
         self.onOpenMistakes = onOpenMistakes
+        self.onOpenIdiomMistakes = onOpenIdiomMistakes
         self.onOpenExample = onOpenExample
         self.onReviewIdiom = onReviewIdiom
     }
@@ -170,23 +188,37 @@ struct P05DetailBody: View {
             .padding(.top, Tokens.Space.lmetaTop)
     }
 
-    /// A5「我的录入题 N」数字入口占位。阶段2：N 接 user_example 计数，N>0 可点进 P09。
+    /// A5「我的录入题 N」入口：N>0 数字可点进 P09；N=0 灰显不可点并保留空态文案。
     private func myExamplesPlaceholder() -> some View {
         CCard {
+            countRow
             HStack {
-                CLabel("我在这个成语下录入了")
-                Text(" 0 道题")
-                    .font(.system(size: Tokens.Font.n20, weight: .bold))
-                    .foregroundStyle(colors.disfg)
-                Spacer(minLength: 0)
-            }
-            HStack {
-                Text("还没在这个成语下录入题")
+                Text(userExampleCount > 0 ? "点数字查看该成语下的录入题" : "还没在这个成语下录入题")
                     .font(.system(size: Tokens.Font.n12))
                     .foregroundStyle(colors.text3)
                 Spacer(minLength: 0)
+                // 「去错题本」是独立 P08 导航，不与 A5 数字共用回调。
                 CLink("去错题本", action: onOpenMistakes)
             }
+        }
+    }
+
+    @ViewBuilder
+    private var countRow: some View {
+        let row = HStack {
+            CLabel("我在这个成语下录入了")
+            Text(" \(userExampleCount) 道题")
+                .font(.system(size: Tokens.Font.n20, weight: .bold))
+                .foregroundStyle(userExampleCount > 0 ? colors.head : colors.disfg)
+            Spacer(minLength: 0)
+        }
+        if userExampleCount > 0 {
+            Button(action: onOpenIdiomMistakes, label: { row })
+            .buttonStyle(CPressDimStyle())
+            .contentShape(Rectangle())
+            .accessibilityLabel("我在这个成语下录入了 \(userExampleCount) 道题，查看录入题")
+        } else {
+            row
         }
     }
 }

@@ -306,7 +306,10 @@ private fun LibraryList(
                             pinyin = idiom.pinyin,
                             showDivider = index != section.items.lastIndex,
                             meta = {
-                                CTag("考频 ${idiom.frequency}")
+                                // T-P03-03：仅「按考频」视图显示频度标签，默认「按考试范围」及按首字母均隐藏。
+                                if (state.dimension.showsFrequencyTag) {
+                                    CTag("考频 ${idiom.frequency}")
+                                }
                                 // A6 学习状态位：按 idiom_state 三态展示，缺行补未学；只读不切换。
                                 val tag = statusTag(state.statusOf(idiom.id).status)
                                 CTag(tag.text, style = tag.style)
