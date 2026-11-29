@@ -56,10 +56,17 @@ public struct CLetterIndex: View {
                 .fill(Color.clear)
                 .frame(width: Tokens.Space.hitMin)
                 .contentShape(Rectangle())
-                .onTapGesture { location in
-                    guard let index = Self.nearestIndex(offsetY: location.y, count: letters.count) else { return }
-                    onSelect(letters[index])
-                }
+                // onTapGesture 带坐标的重载需 iOS 17；DragGesture(minimumDistance: 0) 兼容 iOS 15。
+                .gesture(
+                    DragGesture(minimumDistance: 0)
+                        .onEnded { value in
+                            guard let index = Self.nearestIndex(
+                                offsetY: value.location.y,
+                                count: letters.count
+                            ) else { return }
+                            onSelect(letters[index])
+                        }
+                )
                 .accessibilityHidden(true)
         )
     }
