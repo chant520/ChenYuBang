@@ -193,7 +193,7 @@
          margin-bottom: 16px; }
   .seg i { flex: 1; padding: 8px 0; text-align: center; font-size: 12px; font-style: normal; color: var(--text2); border-radius: 4px; }
   .seg i.on { background: var(--segon); color: var(--segonfg); font-weight: 700; }
-  .chkrow { display: flex; align-items: center; gap: 10px; padding: 12px 0; border-bottom: 1px solid var(--line2);
+  .chkrow { display: flex; align-items: center; gap: 10px; padding: 12px 0; min-height: 44px; border-bottom: 1px solid var(--line2);
             font-size: 13px; color: var(--text); }
   .chkrow:last-child { border-bottom: 0; }
   .chk { width: 18px; height: 18px; flex: 0 0 auto; border-radius: 4px; background: var(--accent);
@@ -383,6 +383,7 @@
 <p><b>v2.3 变更说明</b>（2026-11-27，UI 审核六条·A 稿）：P02 每日推荐占位由弹性 140–250px 压为固定 96–120px，两张功能卡上移进首屏；P05 释义卡加 3px 主色左边条领读，出处/易错点/近义与反义/相关题目四卡改浅底弱化，统计卡保持白底；P03 右侧字母索引右缘 4px→8px、行距 1px→4px、字号 10px→11px，避免贴边并扩大触控行距。新增通用类 `.card.primary`，其余颜色/圆角/字号档不变，P01–P05 编号不变。</p>
 <p><b>v2.4 变更说明</b>（2026-11-28，设计师开工清单 v3 基准）：全局字号下限提至正文 ≥14px / 辅助·标签·徽标 ≥12px（A01/C15）；P01 标题与跳过口径明确（A11/D22）、勾选行整行命中区标注（A20）；P02 命名与维度统一、待复习口径补注（A06/A13/A14）；P03 索引高亮与频度标签收敛由 D 稿承载；P05 卡片合并「词义」、复习按钮上移、「未学」改正常辅助色（A17/A10/A05）。热区 44×44 与视觉数值不变口径见设计规范 v1.8。仅文案/层级调整，颜色/圆角/字号档不变，P01–P05 编号不变。</p>
 <p><b>v2.5 变更说明</b>（2026-11-29，批次 4）：P05 主稿面保持常规「收藏」标签，不回退「预留」；「收藏（预留）」幽灵标签兼容态为非主流程补屏，见 D v2。仅补口径说明，A 组主态屏与稿面数值不变。</p>
+<p><b>v2.6 变更说明</b>（2026-11-29，批次 5）：P01 标题按 T-P01-01 由旧稿「首次打开 · 先定考试范围」改为「设置考试范围（可跳过）」（浅/深两屏同步，去强制感）；「跳过」按钮文案明确为「跳过，不改默认」，与「进入＝保存当前勾选」对举；勾选行状态文字由「已选」明确为「已勾选」，`.chkrow` 补 `min-height:44px` 与整行命中区标注对齐（透明点击区由实现层承担，视觉尺寸不变）。P05 铅笔图标补明确可见「编辑」文案（内联 SVG 图标保留）；「点数字看这些录入题」的语义注记为跳 P09 录入题列表（P09 为内部页码，不入用户可见文案）。仅文案/注记与层级调整，颜色/圆角/字号档不变，P01–P05 编号不变。</p>
 
   <p>按《设计规范 v1.1》铺全 23 页，本文件是第一批 P01–P05。色值、字号、圆角、间距全部取自规范第 2–4 章，未新增规范外数值；深色按<b>页底 #101E17 口径</b>。</p>
     <p>规则落地要点：P10 顶部「删除」改中性色以守一处红（见文件 C）；P19 识别失败、P10 原图丢失沿用警示橙；P01 三项默认勾选、省考勾选时省份默认全选，省份仅作筛选，不设橙提示。</p>
@@ -410,14 +411,14 @@
     <div class="chkrow">
       <span class="chk"><svg viewBox="0 0 24 24"><path d="M5 12l4.5 4.5L19 7"/></svg></span>
       <span>国考</span>
-      <span class="distag">已选</span>
+      <span class="distag">已勾选</span>
     </div>
     <!-- .chkrow 整行命中区 ≥44px -->
     <div class="chkrow" style="border-bottom:0">
       <span class="chk"><svg viewBox="0 0 24 24"><path d="M5 12l4.5 4.5L19 7"/></svg></span>
       <span>省考</span>
       <span class="r">省份全选</span>
-      <span class="distag">已选</span>
+      <span class="distag">已勾选</span>
     </div>
     <div class="hintrow" style="padding:0 0 4px">
       <p class="hint">省份用于筛选省考内容，可自行增减</p>
@@ -427,13 +428,13 @@
     <div class="chkrow" style="border-bottom:0;margin-top:4px">
       <span class="chk"><svg viewBox="0 0 24 24"><path d="M5 12l4.5 4.5L19 7"/></svg></span>
       <span>事业编</span>
-      <span class="distag">已选</span>
+      <span class="distag">已勾选</span>
     </div>
   </div>
 
   <div class="btn">进入</div>
   <p class="hint" style="text-align:center">进入＝保存当前勾选</p>
-  <div class="ghostbtn" style="flex:none;width:100%;display:block;margin-top:10px">跳过，沿用默认</div>
+  <div class="ghostbtn" style="flex:none;width:100%;display:block;margin-top:10px">跳过，不改默认</div>
   <p class="hint">跳过将使用国考（可在设置里改）</p>
 
   <p class="hint" style="text-align:center;margin-top:18px">版本 1.0.0</p>
@@ -459,14 +460,14 @@
     <div class="chkrow">
       <span class="chk"><svg viewBox="0 0 24 24"><path d="M5 12l4.5 4.5L19 7"/></svg></span>
       <span>国考</span>
-      <span class="distag">已选</span>
+      <span class="distag">已勾选</span>
     </div>
     <!-- .chkrow 整行命中区 ≥44px -->
     <div class="chkrow" style="border-bottom:0">
       <span class="chk"><svg viewBox="0 0 24 24"><path d="M5 12l4.5 4.5L19 7"/></svg></span>
       <span>省考</span>
       <span class="r">省份全选</span>
-      <span class="distag">已选</span>
+      <span class="distag">已勾选</span>
     </div>
     <div class="hintrow" style="padding:0 0 4px">
       <p class="hint">省份用于筛选省考内容，可自行增减</p>
@@ -476,13 +477,13 @@
     <div class="chkrow" style="border-bottom:0;margin-top:4px">
       <span class="chk"><svg viewBox="0 0 24 24"><path d="M5 12l4.5 4.5L19 7"/></svg></span>
       <span>事业编</span>
-      <span class="distag">已选</span>
+      <span class="distag">已勾选</span>
     </div>
   </div>
 
   <div class="btn">进入</div>
   <p class="hint" style="text-align:center">进入＝保存当前勾选</p>
-  <div class="ghostbtn" style="flex:none;width:100%;display:block;margin-top:10px">跳过，沿用默认</div>
+  <div class="ghostbtn" style="flex:none;width:100%;display:block;margin-top:10px">跳过，不改默认</div>
   <p class="hint">跳过将使用国考（可在设置里改）</p>
 
   <p class="hint" style="text-align:center;margin-top:18px">版本 1.0.0</p>
@@ -818,7 +819,7 @@
 
 </div>
 
-<p class="grphd">P05 · 成语详情<span>二级页，长页；关联题目分「系统题库 / 我录入的题」两来源，错题只给数字不给条目，复习按钮在页尾</span></p>
+<p class="grphd">P05 · 成语详情<span>二级页，长页；关联题目分「系统题库 / 我录入的题」两来源，错题只给数字不给条目，复习按钮在页尾；铅笔按钮文案「编辑」，点数字进入 P09（语义注记，非用户可见文案）</span></p>
 
 <div class="row">
 
@@ -836,7 +837,7 @@
         <p style="margin:0;font-size:20px;font-weight:700;color:var(--head);letter-spacing:.06em">按部就班</p>
         <p style="margin:6px 0 0;font-size:12px;color:var(--text3)">àn bù jiù bān</p>
       </div>
-      <svg class="ic dim" viewBox="0 0 24 24"><path d="M4 13v6h6l10-10-6-6z"/><path d="M9 5l6 6"/></svg>
+      <span class="linkbtn" role="button" aria-label="编辑" style="display:inline-flex;align-items:center;gap:4px"><svg class="ic sm dim" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13v6h6l10-10-6-6z"/><path d="M9 5l6 6"/></svg>编辑</span>
     </div>
     <div class="tagrow" style="margin-top:10px">
       <span class="tag">贬义</span>
@@ -885,6 +886,7 @@
       <span class="lbl" style="margin:0">我在这个成语下录入了</span>
       <span style="font-size:20px;font-weight:700;color:var(--hot)">3 道题</span>
     </div>
+    <!-- 语义注记：点数字＝跳 P09 录入题列表；P09 为内部页码，不入用户可见文案 -->
     <div class="hintrow"><p class="hint">点数字看这些录入题</p><span class="linkbtn">去错题本</span></div>
   </div>
 
@@ -909,7 +911,7 @@
         <p style="margin:0;font-size:20px;font-weight:700;color:var(--head);letter-spacing:.06em">按部就班</p>
         <p style="margin:6px 0 0;font-size:12px;color:var(--text3)">àn bù jiù bān</p>
       </div>
-      <svg class="ic dim" viewBox="0 0 24 24"><path d="M4 13v6h6l10-10-6-6z"/><path d="M9 5l6 6"/></svg>
+      <span class="linkbtn" role="button" aria-label="编辑" style="display:inline-flex;align-items:center;gap:4px"><svg class="ic sm dim" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13v6h6l10-10-6-6z"/><path d="M9 5l6 6"/></svg>编辑</span>
     </div>
     <div class="tagrow" style="margin-top:10px">
       <span class="tag">贬义</span>
@@ -958,6 +960,7 @@
       <span class="lbl" style="margin:0">我在这个成语下录入了</span>
       <span style="font-size:20px;font-weight:700;color:var(--hot)">3 道题</span>
     </div>
+    <!-- 语义注记：点数字＝跳 P09 录入题列表；P09 为内部页码，不入用户可见文案 -->
     <div class="hintrow"><p class="hint">点数字看这些录入题</p><span class="linkbtn">去错题本</span></div>
   </div>
 
