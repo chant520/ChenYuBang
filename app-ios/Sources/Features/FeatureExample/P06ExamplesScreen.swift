@@ -72,11 +72,11 @@ public struct P06ExamplesContent: View {
 
     /// T-P06-03：搜索为进阶预留位，图标用 disfg 表达可见禁用态，不接跳转。
     private var disabledSearch: some View {
-        Button(action: {}) {
+        Button(action: {}, label: {
             CIcon(.search, size: Tokens.Icon.n21, strokeWidth: 1.8, color: colors.disfg)
                 .frame(width: Tokens.Space.hitMin, height: Tokens.Space.hitMin)
                 .contentShape(Rectangle())
-        }
+        })
         .buttonStyle(CPressDimStyle())
         .disabled(true)
         .accessibilityLabel("搜索（进阶预留，暂不可用）")
