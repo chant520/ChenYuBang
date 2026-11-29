@@ -140,7 +140,7 @@ final class P06ExamplesModelTests: XCTestCase {
     }
 
     func testReaderListsOnlyScopedExamplesWithCounts() throws {
-        let queue = DatabaseQueue()
+        let queue = try DatabaseQueue()
         try ChenYuBangDatabase.makeMigrator().migrate(queue)
         try queue.write { db in
             try db.execute(sql: """
