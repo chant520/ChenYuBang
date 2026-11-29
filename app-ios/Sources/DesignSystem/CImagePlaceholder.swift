@@ -3,12 +3,12 @@ import CangyuTokens
 
 /// 图片占位（规范 5.7 / 5.10，状态矩阵：橙原图丢失 / 中性空态 / 骨架 / 长页截断）。
 ///
-/// - neutral：phbg + 1px dashed phline，单行文字 11.5px text3（无异常空态，如「还没有照片」）。
+/// - neutral：phbg + 1px dashed phline，单行文字 13pt text3（无异常空态，如「还没有照片」）。
 /// - warn：warnbg + 1px dashed warnline，图标 26pt stroke 1.7 warnfg、标题 12.5px/700 warnfg、
-///   副说明 11px text2，内容居中 gap 7px（试色稿 v0.10 `.imgph`）。
+///   副说明 12pt text2，内容居中 gap 7px（试色稿 v0.10 `.imgph`）。
 /// - skeleton：skel 块 r4 + skelhi 流光 1.5s ease-in-out 无限（规范 5.10）；
 ///   reduce motion 时降级为静态 skel 色块，不新增色值（开发规范 §9.3）。
-/// - truncated：占位块下方 1px dashed cut 分隔 + 10px text3 标注（构件板 `.cut`）。
+/// - truncated：占位块下方 1px dashed cut 分隔 + 12pt text3 标注（构件板 `.cut`）。
 ///
 /// 高度默认页面口径 150pt（Tokens.Space.imgphH）；展示口径可传 96 / 64。
 /// 静态占位，激活 / 禁用 / 加载 / 错误态不适用。
@@ -94,8 +94,8 @@ public struct CImagePlaceholder: View {
     }
 
     /// 内容居中、gap 7px（试色稿 v0.10 `.imgph`）。
-    /// warn：图标 + 标题 12.5px/700 warnfg + 副说明 11px text2；
-    /// neutral：单行 11.5px text3，副说明不适用（规范 5.7，与 Android 对齐）。
+    /// warn：图标 + 标题 12.5px/700 warnfg + 副说明 12pt text2；
+    /// neutral：单行 13pt text3，副说明不适用（规范 5.7，与 Android 对齐）。
     private func content(_ colors: TokenColors) -> some View {
         VStack(spacing: 7) {
             if kind == .warn {
@@ -109,13 +109,13 @@ public struct CImagePlaceholder: View {
                 }
                 if let subtitle {
                     Text(subtitle)
-                        .font(.system(size: Tokens.Font.n11))
+                        .font(.system(size: Tokens.Font.n12))
                         .foregroundStyle(colors.text2)
                         .multilineTextAlignment(.center)
                 }
             } else if let title {
                 Text(title)
-                    .font(.system(size: Tokens.Font.n115))
+                    .font(.system(size: Tokens.Font.n13))
                     .foregroundStyle(colors.text3)
                     .multilineTextAlignment(.center)
             }
@@ -123,7 +123,7 @@ public struct CImagePlaceholder: View {
         .fixedSize(horizontal: false, vertical: true)
     }
 
-    /// 截断标线（构件板 `.cut`）：上距 6px、1px dashed cut、标注上距 5px、10px text3、字距 .06em。
+    /// 截断标线（构件板 `.cut`）：上距 6px、1px dashed cut、标注上距 5px、12pt text3、字距 .06em。
     private func cutMark(_ colors: TokenColors) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             CHorizontalRule()
@@ -131,8 +131,8 @@ public struct CImagePlaceholder: View {
                 .frame(height: 1)
             if let cutText {
                 Text(cutText)
-                    .font(.system(size: Tokens.Font.n10))
-                    .tracking(Tokens.Font.n10 * 0.06)
+                    .font(.system(size: Tokens.Font.n12))
+                    .tracking(Tokens.Font.n12 * 0.06)
                     .foregroundStyle(colors.text3)
                     .padding(.top, 5)
             }

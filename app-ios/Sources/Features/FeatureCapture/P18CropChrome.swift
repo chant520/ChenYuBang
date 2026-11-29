@@ -30,7 +30,7 @@ struct CropScreenHeader: View {
                     .foregroundStyle(colors.head)
                 Spacer(minLength: 0)
                 Text("第 2 步 / 共 5 步")
-                    .font(.system(size: Tokens.Font.n11))
+                    .font(.system(size: Tokens.Font.n12))
                     .foregroundStyle(colors.text3)
             }
             .padding(.horizontal, Tokens.Space.pageX)
@@ -154,15 +154,15 @@ struct CropAdjustPanel: View {
     var body: some View {
         HStack(spacing: Tokens.Space.cropRowGap) {
             Text("微调")
-                .font(.system(size: Tokens.Font.n11))
+                .font(.system(size: Tokens.Font.n12))
                 .foregroundStyle(colors.text3)
             Slider(value: $fineDegrees, in: -15...15, step: 0.5)
                 .tint(colors.accent)
             Text(label)
-                .font(.system(size: Tokens.Font.n11))
+                .font(.system(size: Tokens.Font.n12))
                 .foregroundStyle(colors.text3)
             Text("复位")
-                .font(.system(size: Tokens.Font.n11))
+                .font(.system(size: Tokens.Font.n12))
                 .foregroundStyle(colors.accent)
                 .contentShape(Rectangle())
                 .onTapGesture { fineDegrees = 0 }

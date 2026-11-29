@@ -333,7 +333,7 @@ struct P10RemovableChip: View {
         let colors = CangyuTheme.colors(for: colorScheme)
         HStack(spacing: 4) {
             Text(text)
-                .font(.system(size: Tokens.Font.n11))
+                .font(.system(size: Tokens.Font.n12))
                 .foregroundStyle(colors.tintfg)
             if removable {
                 Button(action: onRemove) {

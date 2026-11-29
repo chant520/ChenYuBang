@@ -101,14 +101,14 @@ public struct BackupScreen: View {
                         CTag(text: "进阶位", style: .disabled)
                     }
                     Text(Phase4Copy.lastBackup)
-                        .font(.system(size: Tokens.Font.n115))
+                        .font(.system(size: Tokens.Font.n13))
                         .foregroundStyle(colors.text3)
                         .padding(.top, Tokens.Space.lsubTop)
                 }
 
                 Text("全程不登录、不上传、不代传：文件只在你和网盘之间走。")
-                    .font(.system(size: Tokens.Font.n115))
-                    .cLineHeight(1.65, size: Tokens.Font.n115)
+                    .font(.system(size: Tokens.Font.n14))
+                    .cLineHeight(1.65, size: Tokens.Font.n14)
                     .foregroundStyle(colors.text3)
 
                 if let message = status ?? importResult {

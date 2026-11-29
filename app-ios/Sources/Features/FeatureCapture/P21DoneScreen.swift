@@ -64,12 +64,12 @@ struct P21DoneScreen: View {
             .padding(.top, Tokens.Space.ghostY)
 
             Text("只存在本机，不会上传")
-                .font(.system(size: Tokens.Font.n11))
+                .font(.system(size: Tokens.Font.n12))
                 .foregroundStyle(colors.text3)
                 .padding(.top, 20)
 
             Text(P21DoneScreen.ownershipHint)
-                .font(.system(size: Tokens.Font.n11))
+                .font(.system(size: Tokens.Font.n12))
                 .foregroundStyle(colors.text3)
                 .padding(.top, Tokens.Space.lmetaGap)
 

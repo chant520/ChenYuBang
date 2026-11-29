@@ -29,9 +29,9 @@ public struct CList<Content: View>: View {
 
 /// 列表行（规范 5.13，状态矩阵：默认 / 选中 / 禁用 / 带徽标）。
 ///
-/// 行 padding 13pt 16pt；主词 14pt/600 + 拼音 11pt（baseline 对齐、gap 8pt）；
-/// 副文 12pt/1.6 text2 上距 5pt；元信息 11pt text3 上距 6pt、gap 8pt；
-/// 右侧文字 11pt text3 靠右（按页面 `.lt1 > .r`，挂在首行末尾，元信息行仍占满整行宽）。
+/// 行 padding 13pt 16pt；主词 14pt/600 + 拼音 12pt（baseline 对齐、gap 8pt）；
+/// 副文 12pt/1.6 text2 上距 5pt；元信息 12pt text3 上距 6pt、gap 8pt；
+/// 右侧文字 12pt text3 靠右（按页面 `.lt1 > .r`，挂在首行末尾，元信息行仍占满整行宽）。
 /// 主词传 nil（`stem:` 便捷 init）即题干行：无 `.lt1`，副文顶格起排，
 /// 对应全页稿 v2 P09 / P08 平铺视图的 `.lrow > .lsub[style=margin:0] + .lmeta`。
 /// 选中：底 tintbg、主词 accent；禁用：底 disbg、全文 disfg（元信息由调用方挂中性标签）。
@@ -111,13 +111,13 @@ public struct CListRow<Meta: View, Trailing: View>: View {
                             .tracking(Tokens.Font.n14 * 0.01)
                             .foregroundStyle(nameColor(colors))
                         Text(pinyin)
-                            .font(.system(size: Tokens.Font.n11))
+                            .font(.system(size: Tokens.Font.n12))
                             .foregroundStyle(disabled ? colors.disfg : colors.text3)
                         if Trailing.self != EmptyView.self {
                             // 页面 `.r { margin-left:auto }`：右侧文字挂在首行末尾。
                             Spacer(minLength: 0)
                             trailing
-                                .font(.system(size: Tokens.Font.n11))
+                                .font(.system(size: Tokens.Font.n12))
                                 .foregroundStyle(disabled ? colors.disfg : colors.text3)
                                 // 右侧文字优先占位、主词换行；AX3 下不裁切（开发规范 §9.3）。
                                 .layoutPriority(1)
@@ -137,7 +137,7 @@ public struct CListRow<Meta: View, Trailing: View>: View {
                     HStack(spacing: Tokens.Space.lmetaGap) {
                         meta
                     }
-                    .font(.system(size: Tokens.Font.n11))
+                    .font(.system(size: Tokens.Font.n12))
                     .foregroundStyle(disabled ? colors.disfg : colors.text3)
                     .padding(.top, Tokens.Space.lmetaTop)
                 }

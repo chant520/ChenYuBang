@@ -1,7 +1,7 @@
 import SwiftUI
 import CangyuTokens
 
-/// 右侧字母索引条（全页稿 v2 P03）：10pt、行高 20pt、宽 24pt；
+/// 右侧字母索引条（全页稿 v2 P03）：12pt、行高 20pt、宽 24pt；
 /// 选中的字母为 accent/700 且底 tintbg，未选为 text3。
 ///
 /// 几何无对应令牌：10pt 字号 × 1.45 行高 ≈ 15pt，触摸端抬高到 20pt（与 Android CLetterIndex 一致）。
@@ -29,7 +29,7 @@ public struct CLetterIndex: View {
                     onSelect(letter)
                 } label: {
                     Text(letter)
-                        .font(.system(size: Tokens.Font.n10, weight: letter == selected ? .bold : .regular))
+                        .font(.system(size: Tokens.Font.n12, weight: letter == selected ? .bold : .regular))
                         .foregroundStyle(letter == selected ? colors.accent : colors.text3)
                         .frame(width: Self.columnWidth, height: Self.rowHeight)
                         .background(

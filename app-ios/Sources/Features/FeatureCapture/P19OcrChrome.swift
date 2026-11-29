@@ -24,7 +24,7 @@ struct OcrScreenHeader: View {
                     .foregroundStyle(colors.head)
                 Spacer(minLength: 0)
                 Text("第 3 步 / 共 5 步")
-                    .font(.system(size: Tokens.Font.n11))
+                    .font(.system(size: Tokens.Font.n12))
                     .foregroundStyle(colors.text3)
             }
             .padding(.horizontal, Tokens.Space.pageX)
@@ -65,7 +65,7 @@ struct OcrThumbRow: View {
             .accessibilityLabel("裁切图，可点开放大")
             .accessibilityAddTraits(.isButton)
             Text("裁切图 · 可点开放大")
-                .font(.system(size: Tokens.Font.n11))
+                .font(.system(size: Tokens.Font.n12))
                 .foregroundStyle(colors.text3)
             Spacer(minLength: 0)
             CTag(text: "识别到 \(lineCount) 行")
@@ -124,7 +124,7 @@ struct OcrFailureView: View {
                 .fixedSize(horizontal: false, vertical: true)
             }
             Text("手动补字不影响已拍的图，之后还能再识别。")
-                .font(.system(size: Tokens.Font.n11))
+                .font(.system(size: Tokens.Font.n12))
                 .foregroundStyle(colors.text3)
                 .padding(.top, Tokens.Space.ocrNoteTop)
         }
@@ -145,7 +145,7 @@ struct OcrZoomLayer: View {
                     .resizable()
                     .scaledToFit()
                 Text("点击任意处关闭")
-                    .font(.system(size: Tokens.Font.n11))
+                    .font(.system(size: Tokens.Font.n12))
                     .foregroundStyle(colors.text3)
             }
             .padding(Tokens.Space.pageX)

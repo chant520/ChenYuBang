@@ -37,11 +37,11 @@ struct CaptureHintBanner: View {
     var body: some View {
         HStack(spacing: Tokens.Space.camTopGap) {
             Text(hint.message)
-                .font(.system(size: Tokens.Font.n115))
+                .font(.system(size: Tokens.Font.n13))
                 .foregroundStyle(Tokens.dark.warnfg)
             if hint.offersPicker {
                 Text("改用相册")
-                    .font(.system(size: Tokens.Font.n115))
+                    .font(.system(size: Tokens.Font.n13))
                     .foregroundStyle(Tokens.dark.camfg)
                     .contentShape(Rectangle())
                     .onTapGesture(perform: onPick)
@@ -106,7 +106,7 @@ struct CaptureShutterRow: View {
 
     private var cancelLabel: some View {
         Text("取消")
-            .font(.system(size: Tokens.Font.n11))
+            .font(.system(size: Tokens.Font.n12))
             .foregroundStyle(Tokens.dark.camdim)
             .frame(width: Tokens.Space.camGallery)
             .contentShape(Rectangle())
@@ -129,7 +129,7 @@ struct CaptureDeniedPanel: View {
             Spacer(minLength: 0)
             if unavailable {
                 Text(CaptureCameraModel.Hint.unavailable.message)
-                    .font(.system(size: Tokens.Font.n115))
+                    .font(.system(size: Tokens.Font.n13))
                     .foregroundStyle(Tokens.dark.warnfg)
                     .padding(.bottom, Tokens.Space.camDenyGap)
             }
@@ -148,7 +148,7 @@ struct CaptureDeniedPanel: View {
                 .foregroundStyle(Tokens.dark.head)
                 .padding(.top, Tokens.Space.camDenyHint)
             Text("系统里这项权限被关掉了。可以先去开启，也可以先用相册里的照片。")
-                .font(.system(size: Tokens.Font.n115))
+                .font(.system(size: Tokens.Font.n14))
                 .foregroundStyle(Tokens.dark.text2)
                 .multilineTextAlignment(.center)
                 .padding(.top, Tokens.Space.camDenyTextGap)
@@ -172,7 +172,7 @@ struct CaptureDeniedPanel: View {
             ghostButton
                 .padding(.top, Tokens.Space.camDenyGap)
             Text(pickFailed ? "照片读取失败，请重试" : "取消可回上一页")
-                .font(.system(size: Tokens.Font.n11))
+                .font(.system(size: Tokens.Font.n12))
                 .foregroundStyle(Tokens.dark.camhint)
                 .frame(maxWidth: .infinity)
                 .contentShape(Rectangle())

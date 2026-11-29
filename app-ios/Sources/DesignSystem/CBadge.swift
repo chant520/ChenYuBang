@@ -13,7 +13,7 @@ public enum CBadgeKind: String, CaseIterable, Sendable {
     case neutral
 }
 
-/// 徽标（规范 5.6）：r3、padding 2px 6px、字号 10px。
+/// 徽标（规范 5.6）：r3、padding 2px 6px、字号 12pt。
 /// 静态状态标识，激活 / 禁用 / 加载 / 错误态不适用。
 /// 纯信息一律用 .info 或 .neutral，不许用橙（开发规范 §7）。
 public struct CBadge: View {
@@ -30,7 +30,7 @@ public struct CBadge: View {
     public var body: some View {
         let colors = CangyuTheme.colors(for: colorScheme)
         Text(text)
-            .font(.system(size: Tokens.Font.n10))
+            .font(.system(size: Tokens.Font.n12))
             .foregroundStyle(foreground(colors))
             .padding(.vertical, Tokens.Space.badgeY)
             .padding(.horizontal, Tokens.Space.badgeX)

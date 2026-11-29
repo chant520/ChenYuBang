@@ -13,7 +13,7 @@ public enum CTagStyle: String, CaseIterable, Sendable {
     case disabled
 }
 
-/// 标签（规范 5.2）：r4、padding 4px 9px、字号 11px/1.4。
+/// 标签（规范 5.2）：r4、padding 4px 9px、字号 12pt/1.4。
 /// 静态信息展示，激活 / 加载 / 错误态不适用；禁用由 style 表达。
 public struct CTag: View {
     @Environment(\.colorScheme) private var colorScheme
@@ -29,8 +29,8 @@ public struct CTag: View {
     public var body: some View {
         let colors = CangyuTheme.colors(for: colorScheme)
         Text(text)
-            .font(.system(size: Tokens.Font.n11))
-            .cLineHeight(1.4, size: Tokens.Font.n11)
+            .font(.system(size: Tokens.Font.n12))
+            .cLineHeight(1.4, size: Tokens.Font.n12)
             .foregroundStyle(foreground(colors))
             .padding(.vertical, Tokens.Space.tagY)
             .padding(.horizontal, Tokens.Space.tagX)

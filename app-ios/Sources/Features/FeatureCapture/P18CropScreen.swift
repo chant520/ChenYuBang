@@ -41,7 +41,7 @@ struct P18CropScreen: View {
                 Spacer().frame(height: Tokens.Space.cropRowBottom)
                 if model.exportFailed {
                     Text("裁切失败，请重试或重拍")
-                        .font(.system(size: Tokens.Font.n115))
+                        .font(.system(size: Tokens.Font.n13))
                         .foregroundStyle(colors.warnfg)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(.bottom, Tokens.Space.cropAdjustTop)

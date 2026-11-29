@@ -50,20 +50,20 @@ public struct PackVersionScreen: View {
                 updateArea()
 
                 Text("每次进入成语库页或例题页时自动尝试拉取一次；失败后可在本页重试或继续离线使用。")
-                    .font(.system(size: Tokens.Font.n115))
-                    .cLineHeight(1.65, size: Tokens.Font.n115)
+                    .font(.system(size: Tokens.Font.n14))
+                    .cLineHeight(1.65, size: Tokens.Font.n14)
                     .foregroundStyle(colors.text3)
                 Text("随安装包内置的题库作离线底座，联网获取成功即更新、失败回落内置包（版本号不变、可重试）；内置包也没有时才用标注 TEST 的 mock 兜底。")
-                    .font(.system(size: Tokens.Font.n115))
-                    .cLineHeight(1.65, size: Tokens.Font.n115)
+                    .font(.system(size: Tokens.Font.n14))
+                    .cLineHeight(1.65, size: Tokens.Font.n14)
                     .foregroundStyle(colors.text3)
                 Text("联网只用于获取/更新题库内容，不改动本机学习记录。")
-                    .font(.system(size: Tokens.Font.n115))
-                    .cLineHeight(1.65, size: Tokens.Font.n115)
+                    .font(.system(size: Tokens.Font.n14))
+                    .cLineHeight(1.65, size: Tokens.Font.n14)
                     .foregroundStyle(colors.text3)
                 if presentation.status == .builtin || presentation.status == .offline {
                     Text(Phase4Copy.offlineNotice)
-                        .font(.system(size: Tokens.Font.n115))
+                        .font(.system(size: Tokens.Font.n13))
                         .foregroundStyle(colors.text3)
                 }
             }
@@ -83,8 +83,8 @@ public struct PackVersionScreen: View {
                     .foregroundStyle(colors.head)
                     .padding(.top, Tokens.Space.lmetaTop)
                 Text("当前已安装版本，可离线使用")
-                    .font(.system(size: Tokens.Font.n115))
-                    .cLineHeight(1.65, size: Tokens.Font.n115)
+                    .font(.system(size: Tokens.Font.n13))
+                    .cLineHeight(1.65, size: Tokens.Font.n13)
                     .foregroundStyle(colors.text3)
                     .padding(.top, Tokens.Space.lsubTop)
             }
@@ -103,8 +103,8 @@ public struct PackVersionScreen: View {
                     .foregroundStyle(colors.text2)
                     .padding(.top, Tokens.Space.lsubTop)
                 Text("条数为排版示意，实际以题库定稿为准。")
-                    .font(.system(size: Tokens.Font.n115))
-                    .cLineHeight(1.65, size: Tokens.Font.n115)
+                    .font(.system(size: Tokens.Font.n13))
+                    .cLineHeight(1.65, size: Tokens.Font.n13)
                     .foregroundStyle(colors.text3)
                     .padding(.top, Tokens.Space.lsubTop)
             }
@@ -123,8 +123,8 @@ public struct PackVersionScreen: View {
                 .foregroundStyle(colors.text2)
                 .padding(.top, Tokens.Space.lsubTop)
             Text("题库未获取成功")
-                .font(.system(size: Tokens.Font.n115))
-                .cLineHeight(1.65, size: Tokens.Font.n115)
+                .font(.system(size: Tokens.Font.n13))
+                .cLineHeight(1.65, size: Tokens.Font.n13)
                 .foregroundStyle(colors.text3)
                 .padding(.top, Tokens.Space.lsubTop)
         }
@@ -136,7 +136,7 @@ public struct PackVersionScreen: View {
         case .builtin, .offline:
             CButton(text: "检查题库更新", action: onRetry)
             Text("手动重试入口")
-                .font(.system(size: Tokens.Font.n11))
+                .font(.system(size: Tokens.Font.n12))
                 .foregroundStyle(CangyuTheme.colors(for: colorScheme).text3)
             CCard {
                 HStack {
@@ -145,15 +145,15 @@ public struct PackVersionScreen: View {
                     CTag(text: "离线可用")
                 }
                 Text("当前已安装题库可离线使用；检查失败不会改变版本号。")
-                    .font(.system(size: Tokens.Font.n115))
-                    .cLineHeight(1.65, size: Tokens.Font.n115)
+                    .font(.system(size: Tokens.Font.n14))
+                    .cLineHeight(1.65, size: Tokens.Font.n14)
                     .foregroundStyle(CangyuTheme.colors(for: colorScheme).text3)
                     .padding(.top, Tokens.Space.lsubTop)
             }
         case .upToDate:
             CButton(text: "检查题库更新", action: onRetry)
             Text("手动重试入口")
-                .font(.system(size: Tokens.Font.n11))
+                .font(.system(size: Tokens.Font.n12))
                 .foregroundStyle(CangyuTheme.colors(for: colorScheme).text3)
             CCard {
                 HStack {
@@ -162,8 +162,8 @@ public struct PackVersionScreen: View {
                     CTag(text: "已是最新版本")
                 }
                 Text("失败时会在这里显示「检查失败，请检查网络后重试」，版本号不变，可点重试。")
-                    .font(.system(size: Tokens.Font.n115))
-                    .cLineHeight(1.65, size: Tokens.Font.n115)
+                    .font(.system(size: Tokens.Font.n14))
+                    .cLineHeight(1.65, size: Tokens.Font.n14)
                     .foregroundStyle(CangyuTheme.colors(for: colorScheme).text3)
                     .padding(.top, Tokens.Space.lsubTop)
             }
@@ -176,7 +176,7 @@ public struct PackVersionScreen: View {
             CTag(text: Phase4Copy.updateComplete)
             CButton(text: "检查题库更新", action: onRetry)
             Text("手动重试入口")
-                .font(.system(size: Tokens.Font.n11))
+                .font(.system(size: Tokens.Font.n12))
                 .foregroundStyle(CangyuTheme.colors(for: colorScheme).text3)
         case .recoverableFailure:
             CBar(kind: .warn, title: presentation.reason ?? "检查失败，请检查网络后重试",

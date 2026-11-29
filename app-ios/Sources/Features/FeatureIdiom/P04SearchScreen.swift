@@ -167,7 +167,7 @@ public struct P04SearchScreen: View {
                 }
             }
             Text("\(model.results.count) 条结果")
-                .font(.system(size: Tokens.Font.n11))
+                .font(.system(size: Tokens.Font.n12))
                 .foregroundStyle(colors.text3)
                 .frame(maxWidth: .infinity, alignment: .center)
         }
