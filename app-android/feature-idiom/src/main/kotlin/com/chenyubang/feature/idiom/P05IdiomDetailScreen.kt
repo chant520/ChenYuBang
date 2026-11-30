@@ -7,8 +7,10 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -210,20 +212,22 @@ private fun DetailHeader(
                 horizontalArrangement = Arrangement.End,
             ) {
                 // A6 自评入口：收藏左侧的 ghost 标签，点按弹三选一（见 StatusPickerOverlay）。
-                Box(Modifier.clickable { statusPickerOpen = true }) {
-                    CTag(
-                        text = "学习状态：${statusTag(learningState.status).text}",
-                        style = CTagStyle.Ghost,
-                    )
-                }
+                val favText = if (learningState.favorite) "已收藏" else "收藏"
+                val favStyle = if (learningState.favorite) CTagStyle.Solid else CTagStyle.Ghost
+                Box(
+                    Modifier
+                        .defaultMinSize(minWidth = Tokens.Space.hitMin.dp, minHeight = Tokens.Space.hitMin.dp)
+                        .clickable { statusPickerOpen = true },
+                    contentAlignment = Alignment.Center,
+                ) { CTag(text = "学习状态：${statusTag(learningState.status).text}", style = CTagStyle.Ghost) }
                 Spacer(Modifier.padding(end = Tokens.Space.lmetaGap.dp))
                 // A7 收藏：未收藏 ghost「收藏」，已收藏实心「已收藏」，点按即切换、无 toast。
-                Box(Modifier.clickable { onUpdateFavorite(!learningState.favorite) }) {
-                    CTag(
-                        text = if (learningState.favorite) "已收藏" else "收藏",
-                        style = if (learningState.favorite) CTagStyle.Solid else CTagStyle.Ghost,
-                    )
-                }
+                Box(
+                    Modifier
+                        .defaultMinSize(minWidth = Tokens.Space.hitMin.dp, minHeight = Tokens.Space.hitMin.dp)
+                        .clickable { onUpdateFavorite(!learningState.favorite) },
+                    contentAlignment = Alignment.Center,
+                ) { CTag(text = favText, style = favStyle) }
             }
         }
     }
@@ -410,6 +414,7 @@ private fun RelatedExampleRow(
         modifier =
             Modifier
                 .fillMaxWidth()
+                .heightIn(min = Tokens.Space.hitMin.dp)
                 .clickable { onOpenExample(example.id) }
                 .padding(top = Tokens.Space.lmetaTop.dp),
     ) {

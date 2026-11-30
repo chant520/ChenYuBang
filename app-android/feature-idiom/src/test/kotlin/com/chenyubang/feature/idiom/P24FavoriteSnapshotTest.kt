@@ -15,7 +15,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
-/** P24 我的收藏黄金快照：列表三态 + 空态，浅/深各一组。 */
+/** P24 我的收藏黄金快照：加载态（3 行骨架）+ 列表三态 + 空态，浅/深各一组。 */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [34], qualifiers = "w360dp-h812dp-xhdpi")
@@ -51,6 +51,12 @@ class P24FavoriteSnapshotTest {
                 ),
             loading = false,
         )
+
+    @Test
+    fun favoriteLoadingLight() = capture(night = false, state = P24FavoriteUiState())
+
+    @Test
+    fun favoriteLoadingDark() = capture(night = true, state = P24FavoriteUiState())
 
     @Test
     fun favoriteListLight() = capture(night = false, state = listState())

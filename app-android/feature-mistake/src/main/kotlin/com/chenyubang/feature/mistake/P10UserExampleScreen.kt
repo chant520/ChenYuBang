@@ -233,17 +233,17 @@ private fun P10Header(
     val c = if (androidx.compose.foundation.isSystemInDarkTheme()) Tokens.Dark else Tokens.Light
     val editing = state.edit.editing
     Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        CChromeGlyph(
-            kind = CChromeIcon.Back,
-            color = c.text2,
-            modifier =
-                Modifier
-                    .size(Tokens.Icon.n21.dp)
-                    .clickable(enabled = !state.edit.saving && !state.edit.deleting && !state.updatingReviewState) {
-                        if (editing) actions.onCancelEdit() else actions.onBack()
-                    }
-                    .semantics { contentDescription = "返回" },
-        )
+        Box(
+            Modifier
+                .size(Tokens.Space.hitMin.dp)
+                .clickable(enabled = !state.edit.saving && !state.edit.deleting && !state.updatingReviewState) {
+                    if (editing) actions.onCancelEdit() else actions.onBack()
+                }
+                .semantics { contentDescription = "返回" },
+            contentAlignment = Alignment.Center,
+        ) {
+            CChromeGlyph(CChromeIcon.Back, c.text2, Modifier.size(Tokens.Icon.n21.dp))
+        }
         Text(
             "录入题详情",
             color = c.head,

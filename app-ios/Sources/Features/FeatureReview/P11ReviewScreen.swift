@@ -162,6 +162,8 @@ public struct P11ReviewContent: View {
             if selectable {
                 Button(action: { actions.onPick(letter) }, label: { label.contentShape(Rectangle()) })
                     .buttonStyle(CPressDimStyle())
+                    // 选项行透明命中区外扩到 ≥44pt，视觉字号/行距不变（规范 7.4）。
+                    .contentShape(Rectangle().inset(by: -13))
                     .accessibilityLabel("选项 \(letter)")
                     .accessibilityValue(selected ? "已选中" : "")
             } else {

@@ -6,10 +6,12 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.requiredHeight
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -102,18 +104,40 @@ fun CBar(
             }
         }
         if (actionText != null && onAction != null) {
-            val interaction = remember { MutableInteractionSource() }
-            val pressed by interaction.collectIsPressedAsState()
-            Text(
-                text = actionText,
-                color = palette.foreground,
-                fontSize = Tokens.FontRole.button.sp,
-                fontWeight = FontWeight.W700,
-                textDecoration = TextDecoration.Underline,
+            BarAction(text = actionText, color = palette.foreground, onClick = onAction)
+        }
+    }
+}
+
+/** 条内操作链接：透明命中区 ≥44dp，视觉字号/下划线不变（规范 §7.4）。 */
+@Composable
+private fun BarAction(
+    text: String,
+    color: Color,
+    onClick: () -> Unit,
+) {
+    val interaction = remember { MutableInteractionSource() }
+    val pressed by interaction.collectIsPressedAsState()
+    Box {
+        Text(
+            text = text,
+            color = color,
+            fontSize = Tokens.FontRole.button.sp,
+            fontWeight = FontWeight.W700,
+            textDecoration = TextDecoration.Underline,
+            modifier =
+                Modifier
+                    .pressDim(pressed)
+                    .clickable(interactionSource = interaction, indication = null, onClick = onClick),
+        )
+        // 透明命中区 ≥44dp：不参与父级测量，视觉字号/下划线不变（规范 §7.4）。
+        Box(Modifier.matchParentSize()) {
+            Box(
                 modifier =
                     Modifier
-                        .pressDim(pressed)
-                        .clickable(interactionSource = interaction, indication = null, onClick = onAction),
+                        .align(Alignment.Center)
+                        .requiredHeight(Tokens.Space.hitMin.dp)
+                        .clickable(interactionSource = interaction, indication = null, onClick = onClick),
             )
         }
     }

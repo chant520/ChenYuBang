@@ -185,6 +185,8 @@ public struct P20FormSection: View {
                     CIcon(.close, size: 11, strokeWidth: 1.8, color: colors.tintfg)
                 }
                 .buttonStyle(CPressDimStyle())
+                // 11pt 关闭图标透明命中区外扩到 ≥44pt（规范 7.4）。
+                .contentShape(Rectangle().inset(by: -17))
                 .accessibilityLabel("移除标签\(tag)")
             }
         }

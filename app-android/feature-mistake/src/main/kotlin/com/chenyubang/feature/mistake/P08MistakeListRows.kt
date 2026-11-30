@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.material3.HorizontalDivider
@@ -89,6 +90,7 @@ private fun IdiomGroupRow(
         modifier =
             Modifier
                 .fillMaxWidth()
+                .heightIn(min = Tokens.Space.hitMin.dp)
                 .clickable(onClick = onClick)
                 .padding(horizontal = Tokens.Space.lrowX.dp, vertical = Tokens.Space.lrowY.dp),
     ) {
@@ -165,6 +167,7 @@ private fun MistakeRow(
         modifier =
             Modifier
                 .fillMaxWidth()
+                .heightIn(min = Tokens.Space.hitMin.dp)
                 .clickable(enabled = item.userExampleId != null, onClick = onClick)
                 .padding(horizontal = Tokens.Space.lrowX.dp, vertical = Tokens.Space.lrowY.dp),
     ) {

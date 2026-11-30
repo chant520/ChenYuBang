@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -89,8 +90,10 @@ internal fun CandidateCard(
                 state.checked.forEach { ref ->
                     Box(
                         Modifier
+                            .defaultMinSize(minWidth = Tokens.Space.hitMin.dp, minHeight = Tokens.Space.hitMin.dp)
                             .clickable { actions.onSelect(ref.id) }
                             .semantics { contentDescription = "取消${ref.word}" },
+                        contentAlignment = Alignment.Center,
                     ) {
                         CTag(ref.word)
                     }
@@ -225,8 +228,10 @@ private fun AnswerAndTagsCard(
                 form.tags.forEach { tag ->
                     Box(
                         Modifier
+                            .defaultMinSize(minWidth = Tokens.Space.hitMin.dp, minHeight = Tokens.Space.hitMin.dp)
                             .clickable { actions.onRemoveTag(tag) }
                             .semantics { contentDescription = "删除标签$tag" },
+                        contentAlignment = Alignment.Center,
                     ) {
                         CTag(tag)
                     }

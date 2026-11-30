@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -197,6 +198,7 @@ private fun reviewOptionRow(
             .fillMaxWidth()
             .background(if (view.selected) colors.tintbg else colors.surface, shape)
             .border(1.dp, if (view.selected) colors.tintline else colors.line, shape)
+            .heightIn(min = Tokens.Space.hitMin.dp)
             .clickable(enabled = view.enabled, onClick = onClick)
             .padding(horizontal = Tokens.Space.lrowX.dp, vertical = Tokens.Space.lrowY.dp),
     ) {

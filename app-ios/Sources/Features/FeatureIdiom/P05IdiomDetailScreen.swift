@@ -204,11 +204,15 @@ public struct P05StateHeader: View {
                 CTag(text: "学习状态：\(statusTag(for: state.status).text)", style: .ghost)
             }
             .buttonStyle(CPressDimStyle())
+            // 可点标签透明命中区外扩到 ≥44pt（规范 7.4）。
+            .contentShape(Rectangle().inset(by: -10))
             .accessibilityLabel("学习状态：\(statusTag(for: state.status).text)，点按自评")
             Button(action: onToggleFavorite) {
                 CTag(text: state.favorite ? "已收藏" : "收藏", style: state.favorite ? .solid : .ghost)
             }
             .buttonStyle(CPressDimStyle())
+            // 可点标签透明命中区外扩到 ≥44pt（规范 7.4）。
+            .contentShape(Rectangle().inset(by: -10))
             .accessibilityLabel(state.favorite ? "已收藏，点按取消" : "收藏")
         }
     }
