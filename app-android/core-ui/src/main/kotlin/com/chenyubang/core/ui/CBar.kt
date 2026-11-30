@@ -6,12 +6,12 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.wrapContentSize
+import androidx.compose.foundation.layout.requiredHeight
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -118,19 +118,29 @@ private fun BarAction(
 ) {
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
-    Text(
-        text = text,
-        color = color,
-        fontSize = Tokens.FontRole.button.sp,
-        fontWeight = FontWeight.W700,
-        textDecoration = TextDecoration.Underline,
-        modifier =
-            Modifier
-                .heightIn(min = Tokens.Space.hitMin.dp)
-                .wrapContentSize(Alignment.Center)
-                .pressDim(pressed)
-                .clickable(interactionSource = interaction, indication = null, onClick = onClick),
-    )
+    Box {
+        Text(
+            text = text,
+            color = color,
+            fontSize = Tokens.FontRole.button.sp,
+            fontWeight = FontWeight.W700,
+            textDecoration = TextDecoration.Underline,
+            modifier =
+                Modifier
+                    .pressDim(pressed)
+                    .clickable(interactionSource = interaction, indication = null, onClick = onClick),
+        )
+        // 透明命中区 ≥44dp：不参与父级测量，视觉字号/下划线不变（规范 §7.4）。
+        Box(Modifier.matchParentSize()) {
+            Box(
+                modifier =
+                    Modifier
+                        .align(Alignment.Center)
+                        .requiredHeight(Tokens.Space.hitMin.dp)
+                        .clickable(interactionSource = interaction, indication = null, onClick = onClick),
+            )
+        }
+    }
 }
 
 /** 行内警示（规范 §5.4）：12/600 warnfg + 13px 图标。 */

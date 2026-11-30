@@ -8,8 +8,8 @@ import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.requiredHeight
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -37,7 +37,6 @@ fun CSegmentedControl(
 ) {
     val c = LocalColorSet.current
     val outer = RoundedCornerShape(Tokens.Radius.r5.dp)
-    val item = RoundedCornerShape(Tokens.Radius.r4.dp)
     Row(
         modifier =
             modifier
@@ -51,47 +50,78 @@ fun CSegmentedControl(
                 // 规范 §5.14 禁用项「底不变」：选中底与字重保留，只换字色为 disfg
                 val selected = index == selectedIndex
                 val disabled = index in disabledIndices
-                val interaction = remember { MutableInteractionSource() }
-                val pressed by interaction.collectIsPressedAsState()
-                val foreground =
-                    when {
-                        disabled -> c.disfg
-                        selected -> c.segonfg
-                        else -> c.text2
-                    }
-                // 透明命中区 ≥44dp，视觉段块尺寸不变（规范 §7.4）。
-                Box(
-                    modifier =
-                        Modifier
-                            .weight(1f)
-                            .heightIn(min = Tokens.Space.hitMin.dp)
-                            .pressDim(pressed && !disabled)
-                            .clickable(
-                                interactionSource = interaction,
-                                indication = null,
-                                enabled = !disabled,
-                                onClick = { onSelect(index) },
-                            ),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Box(
-                        modifier =
-                            Modifier
-                                .clip(item)
-                                .background(if (selected) c.segon else Color.Transparent, item)
-                                .padding(vertical = Tokens.Space.segY.dp),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Text(
-                            text = label,
-                            color = foreground,
-                            fontSize = Tokens.FontRole.label.sp,
-                            fontWeight = if (selected) FontWeight.W700 else FontWeight.Normal,
-                            textAlign = TextAlign.Center,
-                        )
-                    }
-                }
+                SegmentedItem(
+                    label,
+                    selected,
+                    disabled,
+                    modifier = Modifier.weight(1f),
+                    onClick = { onSelect(index) },
+                )
             }
+        }
+    }
+}
+
+/** 单项：视觉段块保持稿面尺寸，叠 44dp 透明命中区不改变测量（规范 §7.4）。 */
+@Composable
+private fun SegmentedItem(
+    label: String,
+    selected: Boolean,
+    disabled: Boolean,
+    modifier: Modifier,
+    onClick: () -> Unit,
+) {
+    val c = LocalColorSet.current
+    val item = RoundedCornerShape(Tokens.Radius.r4.dp)
+    // 规范 §5.14 禁用项「底不变」：选中底与字重保留，只换字色为 disfg
+    val foreground =
+        when {
+            disabled -> c.disfg
+            selected -> c.segonfg
+            else -> c.text2
+        }
+    val interaction = remember { MutableInteractionSource() }
+    val pressed by interaction.collectIsPressedAsState()
+    Box(modifier, contentAlignment = Alignment.Center) {
+        // 视觉段块：稿面尺寸/圆角/配色不变；透明命中区 ≥44dp 不参与父级测量。
+        Box(
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .clip(item)
+                    .background(if (selected) c.segon else Color.Transparent, item)
+                    .pressDim(pressed && !disabled)
+                    .clickable(
+                        interactionSource = interaction,
+                        indication = null,
+                        enabled = !disabled,
+                        onClick = onClick,
+                    )
+                    .padding(vertical = Tokens.Space.segY.dp),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(
+                text = label,
+                color = foreground,
+                fontSize = Tokens.FontRole.label.sp,
+                fontWeight = if (selected) FontWeight.W700 else FontWeight.Normal,
+                textAlign = TextAlign.Center,
+            )
+        }
+        Box(Modifier.matchParentSize()) {
+            Box(
+                modifier =
+                    Modifier
+                        .align(Alignment.Center)
+                        .fillMaxWidth()
+                        .requiredHeight(Tokens.Space.hitMin.dp)
+                        .clickable(
+                            interactionSource = interaction,
+                            indication = null,
+                            enabled = !disabled,
+                            onClick = onClick,
+                        ),
+            )
         }
     }
 }

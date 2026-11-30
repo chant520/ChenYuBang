@@ -63,8 +63,9 @@ public struct CButton: View {
         )
         .buttonStyle(CPressDimStyle())
         .disabled(!enabled || loading)
-        .frame(minWidth: Tokens.Space.hitMin, minHeight: Tokens.Space.hitMin)
-        .contentShape(Rectangle())
+        .frame(minHeight: Tokens.Space.hitMin)
+        // 44pt 命中区不靠 minWidth 外撑：负 inset 扩命中形状，视觉按钮宽度不变（规范 7.4）。
+        .contentShape(Rectangle().inset(by: -4))
     }
 
     private var buttonLabel: some View {
