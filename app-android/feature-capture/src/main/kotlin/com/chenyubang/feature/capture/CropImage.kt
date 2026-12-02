@@ -107,11 +107,17 @@ internal object CropImage {
         val canvas = Canvas(output)
         canvas.drawColor(Color.WHITE)
         canvas.drawBitmap(source, CropDisplayGeometry.exportMatrix(request, outputScale), null)
+        // 端侧 Skia 在特定框选/旋转组合下会画出纯白图，JVM 单测无法复现；
+        // 落盘前采样墨迹比例，白图直接判失败交由 P18 提示重拍/重框，不送 OCR。
         val written =
-            try {
-                request.target.outputStream().use { output.compress(Bitmap.CompressFormat.JPEG, JPEG_QUALITY, it) }
-            } catch (_: IOException) {
+            if (!CropInkGuard.hasInk(output)) {
                 false
+            } else {
+                try {
+                    request.target.outputStream().use { output.compress(Bitmap.CompressFormat.JPEG, JPEG_QUALITY, it) }
+                } catch (_: IOException) {
+                    false
+                }
             }
         output.recycle()
         return written
