@@ -34,6 +34,12 @@ app-ios/DerivedData/
 /.workbuddy/memory/
 /.workbuddy/evidence/
 
+# 题库源数据与本机打包产物不入库（打包时从工作区整合最新版）
+/content/idioms/idioms.json
+/content/examples/examples.json
+/app-android/app/src/main/assets/pack-v1.0.0.zip
+/app-ios/Sources/App/Resources/pack-v1.0.0.zip
+
 # 工具与系统杂项
 .DS_Store
 Thumbs.db
