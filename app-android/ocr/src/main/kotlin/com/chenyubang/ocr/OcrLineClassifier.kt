@@ -14,11 +14,12 @@ internal object OcrLineClassifier {
     private val INLINE_MARKER = Regex("([A-Da-dＡ-Ｄａ-ｄ])\\s*[．.、:：,，)）]")
     private val SENTENCE_END = Regex("[。！？；;!?…]\\s*$")
     private const val MAX_GUESSED_OPTION_LENGTH = 12
+    private const val MIN_PAIR_ROW_SIZE = 2
     private val OPTION_KEYS = listOf("A", "B", "C", "D")
 
     data class Classification(val stem: String, val options: Map<String, String>, val guessed: Boolean = false)
 
-    private data class Segment(val text: String, val column: Int)
+    private data class Segment(val text: String, val column: Int, val row: Int = 0)
 
     /** 兼容纯文本调用（无坐标）：不做跨列纠正。 */
     fun classify(lines: List<String>): Pair<String, Map<String, String>> =
@@ -30,22 +31,24 @@ internal object OcrLineClassifier {
     /** 带检测框的分类：同一行按 x 列切段，无标记段与上一有标记段不同列时视为新选项。 */
     fun classifyWithBoxes(lines: List<OcrLineGrouper.Line>): Classification {
         val segments =
-            OcrLineGrouper.groupRows(lines).flatMap { row ->
+            OcrLineGrouper.groupRows(lines).flatMapIndexed { rowIndex, row ->
                 OcrLineGrouper.splitByColumn(row).mapNotNull { segment ->
-                    segment.text.trim().takeIf { it.isNotEmpty() }?.let { Segment(it, segment.column) }
+                    segment.text.trim().takeIf { it.isNotEmpty() }?.let { Segment(it, segment.column, rowIndex) }
                 }
             }
         return classifySegments(segments)
     }
 
     private fun classifySegments(segments: List<Segment>): Classification {
+        val pairedKeys = rowPairKeys(segments)
         val stem = StringBuilder()
         val options = LinkedHashMap<String, String>()
         var current: String? = null
         var currentColumn = 0
-        for (segment in segments) {
+        for ((index, segment) in segments.withIndex()) {
             val line = segment.text
             val marker = OPTION_MARKER.find(line)
+            val pairedKey = pairedKeys[index]
             if (marker != null) {
                 val key = normalizeMarker(marker.groupValues[1])
                 val body = line.substring(marker.range.last + 1).trim()
@@ -53,6 +56,8 @@ internal object OcrLineClassifier {
                 options.putAll(split)
                 current = lastKey
                 currentColumn = segment.column
+            } else if (pairedKey != null) {
+                appendToCurrent(options, pairedKey, line)
             } else if (current == null) {
                 if (stem.isNotEmpty()) stem.append('\n')
                 stem.append(line)
@@ -77,6 +82,36 @@ internal object OcrLineClassifier {
             }
         }
         return Classification(stem.toString().trim(), options.toSortedMap())
+    }
+
+    /**
+     * 行配对回填：填空题双空版式里，标记齐全行之下另起一行按相同列序列出各选项第二空，
+     * 这些段的标记全部漏识（如「理想」「便捷」）。此时按 x 顺序把下行各段配对到上行标记 key，
+     * 避免全部并入末选项。仅在两行都是纯标记/纯无标记、段数相等且至少两段时启用。
+     */
+    private fun rowPairKeys(segments: List<Segment>): Map<Int, String> {
+        if (segments.size < MIN_PAIR_ROW_SIZE * 2) return emptyMap()
+        val indexed = segments.withIndex().toList()
+        val byRow = indexed.groupBy { it.value.row }
+        val rows = byRow.keys.sorted()
+        val result = HashMap<Int, String>()
+        for (rowIndex in 0 until rows.size - 1) {
+            val upper = byRow.getValue(rows[rowIndex])
+            val lower = byRow.getValue(rows[rowIndex + 1])
+            val keys =
+                upper.map { OPTION_MARKER.find(it.value.text)?.let { hit -> normalizeMarker(hit.groupValues[1]) } }
+            val canPair =
+                upper.size == lower.size &&
+                    upper.size >= MIN_PAIR_ROW_SIZE &&
+                    keys.all { it != null } &&
+                    keys.toSet().size == keys.size &&
+                    lower.all { OPTION_MARKER.find(it.value.text) == null }
+            if (canPair) {
+                val optionKeys = keys.map { checkNotNull(it) }
+                lower.forEachIndexed { column, entry -> result[entry.index] = optionKeys[column] }
+            }
+        }
+        return result
     }
 
     private fun appendToCurrent(
