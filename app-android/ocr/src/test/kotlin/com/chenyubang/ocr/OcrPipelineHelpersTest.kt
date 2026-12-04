@@ -134,6 +134,88 @@ class OcrPipelineHelpersTest {
     }
 
     @Test
+    fun `选项标记分隔符漏识时补齐避免整体错位`() {
+        val (_, options) =
+            OcrLineClassifier.classify(
+                listOf(
+                    "题干",
+                    "A心中有数",
+                    "形形色色",
+                    "B心心相印",
+                    "跃然纸上",
+                    "C心领神会",
+                    "林林总总",
+                    "D融会贯通",
+                    "多姿多彩",
+                ),
+            )
+        assertEquals(
+            mapOf(
+                "A" to "心中有数形形色色",
+                "B" to "心心相印跃然纸上",
+                "C" to "心领神会林林总总",
+                "D" to "融会贯通多姿多彩",
+            ),
+            options,
+        )
+    }
+
+    @Test
+    fun `正文单个英文字母不触发宽松标记补齐`() {
+        val (_, options) = OcrLineClassifier.classify(listOf("题干", "A．AB测试正确"))
+        assertEquals(mapOf("A" to "AB测试正确"), options)
+    }
+
+    @Test
+    fun `标记齐全时行内多列归入同一选项不串列`() {
+        val lines =
+            listOf(
+                OcrLineGrouper.Line(OcrDetPostProcess.Box(0f, 0f, 140f, 20f, 0.9f), "A．心中有数"),
+                OcrLineGrouper.Line(OcrDetPostProcess.Box(200f, 0f, 340f, 20f, 0.9f), "形形色色"),
+                OcrLineGrouper.Line(OcrDetPostProcess.Box(0f, 40f, 140f, 60f, 0.9f), "B．心心相印"),
+                OcrLineGrouper.Line(OcrDetPostProcess.Box(200f, 40f, 340f, 60f, 0.9f), "跃然纸上"),
+                OcrLineGrouper.Line(OcrDetPostProcess.Box(0f, 80f, 140f, 100f, 0.9f), "C．心领神会"),
+                OcrLineGrouper.Line(OcrDetPostProcess.Box(200f, 80f, 340f, 100f, 0.9f), "林林总总"),
+                OcrLineGrouper.Line(OcrDetPostProcess.Box(0f, 120f, 140f, 140f, 0.9f), "D．融会贯通"),
+                OcrLineGrouper.Line(OcrDetPostProcess.Box(200f, 120f, 340f, 140f, 0.9f), "多姿多彩"),
+            )
+        val classified = OcrLineClassifier.classifyWithBoxes(lines)
+        assertEquals(
+            mapOf(
+                "A" to "心中有数形形色色",
+                "B" to "心心相印跃然纸上",
+                "C" to "心领神会林林总总",
+                "D" to "融会贯通多姿多彩",
+            ),
+            classified.options,
+        )
+    }
+
+    @Test
+    fun `标记齐全时三列填空题归入同一选项`() {
+        val lines =
+            listOf(
+                OcrLineGrouper.Line(OcrDetPostProcess.Box(0f, 0f, 100f, 20f, 0.9f), "A．激发"),
+                OcrLineGrouper.Line(OcrDetPostProcess.Box(150f, 0f, 250f, 20f, 0.9f), "比值"),
+                OcrLineGrouper.Line(OcrDetPostProcess.Box(300f, 0f, 450f, 20f, 0.9f), "元凶巨恶"),
+                OcrLineGrouper.Line(OcrDetPostProcess.Box(0f, 40f, 100f, 60f, 0.9f), "B．导致"),
+                OcrLineGrouper.Line(OcrDetPostProcess.Box(150f, 40f, 250f, 60f, 0.9f), "比例"),
+                OcrLineGrouper.Line(OcrDetPostProcess.Box(300f, 40f, 450f, 60f, 0.9f), "幕后黑手"),
+                OcrLineGrouper.Line(OcrDetPostProcess.Box(0f, 80f, 100f, 100f, 0.9f), "C．诱发"),
+                OcrLineGrouper.Line(OcrDetPostProcess.Box(150f, 80f, 250f, 100f, 0.9f), "比重"),
+                OcrLineGrouper.Line(OcrDetPostProcess.Box(300f, 80f, 450f, 100f, 0.9f), "罪魁祸首"),
+                OcrLineGrouper.Line(OcrDetPostProcess.Box(0f, 120f, 100f, 140f, 0.9f), "D．招致"),
+                OcrLineGrouper.Line(OcrDetPostProcess.Box(150f, 120f, 250f, 140f, 0.9f), "比率"),
+                OcrLineGrouper.Line(OcrDetPostProcess.Box(300f, 120f, 450f, 140f, 0.9f), "始作俑者"),
+            )
+        val classified = OcrLineClassifier.classifyWithBoxes(lines)
+        assertEquals("激发比值元凶巨恶", classified.options["A"])
+        assertEquals("导致比例幕后黑手", classified.options["B"])
+        assertEquals("诱发比重罪魁祸首", classified.options["C"])
+        assertEquals("招致比率始作俑者", classified.options["D"])
+    }
+
+    @Test
     fun `双列垂直错位按y行x列聚类不丢选项`() {
         val lines =
             listOf(
