@@ -13,6 +13,33 @@ interface OcrEngine {
     suspend fun recognize(imagePath: String): OcrResult
 }
 
+/**
+ * 字段对应的原图行框。坐标基于送识别的 upscale 后图；画到 UI 的裁切图缩略前必须按
+ * `scaleX = 显示位图宽度 / upscaledWidth`、`scaleY = 显示位图高度 / upscaledHeight` 换算
+ * （显示位图由 CropImage.load 载入，可能与 cropPath 文件像素数不同）。
+ */
+data class OcrBox(
+    val left: Float,
+    val top: Float,
+    val right: Float,
+    val bottom: Float,
+) {
+    val width: Float get() = right - left
+    val height: Float get() = bottom - top
+
+    /** upscale 图坐标 → 显示位图坐标。 */
+    fun scaled(
+        scaleX: Float,
+        scaleY: Float,
+    ): OcrBox =
+        copy(
+            left = left * scaleX,
+            top = top * scaleY,
+            right = right * scaleX,
+            bottom = bottom * scaleY,
+        )
+}
+
 data class OcrResult(
     val stem: String?,
     val options: Map<String, String>,
@@ -22,6 +49,11 @@ data class OcrResult(
     val failureReason: String? = null,
     /** 末四行推测的选项：P19 标注「推测选项，请复核」。 */
     val guessedOptions: Boolean = false,
+    /** 字段→原图行框，key 为 stem / A / B / C / D；一字段跨多行时取各行并集。坐标为 upscale 后图尺度。 */
+    val fieldBoxes: Map<String, OcrBox> = emptyMap(),
+    /** 送识别的 upscale 后图尺寸；UI 换算框坐标的分母，0 表示本结果无框。 */
+    val upscaledWidth: Int = 0,
+    val upscaledHeight: Int = 0,
 ) {
     val completedOptionCount: Int get() = options.size
     val isEmpty: Boolean get() = stem.isNullOrBlank() && options.isEmpty()

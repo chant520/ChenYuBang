@@ -31,14 +31,20 @@ class PaddleOcrEngine(context: Context) : OcrEngine {
             val started = System.nanoTime()
             mutex.withLock {
                 runCatching { runPipeline(imagePath) }.fold(
-                    onSuccess = { lines ->
-                        val classified = OcrLineClassifier.classifyWithBoxes(lines)
+                    onSuccess = { pipeline ->
+                        val classified = OcrLineClassifier.classifyWithBoxes(pipeline.lines)
                         OcrResult(
                             stem = classified.stem.ifBlank { null },
                             options = classified.options,
-                            rawLines = lines.map { it.text },
+                            rawLines = pipeline.lines.map { it.text },
                             durationMs = elapsedMillis(started),
                             guessedOptions = classified.guessed,
+                            fieldBoxes =
+                                classified.fieldBoxes.mapValues { (_, box) ->
+                                    OcrBox(box.left, box.top, box.right, box.bottom)
+                                },
+                            upscaledWidth = pipeline.upscaledWidth,
+                            upscaledHeight = pipeline.upscaledHeight,
                         )
                     },
                     onFailure = { failure ->
@@ -57,14 +63,22 @@ class PaddleOcrEngine(context: Context) : OcrEngine {
             }
         }
 
-    private fun runPipeline(imagePath: String): List<OcrLineGrouper.Line> {
+    private data class PipelineResult(
+        val lines: List<OcrLineGrouper.Line>,
+        val upscaledWidth: Int,
+        val upscaledHeight: Int,
+    )
+
+    private fun runPipeline(imagePath: String): PipelineResult {
         val active = ensureSession()
         val decoded = OcrBitmapOps.decode(imagePath)
         val source = OcrBitmapOps.upscale(decoded)
+        val upscaledWidth = source.width
+        val upscaledHeight = source.height
         return try {
             val boxes = detect(active, source)
             val lines = boxes.mapNotNull { box -> readLine(active, source, box, active.dictionary) }
-            OcrLineGrouper.groupRows(lines).flatten()
+            PipelineResult(OcrLineGrouper.groupRows(lines).flatten(), upscaledWidth, upscaledHeight)
         } finally {
             // upscale 尺寸一致时返回 decoded 本身，只回收一次；不回收调用方持有的图。
             if (source !== decoded) source.recycle()

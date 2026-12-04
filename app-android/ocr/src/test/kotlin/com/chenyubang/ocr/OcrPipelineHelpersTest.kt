@@ -425,4 +425,60 @@ class OcrPipelineHelpersTest {
             result.options,
         )
     }
+
+    @Test
+    fun `字段框按行取并集题干多行覆盖`() {
+        val lines =
+            listOf(
+                OcrLineGrouper.Line(OcrDetPostProcess.Box(0f, 0f, 300f, 20f, 0.9f), "题干第一行"),
+                OcrLineGrouper.Line(OcrDetPostProcess.Box(10f, 30f, 290f, 50f, 0.9f), "题干第二行"),
+                OcrLineGrouper.Line(OcrDetPostProcess.Box(0f, 100f, 140f, 120f, 0.9f), "A．甲"),
+                OcrLineGrouper.Line(OcrDetPostProcess.Box(160f, 100f, 300f, 120f, 0.9f), "乙"),
+                OcrLineGrouper.Line(OcrDetPostProcess.Box(0f, 140f, 140f, 160f, 0.9f), "B．乙"),
+                OcrLineGrouper.Line(OcrDetPostProcess.Box(0f, 180f, 140f, 200f, 0.9f), "C．丙"),
+                OcrLineGrouper.Line(OcrDetPostProcess.Box(0f, 220f, 140f, 240f, 0.9f), "D．丁"),
+            )
+        val boxes = OcrLineClassifier.classifyWithBoxes(lines).fieldBoxes
+        assertEquals(5, boxes.size)
+        assertEquals(OcrDetPostProcess.Box(0f, 0f, 300f, 50f, 0.9f), boxes["stem"])
+        assertEquals(OcrDetPostProcess.Box(0f, 100f, 300f, 120f, 0.9f), boxes["A"])
+        assertEquals(OcrDetPostProcess.Box(0f, 140f, 140f, 160f, 0.9f), boxes["B"])
+    }
+
+    @Test
+    fun `行内双选项共用同一行框`() {
+        val lines =
+            listOf(
+                OcrLineGrouper.Line(OcrDetPostProcess.Box(0f, 0f, 300f, 20f, 0.9f), "题干"),
+                OcrLineGrouper.Line(OcrDetPostProcess.Box(0f, 100f, 300f, 120f, 0.9f), "A．甲B．乙"),
+                OcrLineGrouper.Line(OcrDetPostProcess.Box(0f, 140f, 300f, 160f, 0.9f), "C．丙D．丁"),
+            )
+        val classified = OcrLineClassifier.classifyWithBoxes(lines)
+        assertEquals(mapOf("A" to "甲", "B" to "乙", "C" to "丙", "D" to "丁"), classified.options)
+        assertEquals(classified.fieldBoxes["A"], classified.fieldBoxes["B"])
+        assertEquals(OcrDetPostProcess.Box(0f, 100f, 300f, 120f, 0.9f), classified.fieldBoxes["A"])
+        assertEquals(classified.fieldBoxes["C"], classified.fieldBoxes["D"])
+    }
+
+    @Test
+    fun `字段框按upscale比例换算回显示位图坐标`() {
+        val result =
+            OcrResult(
+                stem = "题干",
+                options = emptyMap(),
+                rawLines = listOf("题干"),
+                durationMs = 1,
+                fieldBoxes = mapOf("stem" to OcrBox(10f, 20f, 110f, 60f)),
+                upscaledWidth = 1400,
+                upscaledHeight = 700,
+            )
+        val scaleX = 700f / result.upscaledWidth
+        val scaleY = 350f / result.upscaledHeight
+        assertEquals(OcrBox(5f, 10f, 55f, 30f), result.fieldBoxes.getValue("stem").scaled(scaleX, scaleY))
+    }
+
+    @Test
+    fun `纯文本分类不产生字段框`() {
+        assertTrue(OcrLineClassifier.classifyDetailed(listOf("题干", "A．甲")).fieldBoxes.isEmpty())
+    }
 }

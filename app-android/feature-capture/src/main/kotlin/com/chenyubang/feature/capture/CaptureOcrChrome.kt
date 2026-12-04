@@ -1,9 +1,14 @@
+@file:OptIn(ExperimentalFoundationApi::class)
+
 package com.chenyubang.feature.capture
 
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -12,19 +17,37 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
@@ -34,6 +57,8 @@ import com.chenyubang.core.ui.CBarKind
 import com.chenyubang.core.ui.CButton
 import com.chenyubang.core.ui.CButtonVariant
 import com.chenyubang.core.ui.CCard
+import com.chenyubang.core.ui.CChromeGlyph
+import com.chenyubang.core.ui.CChromeIcon
 import com.chenyubang.core.ui.CImagePlaceholder
 import com.chenyubang.core.ui.CInput
 import com.chenyubang.core.ui.CLabel
@@ -41,6 +66,11 @@ import com.chenyubang.core.ui.CPlaceholderKind
 import com.chenyubang.core.ui.CSpinner
 import com.chenyubang.core.ui.CTag
 import com.chenyubang.core.ui.tokens.Tokens
+import com.chenyubang.ocr.OcrBox
+
+internal const val STEM_FIELD = "stem"
+private const val STEM_MAX_LINES = 5
+private const val INPUT_LINE_HEIGHT = 1.5f
 
 /** P19 顶部条：形态与 P18 相同（规范 §4.5「顶部条同 §4.4 形态」）。 */
 @Composable
@@ -57,44 +87,137 @@ internal fun OcrHeader(
     )
 }
 
+/** upscale 图坐标 → 对照区显示坐标：先换到显示位图像素，再按 Fit 缩放与留白落到容器。 */
+private fun displayBoxes(
+    bitmap: ImageBitmap,
+    container: Size,
+    boxes: Map<String, OcrBox>,
+    upscaledWidth: Int,
+    upscaledHeight: Int,
+): Map<String, Rect> {
+    val hasSource = upscaledWidth > 0 && upscaledHeight > 0
+    val hasArea = container.width > 0f && container.height > 0f
+    if (!hasSource || !hasArea) return emptyMap()
+    val fit =
+        ContentScale.Fit.computeScaleFactor(
+            Size(bitmap.width.toFloat(), bitmap.height.toFloat()),
+            container,
+        )
+    val scaledWidth = bitmap.width * fit.scaleX
+    val scaledHeight = bitmap.height * fit.scaleY
+    val offsetX = (container.width - scaledWidth) / 2f
+    val offsetY = (container.height - scaledHeight) / 2f
+    val toBitmapX = bitmap.width.toFloat() / upscaledWidth
+    val toBitmapY = bitmap.height.toFloat() / upscaledHeight
+    return boxes.mapValues { (_, box) ->
+        val inBitmap = box.scaled(toBitmapX, toBitmapY)
+        Rect(
+            offsetX + inBitmap.left * fit.scaleX,
+            offsetY + inBitmap.top * fit.scaleY,
+            offsetX + inBitmap.right * fit.scaleX,
+            offsetY + inBitmap.bottom * fit.scaleY,
+        )
+    }
+}
+
+/** P19 内嵌原图对照区：字段框常驻，聚焦字段用主色高亮，点框定位输入框，右上角保留放大入口。 */
+@Suppress("LongMethod")
 @Composable
-internal fun OcrThumbRow(
-    thumbnail: ImageBitmap?,
-    lineCount: Int,
+internal fun OcrCompareArea(
+    thumbnail: ImageBitmap? = null,
+    lineCount: Int = 0,
+    fieldBoxes: Map<String, OcrBox> = emptyMap(),
+    upscaledWidth: Int = 0,
+    upscaledHeight: Int = 0,
+    focusedField: String? = null,
+    onFieldTap: (String) -> Unit = {},
+    onZoom: () -> Unit = {},
     colors: Tokens.ColorSet,
-    onZoom: () -> Unit,
 ) {
     val shape = RoundedCornerShape(Tokens.Radius.r4.dp)
-    Row(
-        Modifier.fillMaxWidth().padding(bottom = Tokens.Space.ocrRowBottom.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
+    val density = LocalDensity.current
+    val hitPad = with(density) { Tokens.Space.hitMin.dp.toPx() / 2f }
+    Column(Modifier.fillMaxWidth().padding(bottom = Tokens.Space.ocrRowBottom.dp)) {
         Box(
-            Modifier.size(Tokens.Space.ocrThumb.dp)
+            Modifier.fillMaxWidth()
+                .height(Tokens.Space.imgphHSmall.dp)
                 .clip(shape)
                 .background(colors.phbg)
-                .border(1.dp, colors.phline, shape)
-                .clickable(enabled = thumbnail != null, onClick = onZoom)
-                .semantics { contentDescription = "裁切图，可点开放大" },
-            contentAlignment = Alignment.Center,
+                .border(1.dp, colors.phline, shape),
         ) {
-            if (thumbnail != null) {
+            val preview = thumbnail
+            if (preview != null) {
                 Image(
-                    bitmap = thumbnail,
-                    contentDescription = null,
-                    contentScale = ContentScale.Crop,
+                    bitmap = preview,
+                    contentDescription = "裁切图，点字段框定位输入框",
+                    contentScale = ContentScale.Fit,
                     modifier = Modifier.fillMaxSize(),
                 )
+                Canvas(Modifier.fillMaxSize()) {
+                    displayBoxes(
+                        preview,
+                        Size(size.width, size.height),
+                        fieldBoxes,
+                        upscaledWidth,
+                        upscaledHeight,
+                    ).forEach { (key, rect) ->
+                        val active = key == focusedField
+                        if (active) drawRect(color = colors.tintbg, topLeft = rect.topLeft, size = rect.size)
+                        drawRect(
+                            color = if (active) colors.accent else colors.text3,
+                            topLeft = rect.topLeft,
+                            size = rect.size,
+                            style =
+                                Stroke(
+                                    width =
+                                        if (active) {
+                                            Tokens.Space.cropHandleStroke.dp.toPx()
+                                        } else {
+                                            Tokens.Space.cropEdge.dp.toPx()
+                                        },
+                                ),
+                        )
+                    }
+                }
+                Box(
+                    Modifier.fillMaxSize().pointerInput(preview, fieldBoxes, upscaledWidth, upscaledHeight, hitPad) {
+                        detectTapGestures { offset ->
+                            displayBoxes(
+                                preview,
+                                Size(size.width.toFloat(), size.height.toFloat()),
+                                fieldBoxes,
+                                upscaledWidth,
+                                upscaledHeight,
+                            ).entries.firstOrNull { it.value.inflate(hitPad).contains(offset) }?.key?.let(onFieldTap)
+                        }
+                    },
+                )
+            } else {
+                CChromeGlyph(
+                    kind = CChromeIcon.Gallery,
+                    color = colors.text3,
+                    modifier = Modifier.align(Alignment.Center).size(Tokens.Icon.n24.dp),
+                )
+            }
+            Box(
+                Modifier.align(Alignment.TopEnd).size(Tokens.Space.hitMin.dp)
+                    .clickable(onClick = onZoom)
+                    .semantics { contentDescription = "裁切图，可点开放大" },
+                contentAlignment = Alignment.Center,
+            ) {
+                CChromeGlyph(CChromeIcon.Expand, colors.text3, Modifier.size(Tokens.Icon.n18.dp))
             }
         }
-        Spacer(Modifier.width(Tokens.Space.ocrThumbGap.dp))
-        Text(
-            "裁切图 · 可点开放大",
-            color = colors.text3,
-            fontSize = Tokens.FontRole.caption.sp,
-            modifier = Modifier.weight(1f),
-        )
-        CTag("识别到 $lineCount 行")
+        Spacer(Modifier.height(Tokens.Space.ocrThumbGap.dp))
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                "裁切图 · 点字段框定位，点右上角放大",
+                color = colors.text3,
+                fontSize = Tokens.FontRole.caption.sp,
+                modifier = Modifier.weight(1f),
+            )
+            CTag("识别到 $lineCount 行")
+        }
     }
 }
 
@@ -135,6 +258,57 @@ internal fun OcrScanning(colors: Tokens.ColorSet) {
     }
 }
 
+/** 题干：2 行起自适应，最多 5 行，超出在框内滚动；软键盘弹出时随焦点滚动避让。 */
+@Composable
+private fun OcrStemInput(
+    value: String = "",
+    onValueChange: (String) -> Unit = {},
+    focusRequester: FocusRequester? = null,
+    bringIntoViewRequester: BringIntoViewRequester? = null,
+    onFocus: () -> Unit = {},
+    colors: Tokens.ColorSet,
+    modifier: Modifier = Modifier,
+) {
+    var focused by remember { mutableStateOf(false) }
+    val shape = RoundedCornerShape(Tokens.Radius.r5.dp)
+    val fontSize = Tokens.FontRole.input.sp
+    val lineHeight = (Tokens.FontRole.input * INPUT_LINE_HEIGHT).sp
+    val minHeight = (Tokens.FontRole.input * INPUT_LINE_HEIGHT).dp * 2 + Tokens.Space.inputY.dp * 2
+    BasicTextField(
+        value = value,
+        onValueChange = onValueChange,
+        maxLines = STEM_MAX_LINES,
+        textStyle = TextStyle(color = colors.text, fontSize = fontSize, lineHeight = lineHeight),
+        cursorBrush = SolidColor(colors.accent),
+        modifier =
+            modifier.fillMaxWidth()
+                .heightIn(min = minHeight, max = Tokens.Space.imgphH.dp)
+                .then(if (focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier)
+                .onFocusChanged { state ->
+                    focused = state.isFocused
+                    if (state.isFocused) onFocus()
+                }
+                .then(
+                    if (bringIntoViewRequester != null) {
+                        Modifier.bringIntoViewRequester(bringIntoViewRequester)
+                    } else {
+                        Modifier
+                    },
+                )
+                .background(colors.inputbg, shape)
+                .border(1.dp, if (focused) colors.accent else colors.line, shape)
+                .padding(horizontal = Tokens.Space.inputX.dp, vertical = Tokens.Space.inputY.dp),
+        decorationBox = { inner ->
+            Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.TopStart) {
+                if (value.isEmpty()) {
+                    Text("识别出的题干", color = colors.text3, fontSize = fontSize, lineHeight = lineHeight)
+                }
+                inner()
+            }
+        },
+    )
+}
+
 /** 成功态：可编辑的题干与 A–D 选项，识别有缺漏就地补。 */
 @Composable
 internal fun OcrFields(
@@ -144,25 +318,46 @@ internal fun OcrFields(
     onRerun: () -> Unit,
     onNext: () -> Unit,
     guessed: Boolean = false,
+    focusedField: String? = null,
+    onFocusField: (String) -> Unit = {},
+    stemFocusRequester: FocusRequester? = null,
+    optionFocusRequesters: List<FocusRequester> = emptyList(),
 ) {
     val options = draft.paddedOptions()
+    val stemBring = remember { BringIntoViewRequester() }
+    val optionBring = remember { List(OcrOptionKeys.size) { BringIntoViewRequester() } }
+    LaunchedEffect(focusedField) {
+        when (val key = focusedField) {
+            STEM_FIELD -> stemBring.bringIntoView()
+            in OcrOptionKeys -> optionBring[OcrOptionKeys.indexOf(key)].bringIntoView()
+            else -> Unit
+        }
+    }
     CLabel("题干")
-    CInput(
+    OcrStemInput(
         value = draft.stem,
         onValueChange = { onChange(draft.copy(stem = it, options = options)) },
-        placeholder = "识别出的题干",
+        focusRequester = stemFocusRequester,
+        bringIntoViewRequester = stemBring,
+        onFocus = { onFocusField(STEM_FIELD) },
+        colors = colors,
         modifier = Modifier.padding(bottom = Tokens.Space.ocrInputGap.dp),
     )
     CLabel("选项")
     options.forEachIndexed { index, value ->
+        val key = OcrOptionKeys[index]
         CInput(
             value = value,
             onValueChange = { next ->
                 val updated = options.toMutableList().also { it[index] = next }
                 onChange(draft.copy(options = updated))
             },
-            placeholder = "选项 ${OcrOptionKeys[index]}",
-            modifier = Modifier.padding(bottom = Tokens.Space.ocrInputGap.dp),
+            placeholder = "选项 $key",
+            focusRequester = optionFocusRequesters.getOrNull(index),
+            onFocusChanged = { focused -> if (focused) onFocusField(key) },
+            modifier =
+                Modifier.padding(bottom = Tokens.Space.ocrInputGap.dp)
+                    .bringIntoViewRequester(optionBring[index]),
         )
     }
     Text(

@@ -19,11 +19,23 @@ internal object OcrLineClassifier {
     private val SENTENCE_END = Regex("[。！？；;!?…]\\s*$")
     private const val MAX_GUESSED_OPTION_LENGTH = 12
     private const val MIN_PAIR_ROW_SIZE = 2
+    private const val STEM_KEY = "stem"
     private val OPTION_KEYS = listOf("A", "B", "C", "D")
 
-    data class Classification(val stem: String, val options: Map<String, String>, val guessed: Boolean = false)
+    data class Classification(
+        val stem: String,
+        val options: Map<String, String>,
+        val guessed: Boolean = false,
+        /** 字段→检测框（upscale 图尺度），一字段跨多行取并集。 */
+        val fieldBoxes: Map<String, OcrDetPostProcess.Box> = emptyMap(),
+    )
 
-    private data class Segment(val text: String, val column: Int, val row: Int = 0)
+    private data class Segment(
+        val text: String,
+        val column: Int,
+        val row: Int = 0,
+        val box: OcrDetPostProcess.Box? = null,
+    )
 
     /** 兼容纯文本调用（无坐标）：不做跨列纠正。 */
     fun classify(lines: List<String>): Pair<String, Map<String, String>> =
@@ -37,7 +49,8 @@ internal object OcrLineClassifier {
         val segments =
             OcrLineGrouper.groupRows(lines).flatMapIndexed { rowIndex, row ->
                 OcrLineGrouper.splitByColumn(row).mapNotNull { segment ->
-                    segment.text.trim().takeIf { it.isNotEmpty() }?.let { Segment(it, segment.column, rowIndex) }
+                    segment.text.trim().takeIf { it.isNotEmpty() }
+                        ?.let { Segment(it, segment.column, rowIndex, segment.line.box) }
                 }
             }
         return classifySegments(segments)
@@ -62,47 +75,99 @@ internal object OcrLineClassifier {
                 }
                 .sum()
         val hasFullMarkers = markedCount >= OPTION_KEYS.size
+        val acc = Accumulator()
+        normalized.forEachIndexed { index, segment ->
+            acc.accept(segment, OPTION_MARKER.find(segment.text), pairedKeys[index], hasFullMarkers)
+        }
+        if (acc.options.isEmpty() && normalized.size > OPTION_KEYS.size) {
+            val tail = normalized.takeLast(OPTION_KEYS.size)
+            if (tail.all { it.text.length <= MAX_GUESSED_OPTION_LENGTH && !SENTENCE_END.containsMatchIn(it.text) }) {
+                val fallbackStem = normalized.dropLast(OPTION_KEYS.size).joinToString("\n") { it.text }
+                val guessedBoxes = LinkedHashMap<String, OcrDetPostProcess.Box>()
+                OPTION_KEYS.zip(tail).forEach { (key, part) -> mergeBox(guessedBoxes, key, part.box) }
+                return Classification(
+                    fallbackStem,
+                    OPTION_KEYS.zip(tail.map { it.text }).toMap(),
+                    guessed = true,
+                    fieldBoxes = guessedBoxes,
+                )
+            }
+        }
+        return Classification(acc.stem.toString().trim(), acc.options.toSortedMap(), fieldBoxes = acc.boxes)
+    }
+
+    /** 逐段归层：同时维护文本与字段框并集，避免映射与文本走两条不同路径。 */
+    private class Accumulator {
         val stem = StringBuilder()
         val options = LinkedHashMap<String, String>()
+        val boxes = LinkedHashMap<String, OcrDetPostProcess.Box>()
         var current: String? = null
-        var currentColumn = 0
-        for ((index, segment) in normalized.withIndex()) {
+        private var currentColumn = 0
+
+        fun accept(
+            segment: Segment,
+            marker: MatchResult?,
+            pairedKey: String?,
+            hasFullMarkers: Boolean,
+        ) {
             val line = segment.text
-            val marker = OPTION_MARKER.find(line)
-            val pairedKey = pairedKeys[index]
             if (marker != null) {
                 val key = normalizeMarker(marker.groupValues[1])
                 val body = line.substring(marker.range.last + 1).trim()
                 val (split, lastKey) = splitInline(body, key)
                 options.putAll(split)
+                // 行内标记切开的多字段共用这一行的检测框（框本身就是整行）。
+                split.keys.forEach { mergeBox(boxes, it, segment.box) }
                 current = lastKey
                 currentColumn = segment.column
             } else if (pairedKey != null) {
                 appendToCurrent(options, pairedKey, line)
+                mergeBox(boxes, pairedKey, segment.box)
             } else if (current == null) {
                 if (stem.isNotEmpty()) stem.append('\n')
                 stem.append(line)
-            } else if (!hasFullMarkers && segment.column != currentColumn) {
-                val nextKey = OPTION_KEYS.firstOrNull { it !in options }
+                mergeBox(boxes, STEM_KEY, segment.box)
+            } else {
+                val activeKey = checkNotNull(current)
+                val nextKey =
+                    if (!hasFullMarkers && segment.column != currentColumn) {
+                        OPTION_KEYS.firstOrNull { it !in options }
+                    } else {
+                        null
+                    }
                 if (nextKey != null) {
                     options[nextKey] = line
+                    mergeBox(boxes, nextKey, segment.box)
                     current = nextKey
                     currentColumn = segment.column
                 } else {
-                    appendToCurrent(options, current, line)
+                    appendToCurrent(options, activeKey, line)
+                    mergeBox(boxes, activeKey, segment.box)
                 }
+            }
+        }
+    }
+
+    /** 同字段跨多行/多列时取各段检测框并集。 */
+    private fun mergeBox(
+        target: MutableMap<String, OcrDetPostProcess.Box>,
+        key: String,
+        box: OcrDetPostProcess.Box?,
+    ) {
+        if (box == null) return
+        val existing = target[key]
+        target[key] =
+            if (existing == null) {
+                box
             } else {
-                appendToCurrent(options, current, line)
+                OcrDetPostProcess.Box(
+                    left = minOf(existing.left, box.left),
+                    top = minOf(existing.top, box.top),
+                    right = maxOf(existing.right, box.right),
+                    bottom = maxOf(existing.bottom, box.bottom),
+                    score = maxOf(existing.score, box.score),
+                )
             }
-        }
-        if (options.isEmpty() && normalized.size > OPTION_KEYS.size) {
-            val tail = normalized.drop(normalized.size - OPTION_KEYS.size).map { it.text }
-            if (tail.all { it.length <= MAX_GUESSED_OPTION_LENGTH && !SENTENCE_END.containsMatchIn(it) }) {
-                val fallbackStem = normalized.take(normalized.size - OPTION_KEYS.size).joinToString("\n") { it.text }
-                return Classification(fallbackStem, OPTION_KEYS.zip(tail).toMap(), guessed = true)
-            }
-        }
-        return Classification(stem.toString().trim(), options.toSortedMap())
     }
 
     /**

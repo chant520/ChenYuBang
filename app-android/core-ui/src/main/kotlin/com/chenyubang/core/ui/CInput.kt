@@ -71,10 +71,13 @@ fun CInput(
     autoFocus: Boolean = false,
     leadingIcon: (@Composable () -> Unit)? = null,
     trailing: (@Composable () -> Unit)? = null,
+    focusRequester: FocusRequester? = null,
+    onFocusChanged: ((Boolean) -> Unit)? = null,
 ) {
     val c = LocalColorSet.current
     var focused by remember { mutableStateOf(false) }
-    val focusRequester = remember { FocusRequester() }
+    val localFocusRequester = remember { FocusRequester() }
+    val focusRequester = focusRequester ?: localFocusRequester
     LaunchedEffect(autoFocus) {
         if (autoFocus) focusRequester.requestFocus()
     }
@@ -97,7 +100,10 @@ fun CInput(
                     .fillMaxWidth()
                     .heightIn(min = Tokens.Space.inputMinH.dp)
                     .focusRequester(focusRequester)
-                    .onFocusChanged { focused = it.isFocused }
+                    .onFocusChanged { state ->
+                        focused = state.isFocused
+                        onFocusChanged?.invoke(state.isFocused)
+                    }
                     .then(
                         if (focused && enabled && !error) {
                             Modifier.focusRing(c.tintbg, Tokens.Radius.r5.dp)

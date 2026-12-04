@@ -34,6 +34,9 @@ enum class CChromeIcon(val path: String) {
 
     // P17 权限被拒态相机图标（高保真稿 D v2 P17：相机 + 斜杠）。
     CameraOff("M3 7h4l2-3h6l2 3h4v13H3zM16 13a4 4 0 1 1-8 0a4 4 0 1 1 8 0M3 21l18-18"),
+
+    // P19 内嵌对照区放大入口（内联 SVG 四角外扩）。
+    Expand("M8 3H3v5M16 3h5v5M21 16v5h-5M3 16v5h5"),
 }
 
 @Composable

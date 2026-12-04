@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -20,10 +21,12 @@ import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.unit.dp
 import com.chenyubang.core.ui.tokens.Tokens
+import com.chenyubang.ocr.OcrBox
 import com.chenyubang.ocr.OcrEngine
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -34,6 +37,7 @@ import kotlinx.coroutines.withContext
  * 对 P18 导出的裁切图跑端侧识别，结果落到可编辑的题干与 A–D 选项；
  * 识别不到文字走失败态三条退路；返回回 P18 且框选范围保留。
  */
+@Suppress("LongMethod")
 @Composable
 fun CaptureOcrScreen(
     cropPath: String,
@@ -46,6 +50,9 @@ fun CaptureOcrScreen(
     val edit = rememberSaveable(saver = OcrEditSaver) { OcrEdit(initialDraft) }
     var thumbnail by remember { mutableStateOf<ImageBitmap?>(null) }
     var zoom by remember { mutableStateOf(false) }
+    var focusedField by remember { mutableStateOf<String?>(null) }
+    val stemFocus = remember { FocusRequester() }
+    val optionFocus = remember { List(OcrOptionKeys.size) { FocusRequester() } }
 
     LaunchedEffect(cropPath) {
         thumbnail = withContext(Dispatchers.IO) { CropImage.load(cropPath) }?.asImageBitmap()
@@ -55,7 +62,7 @@ fun CaptureOcrScreen(
     Column(modifier.fillMaxSize().background(colors.page)) {
         OcrHeader(onBack = actions.onBack, colors = colors)
         Column(
-            Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState())
+            Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState()).imePadding()
                 .padding(
                     start = Tokens.Space.pageX.dp,
                     end = Tokens.Space.pageX.dp,
@@ -63,7 +70,24 @@ fun CaptureOcrScreen(
                     bottom = Tokens.Space.pageX.dp,
                 ),
         ) {
-            OcrThumbRow(thumbnail, edit.lineCount, colors) { zoom = true }
+            OcrCompareArea(
+                thumbnail = thumbnail,
+                lineCount = edit.lineCount,
+                fieldBoxes = edit.fieldBoxes,
+                upscaledWidth = edit.upscaledWidth,
+                upscaledHeight = edit.upscaledHeight,
+                focusedField = focusedField,
+                onFieldTap = { key ->
+                    focusedField = key
+                    if (key == STEM_FIELD) {
+                        stemFocus.requestFocus()
+                    } else {
+                        optionFocus.getOrNull(OcrOptionKeys.indexOf(key))?.requestFocus()
+                    }
+                },
+                onZoom = { zoom = true },
+                colors = colors,
+            )
             Box(Modifier.fillMaxWidth().height(1.dp).background(colors.line2))
             Spacer(Modifier.height(Tokens.Space.ocrRowBottom.dp))
             when {
@@ -84,6 +108,10 @@ fun CaptureOcrScreen(
                         onChange = { edit.apply(it) },
                         onRerun = { edit.rerun() },
                         onNext = { actions.onNext(edit.trimmed()) },
+                        focusedField = focusedField,
+                        onFocusField = { focusedField = it },
+                        stemFocusRequester = stemFocus,
+                        optionFocusRequesters = optionFocus,
                     )
             }
         }
@@ -95,7 +123,7 @@ fun CaptureOcrScreen(
 }
 
 /** P19 的可编辑文本与识别进度；跨 P19→P20→返回 由 rememberSaveable 保管。 */
-private class OcrEdit(initial: OcrDraft?) {
+internal class OcrEdit(initial: OcrDraft?) {
     var stem by mutableStateOf(initial?.stem.orEmpty())
     var options by mutableStateOf(initial?.paddedOptions() ?: List(OcrOptionKeys.size) { "" })
     var loaded by mutableStateOf(initial != null)
@@ -104,6 +132,9 @@ private class OcrEdit(initial: OcrDraft?) {
     var failed by mutableStateOf(false)
     var scanning by mutableStateOf(false)
     var guessed by mutableStateOf(false)
+    var fieldBoxes by mutableStateOf<Map<String, OcrBox>>(emptyMap())
+    var upscaledWidth by mutableStateOf(0)
+    var upscaledHeight by mutableStateOf(0)
 
     fun draft(): OcrDraft = OcrDraft(stem = stem, options = options)
 
@@ -138,6 +169,9 @@ private class OcrEdit(initial: OcrDraft?) {
                 lineCount = result.rawLines.size
                 failed = result.failed || result.isEmpty
                 guessed = result.guessedOptions
+                fieldBoxes = result.fieldBoxes
+                upscaledWidth = result.upscaledWidth
+                upscaledHeight = result.upscaledHeight
                 if (!failed) {
                     stem = result.stem.orEmpty()
                     options = OcrOptionKeys.map { key -> result.options[key].orEmpty() }
@@ -159,19 +193,37 @@ private const val SAVED_LINE_COUNT = 4
 private const val SAVED_FAILED = 5
 private const val SAVED_SCANNING = 6
 private const val SAVED_GUESSED = 7
+private const val SAVED_FIELD_KEYS = 8
+private const val SAVED_FIELD_VALUES = 9
+private const val SAVED_UPSCALED_W = 10
+private const val SAVED_UPSCALED_H = 11
 
-private val OcrEditSaver =
+@Suppress("MagicNumber")
+internal val OcrEditSaver =
     listSaver<OcrEdit, Any>(
-        save = {
+        save = { edit ->
+            val keys = ArrayList<String>(edit.fieldBoxes.keys)
+            val values = ArrayList<Float>(keys.size * 4)
+            keys.forEach { key ->
+                val box = edit.fieldBoxes.getValue(key)
+                values.add(box.left)
+                values.add(box.top)
+                values.add(box.right)
+                values.add(box.bottom)
+            }
             listOf(
-                it.stem,
-                ArrayList(it.options),
-                it.loaded,
-                it.attempt,
-                it.lineCount,
-                it.failed,
-                it.scanning,
-                it.guessed,
+                edit.stem,
+                ArrayList(edit.options),
+                edit.loaded,
+                edit.attempt,
+                edit.lineCount,
+                edit.failed,
+                edit.scanning,
+                edit.guessed,
+                keys,
+                values,
+                edit.upscaledWidth,
+                edit.upscaledHeight,
             )
         },
         restore = { saved ->
@@ -185,6 +237,20 @@ private val OcrEditSaver =
                 failed = saved[SAVED_FAILED] as Boolean
                 if (saved.size > SAVED_SCANNING) scanning = saved[SAVED_SCANNING] as Boolean
                 if (saved.size > SAVED_GUESSED) guessed = saved[SAVED_GUESSED] as Boolean
+                if (saved.size > SAVED_FIELD_VALUES) {
+                    @Suppress("UNCHECKED_CAST")
+                    val keys = saved[SAVED_FIELD_KEYS] as List<String>
+
+                    @Suppress("UNCHECKED_CAST")
+                    val values = saved[SAVED_FIELD_VALUES] as List<Float>
+                    fieldBoxes =
+                        keys.mapIndexed { index, key ->
+                            val i = index * 4
+                            key to OcrBox(values[i], values[i + 1], values[i + 2], values[i + 3])
+                        }.toMap()
+                    upscaledWidth = saved[SAVED_UPSCALED_W] as Int
+                    upscaledHeight = saved[SAVED_UPSCALED_H] as Int
+                }
             }
         },
     )

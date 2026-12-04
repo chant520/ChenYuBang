@@ -6,8 +6,8 @@ import kotlin.math.abs
 internal object OcrLineGrouper {
     data class Line(val box: OcrDetPostProcess.Box, val text: String)
 
-    /** 行内按 x 间隙切出的列：column 相同的段属于同一列。 */
-    data class ColumnSegment(val text: String, val column: Int)
+    /** 行内按 x 间隙切出的列：column 相同的段属于同一列；line 保留该段的原始检测框。 */
+    data class ColumnSegment(val text: String, val column: Int, val line: Line)
 
     private const val ROW_OVERLAP_RATIO = 0.5f
     private const val SIDE_BY_SIDE_GAP_RATIO = 0.5f
@@ -44,7 +44,7 @@ internal object OcrLineGrouper {
             if (gap > maxOf(previous.width, current.width) * COLUMN_GAP_RATIO) column++
             columns[i] = column
         }
-        return sorted.mapIndexed { index, line -> ColumnSegment(line.text, columns[index]) }
+        return sorted.mapIndexed { index, line -> ColumnSegment(line.text, columns[index], line) }
     }
 
     private fun sameRow(
