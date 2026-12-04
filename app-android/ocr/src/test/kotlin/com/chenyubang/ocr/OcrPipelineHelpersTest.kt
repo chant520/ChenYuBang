@@ -304,4 +304,43 @@ class OcrPipelineHelpersTest {
 
     private fun modelBytes(version: String): ByteArray =
         byteArrayOf(2, 0) + version.toByteArray(Charsets.US_ASCII) + byteArrayOf(0)
+
+    @Test
+    fun `双空题第二行无标记词按列回填对应选项`() {
+        val xs = listOf(0f, 150f, 300f, 450f)
+        val marks = listOf("A．刻不容缓", "B．迫在眉睫", "C．争分夺秒", "D．急不可待")
+        val words = listOf("理想", "便捷", "简单", "常规")
+
+        fun line(
+            text: String,
+            x: Float,
+            y: Float,
+        ) = OcrLineGrouper.Line(OcrDetPostProcess.Box(x, y, x + 100f, y + 20f, 0.9f), text)
+        val lines =
+            listOf(line("题干", 0f, 0f)) +
+                xs.mapIndexed { i, x -> line(marks[i], x, 100f) } +
+                xs.mapIndexed { i, x -> line(words[i], x, 160f) }
+        val result = OcrLineClassifier.classifyWithBoxes(lines)
+        assertEquals(
+            mapOf("A" to "刻不容缓理想", "B" to "迫在眉睫便捷", "C" to "争分夺秒简单", "D" to "急不可待常规"),
+            result.options,
+        )
+    }
+
+    @Test
+    fun `普通四行选项不受行配对影响`() {
+        val lines =
+            listOf(
+                OcrLineGrouper.Line(OcrDetPostProcess.Box(0f, 0f, 300f, 20f, 0.9f), "题干"),
+                OcrLineGrouper.Line(OcrDetPostProcess.Box(0f, 100f, 140f, 120f, 0.9f), "A．同气连枝"),
+                OcrLineGrouper.Line(OcrDetPostProcess.Box(0f, 140f, 140f, 160f, 0.9f), "B．异曲同工"),
+                OcrLineGrouper.Line(OcrDetPostProcess.Box(0f, 180f, 140f, 200f, 0.9f), "C．同日而语"),
+                OcrLineGrouper.Line(OcrDetPostProcess.Box(0f, 220f, 140f, 240f, 0.9f), "D．同声相应"),
+            )
+        val result = OcrLineClassifier.classifyWithBoxes(lines)
+        assertEquals(
+            mapOf("A" to "同气连枝", "B" to "异曲同工", "C" to "同日而语", "D" to "同声相应"),
+            result.options,
+        )
+    }
 }
