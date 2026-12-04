@@ -481,4 +481,24 @@ class OcrPipelineHelpersTest {
     fun `纯文本分类不产生字段框`() {
         assertTrue(OcrLineClassifier.classifyDetailed(listOf("题干", "A．甲")).fieldBoxes.isEmpty())
     }
+
+    @Test
+    fun `guessed回填题干字段框覆盖多行题干`() {
+        val lines =
+            listOf(
+                OcrLineGrouper.Line(OcrDetPostProcess.Box(0f, 0f, 300f, 20f, 0.9f), "题干第一行"),
+                OcrLineGrouper.Line(OcrDetPostProcess.Box(10f, 30f, 290f, 50f, 0.9f), "题干第二行"),
+                OcrLineGrouper.Line(OcrDetPostProcess.Box(0f, 60f, 300f, 80f, 0.9f), "题干第三行"),
+                OcrLineGrouper.Line(OcrDetPostProcess.Box(10f, 90f, 290f, 110f, 0.9f), "题干第四行"),
+                OcrLineGrouper.Line(OcrDetPostProcess.Box(0f, 150f, 140f, 170f, 0.9f), "同气连枝"),
+                OcrLineGrouper.Line(OcrDetPostProcess.Box(160f, 150f, 300f, 170f, 0.9f), "异曲同工"),
+                OcrLineGrouper.Line(OcrDetPostProcess.Box(0f, 190f, 140f, 210f, 0.9f), "同日而语"),
+                OcrLineGrouper.Line(OcrDetPostProcess.Box(160f, 190f, 300f, 210f, 0.9f), "同声相应"),
+            )
+        val result = OcrLineClassifier.classifyWithBoxes(lines)
+        assertTrue(result.guessed)
+        assertEquals(5, result.fieldBoxes.size)
+        assertTrue(result.fieldBoxes.containsKey("stem"))
+        assertEquals(OcrDetPostProcess.Box(0f, 0f, 300f, 110f, 0.9f), result.fieldBoxes["stem"])
+    }
 }

@@ -82,8 +82,10 @@ internal object OcrLineClassifier {
         if (acc.options.isEmpty() && normalized.size > OPTION_KEYS.size) {
             val tail = normalized.takeLast(OPTION_KEYS.size)
             if (tail.all { it.text.length <= MAX_GUESSED_OPTION_LENGTH && !SENTENCE_END.containsMatchIn(it.text) }) {
-                val fallbackStem = normalized.dropLast(OPTION_KEYS.size).joinToString("\n") { it.text }
+                val stemParts = normalized.dropLast(OPTION_KEYS.size)
+                val fallbackStem = stemParts.joinToString("\n") { it.text }
                 val guessedBoxes = LinkedHashMap<String, OcrDetPostProcess.Box>()
+                stemParts.forEach { mergeBox(guessedBoxes, STEM_KEY, it.box) }
                 OPTION_KEYS.zip(tail).forEach { (key, part) -> mergeBox(guessedBoxes, key, part.box) }
                 return Classification(
                     fallbackStem,

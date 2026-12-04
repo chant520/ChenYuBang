@@ -165,6 +165,10 @@ internal class OcrEdit(initial: OcrDraft?) {
             if (result == null) {
                 // 引擎自身抛错也收敛到 P19 失败态（文案由 OcrFailure 固定呈现）。
                 failed = true
+                // 失败态不绘框：清空上次成功识别残留的框与尺寸，避免按旧框绘制。
+                fieldBoxes = emptyMap()
+                upscaledWidth = 0
+                upscaledHeight = 0
             } else {
                 lineCount = result.rawLines.size
                 failed = result.failed || result.isEmpty
@@ -248,6 +252,8 @@ internal val OcrEditSaver =
                             val i = index * 4
                             key to OcrBox(values[i], values[i + 1], values[i + 2], values[i + 3])
                         }.toMap()
+                }
+                if (saved.size > SAVED_UPSCALED_H) {
                     upscaledWidth = saved[SAVED_UPSCALED_W] as Int
                     upscaledHeight = saved[SAVED_UPSCALED_H] as Int
                 }
