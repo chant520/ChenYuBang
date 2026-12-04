@@ -43,6 +43,8 @@ dependencies {
     api(project(":core-ui"))
     implementation(project(":core-data"))
     implementation(project(":ocr"))
+    // P18 纸张四角检测 / 透视拉正 / 滤镜（规范 §3 / 开发规范 v1.12）。
+    implementation(project(":docscan"))
 
     // P17 取景与快门（规范 §13.1：CameraX 1.x）
     implementation("androidx.camera:camera-core:1.4.1")

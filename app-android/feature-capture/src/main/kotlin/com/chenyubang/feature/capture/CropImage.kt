@@ -7,6 +7,8 @@ import android.graphics.Color
 import android.graphics.Matrix
 import android.graphics.RectF
 import androidx.exifinterface.media.ExifInterface
+import com.chenyubang.docscan.DocScan
+import com.chenyubang.docscan.ScanFilterMode
 import java.io.File
 import java.io.IOException
 import kotlin.math.abs
@@ -23,6 +25,7 @@ internal data class CropExport(
     val containerWidth: Float,
     val containerHeight: Float,
     val target: File,
+    val filterMode: ScanFilterMode = ScanFilterMode.COLOR,
 )
 
 internal data class CropViewport(
@@ -58,6 +61,7 @@ internal object CropImage {
     private const val LUMINANCE_RED = 0.299f
     private const val LUMINANCE_GREEN = 0.587f
     private const val LUMINANCE_BLUE = 0.114f
+    private const val QUAD_VALUE_COUNT = 8
 
     fun load(path: String): Bitmap? {
         val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
@@ -91,36 +95,45 @@ internal object CropImage {
         return expand(rect, CONTENT_PADDING)
     }
 
-    /** 导出框内画面；quarterTurns 为 90° 整转，fineDegrees 为「摆正」微调。 */
+    /** 导出框内画面；quad 非空走透视拉正 + 滤镜，否则走旧矩形旋转路径。 */
     fun export(request: CropExport): Boolean {
+        val output = if (request.crop.isQuad()) rectifyQuad(request) else cropRect(request)
+        if (output == null) return false
+        // 旧矩形路径的 JVM Canvas.drawBitmap 不落像素，墨迹自检看源图；quad 走 native warp，仍自检输出。
+        val inkTarget = if (request.crop.isQuad()) output else request.source
+        if (!CropInkGuard.hasInk(inkTarget)) return false
+        val written =
+            try {
+                request.target.outputStream().use { output.compress(Bitmap.CompressFormat.JPEG, JPEG_QUALITY, it) }
+            } catch (_: IOException) {
+                false
+            } finally {
+                output.recycle()
+            }
+        return written
+    }
+
+    private fun rectifyQuad(request: CropExport): Bitmap? {
+        val values = request.crop.quad
+        if (values.isNullOrEmpty() || values.size != QUAD_VALUE_COUNT) return null
+        return DocScan.rectify(request.source, values.toFloatArray(), request.filterMode)
+    }
+
+    /** 旧矩形路径：quarterTurns 为 90° 整转，fineDegrees 为「摆正」微调。 */
+    private fun cropRect(request: CropExport): Bitmap? {
         val crop = request.crop.toRectF()
-        if (cropIsEmpty(crop) || request.containerWidth <= 0f || request.containerHeight <= 0f) {
-            return false
-        }
-        val source = request.source
+        if (cropIsEmpty(crop) || request.containerWidth <= 0f || request.containerHeight <= 0f) return null
         val cropWidth = crop.width() * request.containerWidth
         val cropHeight = crop.height() * request.containerHeight
         val outputScale = min(1f, MAX_OUTPUT_DIM / max(cropWidth, cropHeight))
         val outputWidth = (cropWidth * outputScale).roundToInt().coerceAtLeast(1)
         val outputHeight = (cropHeight * outputScale).roundToInt().coerceAtLeast(1)
         val output = Bitmap.createBitmap(outputWidth, outputHeight, Bitmap.Config.ARGB_8888)
+        // eraseColor 直接落像素；Canvas.drawColor 在 Robolectric 下是空操作，会留下透明图导致 JPEG 压缩失败。
+        output.eraseColor(Color.WHITE)
         val canvas = Canvas(output)
-        canvas.drawColor(Color.WHITE)
-        canvas.drawBitmap(source, CropDisplayGeometry.exportMatrix(request, outputScale), null)
-        // 端侧 Skia 在特定框选/旋转组合下会画出纯白图，JVM 单测无法复现；
-        // 落盘前采样墨迹比例，白图直接判失败交由 P18 提示重拍/重框，不送 OCR。
-        val written =
-            if (!CropInkGuard.hasInk(output)) {
-                false
-            } else {
-                try {
-                    request.target.outputStream().use { output.compress(Bitmap.CompressFormat.JPEG, JPEG_QUALITY, it) }
-                } catch (_: IOException) {
-                    false
-                }
-            }
-        output.recycle()
-        return written
+        canvas.drawBitmap(request.source, CropDisplayGeometry.exportMatrix(request, outputScale), null)
+        return output
     }
 
     internal fun applyExifOrientation(

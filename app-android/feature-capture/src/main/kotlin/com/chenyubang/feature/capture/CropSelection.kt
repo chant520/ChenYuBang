@@ -1,5 +1,6 @@
 package com.chenyubang.feature.capture
 
+import android.graphics.PointF
 import android.graphics.RectF
 import androidx.compose.ui.unit.IntSize
 import java.io.Serializable
@@ -30,11 +31,26 @@ data class CropFrame(
     val fineDegrees: Float,
     val containerWidth: Int = 0,
     val containerHeight: Int = 0,
+    /** 可选源图归一化四角（TL,TR,BR,BL 各 x/y，共 8 值，范围 0–1）；null 走旧矩形路径。 */
+    val quad: List<Float>? = null,
 ) : Serializable {
     fun toRectF(): RectF = RectF(left, top, right, bottom)
 
+    /** quad 存在且长度合法时为真；P19 返回据此还原四边形框。 */
+    fun isQuad(): Boolean = quad?.size == QUAD_VALUE_COUNT
+
+    /** 解析为 4 个源图归一化角点，顺序 TL,TR,BR,BL；非四边形返回空表。 */
+    fun toQuadPoints(): List<PointF> {
+        val values = quad
+        if (values?.size != QUAD_VALUE_COUNT) return emptyList()
+        return List(QUAD_CORNER_COUNT) { i -> PointF(values[i * COORD_PER_POINT], values[i * COORD_PER_POINT + 1]) }
+    }
+
     companion object {
         private const val serialVersionUID = 1L
+        private const val QUAD_VALUE_COUNT = 8
+        private const val QUAD_CORNER_COUNT = 4
+        private const val COORD_PER_POINT = 2
 
         fun of(
             rect: RectF,
