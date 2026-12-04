@@ -1,3 +1,5 @@
+@file:Suppress("TooManyFunctions")
+
 package com.chenyubang.feature.capture
 
 import android.graphics.Bitmap
@@ -33,6 +35,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -49,6 +52,7 @@ import androidx.compose.ui.unit.sp
 import com.chenyubang.core.ui.CChromeGlyph
 import com.chenyubang.core.ui.CChromeIcon
 import com.chenyubang.core.ui.tokens.Tokens
+import com.chenyubang.docscan.ScanFilterMode
 import kotlin.math.roundToInt
 
 internal const val ROTATION_QUARTERS = 4
@@ -64,6 +68,7 @@ internal data class CropView(
     val quarterTurns: Int,
     val fineDegrees: Float,
     val failed: Boolean,
+    val quad: FloatArray? = null,
 )
 
 /** 四角标记的笔形（长度、线宽、颜色）。 */
@@ -145,6 +150,8 @@ internal fun CropCanvasBox(
     onCropChange: (RectF) -> Unit,
     onSizeChange: (IntSize) -> Unit,
     modifier: Modifier,
+    onQuadChange: (FloatArray) -> Unit = {},
+    onQuadCommit: () -> Unit = {},
 ) {
     Box(
         modifier.clip(RoundedCornerShape(Tokens.Radius.r6.dp)).background(Tokens.Dark.cam)
@@ -160,6 +167,14 @@ internal fun CropCanvasBox(
                     "正在读取图片…",
                     color = Tokens.Dark.camhint,
                     fontSize = Tokens.FontRole.supporting.sp,
+                )
+            view.quad != null ->
+                QuadCanvas(
+                    requireNotNull(view.quad),
+                    bitmap,
+                    colors,
+                    onQuadChange,
+                    onQuadCommit,
                 )
             else -> CropCanvas(view, colors, onCropChange)
         }
@@ -224,6 +239,87 @@ private fun CropCanvas(
     }
 }
 
+/** 四边形框：四角可拖，映射回源图 quad；旋转/微调关闭，避免两套矩阵叠加。 */
+@Composable
+private fun QuadCanvas(
+    quad: FloatArray,
+    bitmap: Bitmap,
+    colors: Tokens.ColorSet,
+    onQuadChange: (FloatArray) -> Unit,
+    onQuadCommit: () -> Unit,
+) {
+    val latestQuad = rememberUpdatedState(quad)
+    val hitRadius = with(LocalDensity.current) { Tokens.Space.hitMin.dp.toPx() }
+    Canvas(
+        Modifier.fillMaxSize().pointerInput(bitmap.width, bitmap.height) {
+            var dragPoints: List<Offset>? = null
+            var dragCorner: Int? = null
+            detectDragGestures(
+                onDragStart = { offset ->
+                    val view = quadViewport(bitmap, size)
+                    dragPoints = QuadDisplayGeometry.quadToDisplay(latestQuad.value, view)
+                    dragCorner = QuadDisplayGeometry.nearestCorner(requireNotNull(dragPoints), offset, hitRadius)
+                },
+                onDragEnd = {
+                    if (dragCorner != null) onQuadCommit()
+                    dragCorner = null
+                    dragPoints = null
+                },
+                onDragCancel = {
+                    dragCorner = null
+                    dragPoints = null
+                },
+            ) { change, dragAmount ->
+                change.consume()
+                val corner = dragCorner
+                val points = dragPoints
+                if (corner != null && points != null) {
+                    val moved = points.toMutableList().also { it[corner] = it[corner] + dragAmount }
+                    dragPoints = moved
+                    onQuadChange(QuadDisplayGeometry.displayToQuad(moved, quadViewport(bitmap, size)))
+                }
+            }
+        },
+    ) {
+        val view =
+            CropViewport(
+                bitmap.width,
+                bitmap.height,
+                size.width.toFloat(),
+                size.height.toFloat(),
+                0,
+                0f,
+            )
+        drawCropBitmap(bitmap, view)
+        drawQuadOverlay(QuadDisplayGeometry.quadToDisplay(quad, view), colors)
+    }
+}
+
+private fun quadViewport(
+    bitmap: Bitmap,
+    size: IntSize,
+): CropViewport = CropViewport(bitmap.width, bitmap.height, size.width.toFloat(), size.height.toFloat(), 0, 0f)
+
+private fun DrawScope.drawQuadOverlay(
+    points: List<Offset>,
+    colors: Tokens.ColorSet,
+) {
+    val path =
+        Path().apply {
+            moveTo(points[0].x, points[0].y)
+            for (i in 1 until points.size) lineTo(points[i].x, points[i].y)
+            close()
+        }
+    drawPath(path, color = colors.cropedge, style = Stroke(width = Tokens.Space.cropEdge.dp.toPx()))
+    val pen =
+        CornerPen(
+            length = Tokens.Space.cropHandle.dp.toPx(),
+            stroke = Tokens.Space.cropHandleStroke.dp.toPx(),
+            color = colors.warnfg,
+        )
+    points.forEach { drawCorner(it.x, it.y, 1f, 1f, pen) }
+}
+
 private fun DrawScope.drawCropBitmap(
     bitmap: Bitmap,
     view: CropViewport,
@@ -283,13 +379,53 @@ internal fun CropActionRow(
     onAdjust: () -> Unit,
     onRetake: () -> Unit,
     colors: Tokens.ColorSet,
+    quadMode: Boolean = false,
 ) {
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Tokens.Space.cropRowGap.dp)) {
-        CropGhostButton("旋转", enabled, onRotate, colors, Modifier.weight(1f))
-        CropGhostButton("摆正", enabled, onAdjust, colors, Modifier.weight(1f))
+        if (!quadMode) {
+            CropGhostButton("旋转", enabled, onRotate, colors, Modifier.weight(1f))
+            CropGhostButton("摆正", enabled, onAdjust, colors, Modifier.weight(1f))
+        }
         CropGhostButton("重拍", enabled, onRetake, colors, Modifier.weight(1f))
     }
 }
+
+/** 滤镜三态：拉正后所见即所得，彩色/灰度/黑白共用同一 quad 参数源。 */
+@Composable
+internal fun FilterRow(
+    selected: ScanFilterMode,
+    onSelect: (ScanFilterMode) -> Unit,
+    colors: Tokens.ColorSet,
+) {
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Tokens.Space.cropRowGap.dp)) {
+        ScanFilterMode.entries.forEach { mode ->
+            val active = mode == selected
+            val shape = RoundedCornerShape(Tokens.Radius.r5.dp)
+            Box(
+                Modifier.weight(1f)
+                    .border(Tokens.Space.cropEdge.dp, if (active) colors.accent else colors.line, shape)
+                    .clip(shape)
+                    .background(colors.page)
+                    .clickable { onSelect(mode) },
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    filterLabel(mode),
+                    color = if (active) colors.accent else colors.text3,
+                    fontSize = Tokens.FontRole.button.sp,
+                    modifier = Modifier.padding(vertical = Tokens.Space.ghostY.dp),
+                )
+            }
+        }
+    }
+}
+
+private fun filterLabel(mode: ScanFilterMode): String =
+    when (mode) {
+        ScanFilterMode.COLOR -> "彩色"
+        ScanFilterMode.GRAYSCALE -> "灰度"
+        ScanFilterMode.BLACK_WHITE -> "黑白"
+    }
 
 @Composable
 private fun CropGhostButton(

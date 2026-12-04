@@ -7,6 +7,8 @@ __pycache__/
 app-android/.gradle/
 app-android/.kotlin/
 app-android/**/build/
+# 独立扫描库在仓库根，构建产物同样不入库
+/docscan/build/
 app-android/local.properties
 *.apk
 *.aab
