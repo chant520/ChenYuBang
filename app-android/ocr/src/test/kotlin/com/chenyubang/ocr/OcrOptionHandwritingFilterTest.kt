@@ -81,6 +81,117 @@ class OcrOptionHandwritingFilterTest {
         assertEquals(options, result)
     }
 
+    @Test
+    fun `八字三同一超时截掉B的两字尾部`() {
+        val options =
+            linkedMapOf(
+                "A" to "心中有数形形色色",
+                "B" to "心心相印跃然纸上生动",
+                "C" to "心领神会林林总总",
+                "D" to "融会贯通多姿多彩",
+            )
+        val pixels = IntArray(width * height) { argb(255, 255, 255, 255) }
+
+        val result = filterOptions(options, emptyMap(), pixels)
+
+        assertEquals("心中有数形形色色", result["A"])
+        assertEquals("心心相印跃然纸上", result["B"])
+        assertEquals("心领神会林林总总", result["C"])
+        assertEquals("融会贯通多姿多彩", result["D"])
+    }
+
+    @Test
+    fun `四选项字数一致时不改动`() {
+        val options =
+            linkedMapOf(
+                "A" to "心中有数形形色色",
+                "B" to "心心相印跃然纸上",
+                "C" to "心领神会林林总总",
+                "D" to "融会贯通多姿多彩",
+            )
+        val pixels = IntArray(width * height) { argb(255, 255, 255, 255) }
+
+        val result = filterOptions(options, emptyMap(), pixels)
+
+        assertEquals(options, result)
+    }
+
+    @Test
+    fun `黑笔色差不足但字数超长时截断`() {
+        val pixels = optionPixels(characters = 4, handCharacters = 2, printedColor = 10, handColor = 10)
+        val options =
+            linkedMapOf(
+                "A" to "心中有数形形色色",
+                "B" to "心心相印跃然纸上生动",
+                "C" to "心领神会林林总总",
+                "D" to "融会贯通多姿多彩",
+            )
+
+        val result = filterOptions(options, mapOf("B" to box), pixels)
+
+        assertEquals("心心相印跃然纸上", result["B"])
+        assertEquals("心中有数形形色色", result["A"])
+    }
+
+    @Test
+    fun `选项少于三个时不启用字数通道`() {
+        val options = linkedMapOf("A" to "居安思危", "B" to "居安思危消解获得")
+        val pixels = IntArray(width * height) { argb(255, 255, 255, 255) }
+
+        val result = filterOptions(options, emptyMap(), pixels)
+
+        assertEquals(options, result)
+    }
+
+    @Test
+    fun `题干与其他键不参与字数统计`() {
+        val options =
+            linkedMapOf(
+                "A" to "心中有数形形色色",
+                "B" to "心心相印跃然纸上生动",
+                "C" to "心领神会林林总总",
+                "D" to "融会贯通多姿多彩",
+                "stem" to "请在横线处填写恰当词",
+                "E" to "未雨绸缪化解汲取防患",
+                "F" to "防患未然未雨绸缪多多",
+            )
+        val pixels = IntArray(width * height) { argb(255, 255, 255, 255) }
+
+        val result = filterOptions(options, emptyMap(), pixels)
+
+        assertEquals("心心相印跃然纸上", result["B"])
+        assertEquals("请在横线处填写恰当词", result["stem"])
+        assertEquals("未雨绸缪化解汲取防患", result["E"])
+        assertEquals("防患未然未雨绸缪多多", result["F"])
+    }
+
+    @Test
+    fun `众数并列时取较小字数`() {
+        val options =
+            linkedMapOf(
+                "A" to "心中有数形形色色",
+                "B" to "心心相印跃然纸上",
+                "C" to "心领神会林林总总锦上添花",
+                "D" to "融会贯通多姿多彩如虎添翼",
+            )
+        val pixels = IntArray(width * height) { argb(255, 255, 255, 255) }
+
+        val result = filterOptions(options, emptyMap(), pixels)
+
+        assertEquals("心领神会林林总总", result["C"])
+        assertEquals("融会贯通多姿多彩", result["D"])
+    }
+
+    @Test
+    fun `众数不足两字时不启用字数通道`() {
+        val options = linkedMapOf("A" to "中", "B" to "中国", "C" to "人", "D" to "民")
+        val pixels = IntArray(width * height) { argb(255, 255, 255, 255) }
+
+        val result = filterOptions(options, emptyMap(), pixels)
+
+        assertEquals(options, result)
+    }
+
     private fun filterOptions(
         options: Map<String, String>,
         boxes: Map<String, OcrDetPostProcess.Box>,

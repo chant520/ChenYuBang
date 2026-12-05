@@ -4,11 +4,12 @@ import kotlin.math.max
 import kotlin.math.roundToInt
 
 /**
- * 选项区手写补充过滤：按行内局部色差与列投影连通域识别尾部手写片段，高置信时直接从
- * 选项文本中去掉；信号不足一律保留原输出。只处理 A–D，题干不进入本过滤器。
+ * 选项区手写补充过滤：色差/列投影通道与跨选项字数一致性通道并行取或，任一命中即从
+ * 选项文本尾部截断；都无信号则保留原输出。只处理 A–D，题干不进入本过滤器。
  *
  * 色差用 B−R（ARGB Int 像素），不设全局阈值：同一行左/右印刷存在缓慢色漂，只有
- * 突然变低且被空白列隔开的尾部连通域才会触发。黑笔/低对比手写与印刷色差接近，保留。
+ * 突然变低且被空白列隔开的尾部连通域才会触发。黑笔/低对比手写与印刷色差接近，改由
+ * 字数一致性通道处理：以 A–D 非空白字符数的众数（并列取小）为基准，超长尾部视为手写。
  */
 internal object OcrOptionHandwritingFilter {
     private const val INK_GRAY_MAX = 140
@@ -22,6 +23,7 @@ internal object OcrOptionHandwritingFilter {
     private const val MIN_INK_PIXELS = 24
     private const val MIN_FINE_RUNS_TO_COUNT = 3
     private const val MIN_KEPT_CHARACTERS = 2
+    private const val MIN_OPTIONS_FOR_CONSISTENCY = 3
     private val OPTION_KEYS = setOf("A", "B", "C", "D")
 
     /** 送识别的 upscale 图像素与框坐标同尺度；medianLineHeight 用于把间隔阈值归一到行高。 */
@@ -38,23 +40,43 @@ internal object OcrOptionHandwritingFilter {
         fieldBoxes: Map<String, OcrDetPostProcess.Box>,
         image: Image,
     ): Map<String, String> {
-        if (!isValid(image)) return options
+        val imageValid =
+            image.pixels.isNotEmpty() && image.width > 0 && image.height > 0 && image.medianLineHeight > 0f
+        val consistency = consistencyCounts(options)
         val result = LinkedHashMap<String, String>()
         options.forEach { (key, text) ->
             val box = fieldBoxes[key]
-            result[key] =
-                if (!isOption(key, text, box)) {
-                    text
+            val colorCount =
+                if (imageValid && isOption(key, text, box)) {
+                    trailingHandwritingCount(text, checkNotNull(box), image)
                 } else {
-                    val count = trailingHandwritingCount(text, checkNotNull(box), image)
-                    if (count > 0) dropTrailing(text, count) else text
+                    0
                 }
+            val count = max(colorCount, consistency[key] ?: 0)
+            result[key] = if (count > 0) dropTrailing(text, count) else text
         }
         return result
     }
 
-    private fun isValid(image: Image): Boolean =
-        image.pixels.isNotEmpty() && image.width > 0 && image.height > 0 && image.medianLineHeight > 0f
+    /**
+     * 跨选项字数一致性：选项少于 3 个或众数不足 2 字不启用；超长项截断到众数，
+     * 短项不补字。仅依赖文本，像素无效或框缺失时仍生效。
+     */
+    @Suppress("ReturnCount")
+    private fun consistencyCounts(options: Map<String, String>): Map<String, Int> {
+        val counts =
+            options
+                .filterKeys { it in OPTION_KEYS }
+                .mapValues { (_, text) -> text.count { !it.isWhitespace() } }
+                .filterValues { it > 0 }
+        if (counts.size < MIN_OPTIONS_FOR_CONSISTENCY) return emptyMap()
+        val frequency = HashMap<Int, Int>()
+        counts.values.forEach { count -> frequency[count] = (frequency[count] ?: 0) + 1 }
+        val peak = frequency.values.maxOrNull() ?: return emptyMap()
+        val mode = frequency.filterValues { it == peak }.keys.minOrNull() ?: return emptyMap()
+        if (mode < MIN_KEPT_CHARACTERS) return emptyMap()
+        return counts.filterValues { it > mode }.mapValues { (_, count) -> count - mode }
+    }
 
     private fun isOption(
         key: String,
