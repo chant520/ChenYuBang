@@ -88,14 +88,18 @@ internal object OcrLineClassifier {
                 stemParts.forEach { mergeBox(guessedBoxes, STEM_KEY, it.box) }
                 OPTION_KEYS.zip(tail).forEach { (key, part) -> mergeBox(guessedBoxes, key, part.box) }
                 return Classification(
-                    fallbackStem,
+                    normalizeStem(fallbackStem),
                     OPTION_KEYS.zip(tail.map { it.text }).toMap(),
                     guessed = true,
                     fieldBoxes = guessedBoxes,
                 )
             }
         }
-        return Classification(acc.stem.toString().trim(), acc.options.toSortedMap(), fieldBoxes = acc.boxes)
+        return Classification(
+            normalizeStem(acc.stem.toString().trim()),
+            acc.options.toSortedMap(),
+            fieldBoxes = acc.boxes,
+        )
     }
 
     /** 逐段归层：同时维护文本与字段框并集，避免映射与文本走两条不同路径。 */
@@ -105,6 +109,7 @@ internal object OcrLineClassifier {
         val boxes = LinkedHashMap<String, OcrDetPostProcess.Box>()
         var current: String? = null
         private var currentColumn = 0
+        private val lastSegments = HashMap<String, Segment>()
 
         fun accept(
             segment: Segment,
@@ -120,10 +125,11 @@ internal object OcrLineClassifier {
                 options.putAll(split)
                 // 行内标记切开的多字段共用这一行的检测框（框本身就是整行）。
                 split.keys.forEach { mergeBox(boxes, it, segment.box) }
+                lastSegments[lastKey] = segment
                 current = lastKey
                 currentColumn = segment.column
             } else if (pairedKey != null) {
-                appendToCurrent(options, pairedKey, line)
+                appendToCurrent(options, pairedKey, segment, lastSegments[pairedKey], lastSegments)
                 mergeBox(boxes, pairedKey, segment.box)
             } else if (current == null) {
                 if (stem.isNotEmpty()) stem.append('\n')
@@ -139,11 +145,12 @@ internal object OcrLineClassifier {
                     }
                 if (nextKey != null) {
                     options[nextKey] = line
+                    lastSegments[nextKey] = segment
                     mergeBox(boxes, nextKey, segment.box)
                     current = nextKey
                     currentColumn = segment.column
                 } else {
-                    appendToCurrent(options, activeKey, line)
+                    appendToCurrent(options, activeKey, segment, lastSegments[activeKey], lastSegments)
                     mergeBox(boxes, activeKey, segment.box)
                 }
             }
@@ -234,13 +241,24 @@ internal object OcrLineClassifier {
         return result
     }
 
+    /** 同字段跨段拼接：同一行内 det 框有词间隙时补空格；跨行折行与列间隙保持原拼接。 */
     private fun appendToCurrent(
         options: MutableMap<String, String>,
         key: String,
-        line: String,
+        segment: Segment,
+        previousSegment: Segment?,
+        lastSegments: MutableMap<String, Segment>,
     ) {
         val previous = options.getValue(key)
-        options[key] = if (previous.isEmpty()) line else previous + line
+        val wordGap =
+            previousSegment?.box?.let { previousBox ->
+                segment.box?.let { currentBox ->
+                    previousSegment.row == segment.row && OcrLineGrouper.hasWordGap(previousBox, currentBox)
+                }
+            } ?: false
+        options[key] =
+            if (previous.isEmpty()) segment.text else previous + (if (wordGap) " " else "") + segment.text
+        lastSegments[key] = segment
     }
 
     /** 把双列并成一行的选项正文按行内标记切开；只切结构不改字。返回切出的分段与最后一个选项 key。 */
@@ -276,4 +294,17 @@ internal object OcrLineClassifier {
             else -> upper
         }
     }
+}
+
+// rec 字典 index 5709 = U+3000：题干里的划线常被识别成连续全角/半角空格。
+private val SPACE_RUN = Regex("[ \\u3000]+")
+private val BLANK_CUE = Regex("画横线|横线|划线|填入")
+private val HAN_SPACE_HAN = Regex("(?<=\\p{IsHan}) (?=\\p{IsHan})")
+private const val BLANK_PLACEHOLDER = "____"
+
+/** 题干：连续全角/半角空格压成一个；填空题中夹在汉字间的空格转为下划线占位。选项与 rawLines 不动。 */
+private fun normalizeStem(text: String): String {
+    val collapsed = text.replace(SPACE_RUN, " ")
+    if (!BLANK_CUE.containsMatchIn(collapsed)) return collapsed
+    return collapsed.replace(HAN_SPACE_HAN, BLANK_PLACEHOLDER)
 }

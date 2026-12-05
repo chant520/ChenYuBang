@@ -47,6 +47,15 @@ internal object OcrLineGrouper {
         return sorted.mapIndexed { index, line -> ColumnSegment(line.text, columns[index], line) }
     }
 
+    /** 同一行内小于列间隙的正向空白＝词间隙，供选项拼接时补空格；大间隙仍按列处理。 */
+    fun hasWordGap(
+        previous: OcrDetPostProcess.Box,
+        current: OcrDetPostProcess.Box,
+    ): Boolean {
+        val gap = current.left - previous.right
+        return gap > 0f && gap <= maxOf(previous.width, current.width) * COLUMN_GAP_RATIO
+    }
+
     private fun sameRow(
         first: OcrDetPostProcess.Box,
         second: OcrDetPostProcess.Box,

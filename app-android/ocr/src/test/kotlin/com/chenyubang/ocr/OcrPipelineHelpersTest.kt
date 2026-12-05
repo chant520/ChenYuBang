@@ -501,4 +501,54 @@ class OcrPipelineHelpersTest {
         assertTrue(result.fieldBoxes.containsKey("stem"))
         assertEquals(OcrDetPostProcess.Box(0f, 0f, 300f, 110f, 0.9f), result.fieldBoxes["stem"])
     }
+
+    @Test
+    fun `题干全角空格压成一个且选项空格原样保留`() {
+        val result = OcrLineClassifier.classifyDetailed(listOf("知识　　经济　 时代", "A．甲　乙"))
+        assertEquals("知识 经济 时代", result.stem)
+        assertEquals("甲　乙", result.options["A"])
+    }
+
+    @Test
+    fun `填空题题干汉字间空格转下划线占位`() {
+        val result =
+            OcrLineClassifier.classifyDetailed(
+                listOf("人才强国具有　共生性。填入画横线部分最恰当的一项是："),
+            )
+        assertEquals("人才强国具有____共生性。填入画横线部分最恰当的一项是：", result.stem)
+    }
+
+    @Test
+    fun `选项同框内词间隙按det框x间隙补空格`() {
+        val lines =
+            listOf(
+                OcrLineGrouper.Line(OcrDetPostProcess.Box(0f, 0f, 300f, 20f, 0.9f), "题干"),
+                OcrLineGrouper.Line(OcrDetPostProcess.Box(0f, 100f, 100f, 120f, 0.9f), "A．小题大做"),
+                OcrLineGrouper.Line(OcrDetPostProcess.Box(106f, 100f, 170f, 120f, 0.9f), "尊重"),
+                OcrLineGrouper.Line(OcrDetPostProcess.Box(0f, 140f, 140f, 160f, 0.9f), "B．吹毛求疵"),
+                OcrLineGrouper.Line(OcrDetPostProcess.Box(0f, 180f, 140f, 200f, 0.9f), "C．捕风捉影"),
+                OcrLineGrouper.Line(OcrDetPostProcess.Box(0f, 220f, 140f, 240f, 0.9f), "D．不依不饶"),
+            )
+        val result = OcrLineClassifier.classifyWithBoxes(lines)
+        assertEquals("小题大做 尊重", result.options["A"])
+        assertEquals("吹毛求疵", result.options["B"])
+    }
+
+    @Test
+    fun `普通正文空格不下划线且输入原行不被改写`() {
+        val raw =
+            listOf(
+                "当前 人类 已全面进入知识经济时代",
+                "A．同气连枝",
+                "B．异曲同工",
+                "C．同日而语",
+                "D．同声相应",
+            )
+        val snapshot = raw.toList()
+        val result = OcrLineClassifier.classifyDetailed(raw)
+        assertEquals("当前 人类 已全面进入知识经济时代", result.stem)
+        assertFalse(result.stem.contains('_'))
+        assertEquals(mapOf("A" to "同气连枝", "B" to "异曲同工", "C" to "同日而语", "D" to "同声相应"), result.options)
+        assertEquals(snapshot, raw)
+    }
 }
