@@ -77,7 +77,9 @@ class PaddleOcrEngine(context: Context) : OcrEngine {
         val upscaledHeight = source.height
         return try {
             val boxes = detect(active, source)
-            val lines = boxes.mapNotNull { box -> readLine(active, source, box, active.dictionary) }
+            val medianLineHeight = OcrLineQualityFilter.medianLineHeight(boxes)
+            val lines =
+                boxes.mapNotNull { box -> readLine(active, source, box, active.dictionary, medianLineHeight) }
             PipelineResult(OcrLineGrouper.groupRows(lines).flatten(), upscaledWidth, upscaledHeight)
         } finally {
             // upscale 尺寸一致时返回 decoded 本身，只回收一次；不回收调用方持有的图。
@@ -149,26 +151,28 @@ class PaddleOcrEngine(context: Context) : OcrEngine {
         source: Bitmap,
         box: OcrDetPostProcess.Box,
         dictionary: List<String>,
+        medianLineHeight: Float,
     ): OcrLineGrouper.Line? {
         val crop = OcrBitmapOps.crop(source, box) ?: return null
         return try {
-            recognizeCrop(active, crop, dictionary)?.let { text -> OcrLineGrouper.Line(box, text) }
+            recognizeCrop(active, crop, dictionary)
+                ?.takeUnless { decoded ->
+                    OcrLineQualityFilter.shouldDrop(decoded.score, box.height, medianLineHeight)
+                }
+                ?.text
+                ?.takeIf { it.isNotBlank() }
+                ?.let { text -> OcrLineGrouper.Line(box, text) }
         } finally {
             crop.recycle()
         }
     }
 
-    /** 单行失败（空框、低置信）只丢这一行，不拖垮整张图。 */
+    /** 单行失败（空框、解码失败）只丢这一行，不拖垮整张图；低分与小框在 readLine 过滤。 */
     private fun recognizeCrop(
         active: Session,
         crop: Bitmap,
         dictionary: List<String>,
-    ): String? =
-        runCatching { runModel(active, crop, dictionary) }
-            .getOrNull()
-            ?.takeIf { it.score >= MIN_LINE_SCORE }
-            ?.text
-            ?.takeIf { it.isNotBlank() }
+    ): CtcDecoder.Decoded? = runCatching { runModel(active, crop, dictionary) }.getOrNull()
 
     private fun runModel(
         active: Session,
@@ -210,7 +214,6 @@ class PaddleOcrEngine(context: Context) : OcrEngine {
     private companion object {
         const val THREADS = 2
         const val CHANNEL_COUNT = 3
-        const val MIN_LINE_SCORE = 0.5f
         const val MIN_BOX_SIDE = 2f
     }
 }

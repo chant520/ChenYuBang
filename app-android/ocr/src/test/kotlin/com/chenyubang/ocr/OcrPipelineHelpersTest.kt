@@ -551,4 +551,43 @@ class OcrPipelineHelpersTest {
         assertEquals(mapOf("A" to "同气连枝", "B" to "异曲同工", "C" to "同日而语", "D" to "同声相应"), result.options)
         assertEquals(snapshot, raw)
     }
+
+    @Test
+    fun `低分识别行被过滤`() {
+        assertTrue(OcrLineQualityFilter.shouldDrop(-1f, 20f, 20f))
+        assertTrue(OcrLineQualityFilter.shouldDrop(0.64f, 20f, 20f))
+    }
+
+    @Test
+    fun `小框识别行被过滤`() {
+        assertTrue(OcrLineQualityFilter.shouldDrop(0.95f, 13.9f, 20f))
+    }
+
+    @Test
+    fun `正常正文行不误删`() {
+        assertFalse(OcrLineQualityFilter.shouldDrop(0.8f, 17f, 20f))
+        assertFalse(OcrLineQualityFilter.shouldDrop(0.95f, 20f, 20f))
+    }
+
+    @Test
+    fun `阈值边界与缺失中位行高不误删`() {
+        assertFalse(OcrLineQualityFilter.shouldDrop(0.65f, 20f, 20f))
+        assertFalse(OcrLineQualityFilter.shouldDrop(0.99f, 14f, 20f))
+        assertFalse(OcrLineQualityFilter.shouldDrop(0.99f, 20f, 0f))
+        assertTrue(OcrLineQualityFilter.shouldDrop(0.649f, 20f, 20f))
+        assertTrue(OcrLineQualityFilter.shouldDrop(0.99f, 13.99f, 20f))
+    }
+
+    @Test
+    fun `中位行高按检测框高度取中位`() {
+        val boxes =
+            listOf(
+                OcrDetPostProcess.Box(0f, 0f, 10f, 10f, 0.9f),
+                OcrDetPostProcess.Box(0f, 20f, 10f, 40f, 0.9f),
+                OcrDetPostProcess.Box(0f, 50f, 10f, 80f, 0.9f),
+            )
+        assertEquals(20f, OcrLineQualityFilter.medianLineHeight(boxes), 1e-6f)
+        assertEquals(15f, OcrLineQualityFilter.medianLineHeight(boxes.take(2)), 1e-6f)
+        assertEquals(0f, OcrLineQualityFilter.medianLineHeight(emptyList()), 1e-6f)
+    }
 }
