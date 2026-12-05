@@ -20,7 +20,10 @@ internal object OcrLineClassifier {
     private const val MAX_GUESSED_OPTION_LENGTH = 12
     private const val MIN_PAIR_ROW_SIZE = 2
     private const val STEM_KEY = "stem"
+    private const val BLANK_PLACEHOLDER = "____"
     private val OPTION_KEYS = listOf("A", "B", "C", "D")
+    private val STEM_ORDER =
+        compareBy<StemPiece>({ checkNotNull(it.segment.box).top }, { checkNotNull(it.segment.box).left })
 
     data class Classification(
         val stem: String,
@@ -37,6 +40,8 @@ internal object OcrLineClassifier {
         val box: OcrDetPostProcess.Box? = null,
     )
 
+    private data class StemPiece(val segment: Segment, val text: String)
+
     /** 兼容纯文本调用（无坐标）：不做跨列纠正。 */
     fun classify(lines: List<String>): Pair<String, Map<String, String>> =
         classifyDetailed(lines).let { it.stem to it.options }
@@ -45,7 +50,10 @@ internal object OcrLineClassifier {
         classifySegments(lines.map { Segment(it.trim(), 0) }.filter { it.text.isNotEmpty() })
 
     /** 带检测框的分类：同一行按 x 列切段，无标记段与上一有标记段不同列时视为新选项。 */
-    fun classifyWithBoxes(lines: List<OcrLineGrouper.Line>): Classification {
+    fun classifyWithBoxes(
+        lines: List<OcrLineGrouper.Line>,
+        blankBoxes: List<OcrDetPostProcess.Box> = emptyList(),
+    ): Classification {
         val segments =
             OcrLineGrouper.groupRows(lines).flatMapIndexed { rowIndex, row ->
                 OcrLineGrouper.splitByColumn(row).mapNotNull { segment ->
@@ -53,10 +61,13 @@ internal object OcrLineClassifier {
                         ?.let { Segment(it, segment.column, rowIndex, segment.line.box) }
                 }
             }
-        return classifySegments(segments)
+        return classifySegments(segments, blankBoxes)
     }
 
-    private fun classifySegments(segments: List<Segment>): Classification {
+    private fun classifySegments(
+        segments: List<Segment>,
+        blankBoxes: List<OcrDetPostProcess.Box> = emptyList(),
+    ): Classification {
         // 先补回漏识的分隔符，后续配对与标记统计都基于补点后的段，避免宽松标记被当成无标记。
         val normalized = normalizeLooseMarkers(segments)
         // 双空题第二空整行漏识标记时，行配对优先于 hasFullMarkers 的默认归当前选项逻辑。
@@ -83,12 +94,12 @@ internal object OcrLineClassifier {
             val tail = normalized.takeLast(OPTION_KEYS.size)
             if (tail.all { it.text.length <= MAX_GUESSED_OPTION_LENGTH && !SENTENCE_END.containsMatchIn(it.text) }) {
                 val stemParts = normalized.dropLast(OPTION_KEYS.size)
-                val fallbackStem = stemParts.joinToString("\n") { it.text }
+                val fallbackStem = buildStem(stemParts.map { StemPiece(it, it.text) }, blankBoxes)
                 val guessedBoxes = LinkedHashMap<String, OcrDetPostProcess.Box>()
                 stemParts.forEach { mergeBox(guessedBoxes, STEM_KEY, it.box) }
                 OPTION_KEYS.zip(tail).forEach { (key, part) -> mergeBox(guessedBoxes, key, part.box) }
                 return Classification(
-                    normalizeStem(fallbackStem),
+                    fallbackStem,
                     OPTION_KEYS.zip(tail.map { it.text }).toMap(),
                     guessed = true,
                     fieldBoxes = guessedBoxes,
@@ -96,15 +107,46 @@ internal object OcrLineClassifier {
             }
         }
         return Classification(
-            normalizeStem(acc.stem.toString().trim()),
+            buildStem(acc.stemPieces, blankBoxes),
             acc.options.toSortedMap(),
             fieldBoxes = acc.boxes,
         )
     }
 
+    /**
+     * 题干按检测框 (top, left) 连续拼接：跨断词行不插换行/空格。无坐标时保留逐行拼接。
+     * 丢弃框中心 y 落在两段题干的竖直范围内，且左边缘位于前段右边缘之后时插 ____；无 det 信号不猜。
+     */
+    private fun buildStem(
+        pieces: List<StemPiece>,
+        blankBoxes: List<OcrDetPostProcess.Box>,
+    ): String {
+        if (pieces.isEmpty()) return ""
+        val geometric = pieces.all { it.segment.box != null }
+        val sorted = if (geometric) pieces.sortedWith(STEM_ORDER) else pieces
+        val texts = sorted.map { it.text }.toMutableList()
+        if (geometric && blankBoxes.isNotEmpty()) {
+            blankBoxes
+                .mapNotNull { blank ->
+                    val centerY = (blank.top + blank.bottom) / 2f
+                    val next =
+                        sorted.indexOfFirst { piece ->
+                            val box = checkNotNull(piece.segment.box)
+                            box.top <= centerY && centerY <= box.bottom && box.left > blank.left
+                        }
+                    val previousBox = sorted.getOrNull(next - 1)?.segment?.box
+                    next.takeIf { next > 0 && previousBox != null && previousBox.right <= blank.left }
+                }
+                .distinct()
+                .sortedDescending()
+                .forEach { texts.add(it, BLANK_PLACEHOLDER) }
+        }
+        return texts.joinToString(separator = if (geometric) "" else "\n")
+    }
+
     /** 逐段归层：同时维护文本与字段框并集，避免映射与文本走两条不同路径。 */
     private class Accumulator {
-        val stem = StringBuilder()
+        val stemPieces = ArrayList<StemPiece>()
         val options = LinkedHashMap<String, String>()
         val boxes = LinkedHashMap<String, OcrDetPostProcess.Box>()
         var current: String? = null
@@ -132,8 +174,7 @@ internal object OcrLineClassifier {
                 appendToCurrent(options, pairedKey, segment, lastSegments[pairedKey], lastSegments)
                 mergeBox(boxes, pairedKey, segment.box)
             } else if (current == null) {
-                if (stem.isNotEmpty()) stem.append('\n')
-                stem.append(line)
+                stemPieces.add(StemPiece(segment, line))
                 mergeBox(boxes, STEM_KEY, segment.box)
             } else {
                 val activeKey = checkNotNull(current)
@@ -283,28 +324,15 @@ internal object OcrLineClassifier {
         if (tail.isNotEmpty()) parts[activeKey] = tail
         return parts to activeKey
     }
-
-    private fun normalizeMarker(value: String): String {
-        val upper = value.uppercase()
-        return when (upper) {
-            "Ａ" -> "A"
-            "Ｂ" -> "B"
-            "Ｃ" -> "C"
-            "Ｄ" -> "D"
-            else -> upper
-        }
-    }
 }
 
-// rec 字典 index 5709 = U+3000：题干里的划线常被识别成连续全角/半角空格。
-private val SPACE_RUN = Regex("[ \\u3000]+")
-private val BLANK_CUE = Regex("画横线|横线|划线|填入")
-private val HAN_SPACE_HAN = Regex("(?<=\\p{IsHan}) (?=\\p{IsHan})")
-private const val BLANK_PLACEHOLDER = "____"
-
-/** 题干：连续全角/半角空格压成一个；填空题中夹在汉字间的空格转为下划线占位。选项与 rawLines 不动。 */
-private fun normalizeStem(text: String): String {
-    val collapsed = text.replace(SPACE_RUN, " ")
-    if (!BLANK_CUE.containsMatchIn(collapsed)) return collapsed
-    return collapsed.replace(HAN_SPACE_HAN, BLANK_PLACEHOLDER)
+private fun normalizeMarker(value: String): String {
+    val upper = value.uppercase()
+    return when (upper) {
+        "Ａ" -> "A"
+        "Ｂ" -> "B"
+        "Ｃ" -> "C"
+        "Ｄ" -> "D"
+        else -> upper
+    }
 }

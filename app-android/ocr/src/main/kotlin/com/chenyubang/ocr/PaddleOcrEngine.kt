@@ -32,7 +32,8 @@ class PaddleOcrEngine(context: Context) : OcrEngine {
             mutex.withLock {
                 runCatching { runPipeline(imagePath) }.fold(
                     onSuccess = { pipeline ->
-                        val classified = OcrLineClassifier.classifyWithBoxes(pipeline.lines)
+                        val classified =
+                            OcrLineClassifier.classifyWithBoxes(pipeline.lines, pipeline.blankBoxes)
                         OcrResult(
                             stem = classified.stem.ifBlank { null },
                             options = classified.options,
@@ -65,8 +66,15 @@ class PaddleOcrEngine(context: Context) : OcrEngine {
 
     private data class PipelineResult(
         val lines: List<OcrLineGrouper.Line>,
+        val blankBoxes: List<OcrDetPostProcess.Box>,
         val upscaledWidth: Int,
         val upscaledHeight: Int,
+    )
+
+    /** 质量过滤/rec 失败的 det 框只作为填空位几何信号，不进 rawLines 与 fieldBoxes。 */
+    private data class RecognizedLine(
+        val line: OcrLineGrouper.Line?,
+        val droppedBox: OcrDetPostProcess.Box?,
     )
 
     private fun runPipeline(imagePath: String): PipelineResult {
@@ -78,9 +86,10 @@ class PaddleOcrEngine(context: Context) : OcrEngine {
         return try {
             val boxes = detect(active, source)
             val medianLineHeight = OcrLineQualityFilter.medianLineHeight(boxes)
-            val lines =
-                boxes.mapNotNull { box -> readLine(active, source, box, active.dictionary, medianLineHeight) }
-            PipelineResult(OcrLineGrouper.groupRows(lines).flatten(), upscaledWidth, upscaledHeight)
+            val recognized = boxes.map { box -> readLine(active, source, box, active.dictionary, medianLineHeight) }
+            val lines = OcrLineGrouper.groupRows(recognized.mapNotNull { it.line }).flatten()
+            val blankBoxes = recognized.mapNotNull { it.droppedBox }
+            PipelineResult(lines, blankBoxes, upscaledWidth, upscaledHeight)
         } finally {
             // upscale 尺寸一致时返回 decoded 本身，只回收一次；不回收调用方持有的图。
             if (source !== decoded) source.recycle()
@@ -152,16 +161,19 @@ class PaddleOcrEngine(context: Context) : OcrEngine {
         box: OcrDetPostProcess.Box,
         dictionary: List<String>,
         medianLineHeight: Float,
-    ): OcrLineGrouper.Line? {
-        val crop = OcrBitmapOps.crop(source, box) ?: return null
+    ): RecognizedLine {
+        val crop = OcrBitmapOps.crop(source, box) ?: return RecognizedLine(null, null)
         return try {
-            recognizeCrop(active, crop, dictionary)
-                ?.takeUnless { decoded ->
+            val decoded = recognizeCrop(active, crop, dictionary)
+            val dropped =
+                decoded == null ||
                     OcrLineQualityFilter.shouldDrop(decoded.score, box.height, medianLineHeight)
-                }
-                ?.text
-                ?.takeIf { it.isNotBlank() }
-                ?.let { text -> OcrLineGrouper.Line(box, text) }
+            if (dropped) {
+                RecognizedLine(null, box)
+            } else {
+                val text = checkNotNull(decoded).text
+                if (text.isBlank()) RecognizedLine(null, box) else RecognizedLine(OcrLineGrouper.Line(box, text), null)
+            }
         } finally {
             crop.recycle()
         }

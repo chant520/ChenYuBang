@@ -182,10 +182,10 @@ class OcrPipelineHelpersTest {
         val classified = OcrLineClassifier.classifyWithBoxes(lines)
         assertEquals(
             mapOf(
-                "A" to "心中有数形形色色",
-                "B" to "心心相印跃然纸上",
-                "C" to "心领神会林林总总",
-                "D" to "融会贯通多姿多彩",
+                "A" to "心中有数 形形色色",
+                "B" to "心心相印 跃然纸上",
+                "C" to "心领神会 林林总总",
+                "D" to "融会贯通 多姿多彩",
             ),
             classified.options,
         )
@@ -209,10 +209,10 @@ class OcrPipelineHelpersTest {
                 OcrLineGrouper.Line(OcrDetPostProcess.Box(300f, 120f, 450f, 140f, 0.9f), "始作俑者"),
             )
         val classified = OcrLineClassifier.classifyWithBoxes(lines)
-        assertEquals("激发比值元凶巨恶", classified.options["A"])
-        assertEquals("导致比例幕后黑手", classified.options["B"])
-        assertEquals("诱发比重罪魁祸首", classified.options["C"])
-        assertEquals("招致比率始作俑者", classified.options["D"])
+        assertEquals("激发 比值 元凶巨恶", classified.options["A"])
+        assertEquals("导致 比例 幕后黑手", classified.options["B"])
+        assertEquals("诱发 比重 罪魁祸首", classified.options["C"])
+        assertEquals("招致 比率 始作俑者", classified.options["D"])
     }
 
     @Test
@@ -503,19 +503,20 @@ class OcrPipelineHelpersTest {
     }
 
     @Test
-    fun `题干全角空格压成一个且选项空格原样保留`() {
+    fun `题干与选项空格不再按提示词归一`() {
         val result = OcrLineClassifier.classifyDetailed(listOf("知识　　经济　 时代", "A．甲　乙"))
-        assertEquals("知识 经济 时代", result.stem)
+        assertEquals("知识　　经济　 时代", result.stem)
         assertEquals("甲　乙", result.options["A"])
     }
 
     @Test
-    fun `填空题题干汉字间空格转下划线占位`() {
+    fun `题干空格不按填空提示词转下划线`() {
         val result =
             OcrLineClassifier.classifyDetailed(
                 listOf("人才强国具有　共生性。填入画横线部分最恰当的一项是："),
             )
-        assertEquals("人才强国具有____共生性。填入画横线部分最恰当的一项是：", result.stem)
+        assertEquals("人才强国具有　共生性。填入画横线部分最恰当的一项是：", result.stem)
+        assertFalse(result.stem.contains('_'))
     }
 
     @Test
