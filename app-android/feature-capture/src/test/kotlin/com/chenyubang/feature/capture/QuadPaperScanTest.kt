@@ -1,11 +1,13 @@
 package com.chenyubang.feature.capture
 
+import android.graphics.RectF
 import androidx.compose.ui.geometry.Offset
 import com.chenyubang.docscan.QuadGeometry
 import com.chenyubang.docscan.ScanFilter
 import com.chenyubang.docscan.ScanFilterMode
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -29,6 +31,40 @@ class QuadPaperScanTest {
 
         val concave = floatArrayOf(0.1f, 0.1f, 0.5f, 0.5f, 0.9f, 0.1f, 0.1f, 0.9f)
         assertFalse("凹四边形应回退旧 suggest", QuadGeometry.isQuad(concave))
+    }
+
+    @Test
+    fun contentCropQuadWinsAndIsOrdered() {
+        val content = RectF(0.2f, 0.1f, 0.8f, 0.9f)
+        val paper = floatArrayOf(0.05f, 0.05f, 0.95f, 0.1f, 0.9f, 0.95f, 0.1f, 0.9f)
+
+        val result = checkNotNull(initialCropQuad(content, paper))
+
+        assertTrue(QuadGeometry.isQuad(result))
+        assertEquals(0.2f, result[0], 0f)
+        assertEquals(0.1f, result[1], 0f)
+        assertEquals(0.8f, result[2], 0f)
+        assertEquals(0.1f, result[3], 0f)
+        assertEquals(0.8f, result[4], 0f)
+        assertEquals(0.9f, result[5], 0f)
+        assertEquals(0.2f, result[6], 0f)
+        assertEquals(0.9f, result[7], 0f)
+    }
+
+    @Test
+    fun invalidContentCropFallsBackToPaperQuad() {
+        val invalid = RectF(0.4f, 0.4f, 0.4f, 0.6f)
+        val paper = floatArrayOf(0.05f, 0.05f, 0.95f, 0.1f, 0.9f, 0.95f, 0.1f, 0.9f)
+
+        assertEquals(paper.asList(), checkNotNull(initialCropQuad(invalid, paper)).asList())
+    }
+
+    @Test
+    fun invalidContentAndPaperQuadHaveNoInitialQuad() {
+        val invalid = RectF(-0.1f, 0f, 0.9f, 0.9f)
+        val concave = floatArrayOf(0.1f, 0.1f, 0.5f, 0.5f, 0.9f, 0.1f, 0.1f, 0.9f)
+
+        assertNull(initialCropQuad(invalid, concave))
     }
 
     @Test

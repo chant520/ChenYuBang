@@ -46,6 +46,7 @@ class PaddleOcrEngine(context: Context) : OcrEngine {
                                 },
                             upscaledWidth = pipeline.upscaledWidth,
                             upscaledHeight = pipeline.upscaledHeight,
+                            medianLineHeightPx = pipeline.medianLineHeight,
                         )
                     },
                     onFailure = { failure ->
@@ -69,6 +70,7 @@ class PaddleOcrEngine(context: Context) : OcrEngine {
         val blankBoxes: List<OcrDetPostProcess.Box>,
         val upscaledWidth: Int,
         val upscaledHeight: Int,
+        val medianLineHeight: Float,
     )
 
     /** 质量过滤/rec 失败的 det 框只作为填空位几何信号，不进 rawLines 与 fieldBoxes。 */
@@ -101,7 +103,7 @@ class PaddleOcrEngine(context: Context) : OcrEngine {
                     textBoxes = lines.map { it.box },
                 )
             val blankBoxes = recognized.mapNotNull { it.droppedBox } + pixelBlanks
-            PipelineResult(lines, blankBoxes, upscaledWidth, upscaledHeight)
+            PipelineResult(lines, blankBoxes, upscaledWidth, upscaledHeight, medianLineHeight)
         } finally {
             // upscale 尺寸一致时返回 decoded 本身，只回收一次；不回收调用方持有的图。
             if (source !== decoded) source.recycle()

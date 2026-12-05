@@ -16,11 +16,14 @@ internal object OcrBlankPlacement {
 
     data class Piece(val box: OcrDetPostProcess.Box?, val text: String, val row: Int = 0)
 
-    /** 第一个 A–D 选项标记所在的 y，供像素检测限定题干区域；无标记时返回正无穷。 */
+    /** 第一个 A–D 选项标记所在的 y；无标记时退回选项引导语行，两者都没有返回正无穷。 */
     fun optionRegionTop(lines: List<OcrLineGrouper.Line>): Float =
         lines
             .mapNotNull { line -> OcrLineClassifier.OPTION_MARKER.find(line.text.trim())?.let { line.box.top } }
             .minOrNull()
+            ?: lines
+                .mapNotNull { line -> OcrLineClassifier.OPTION_CUE.find(line.text.trim())?.let { line.box.top } }
+                .minOrNull()
             ?: Float.POSITIVE_INFINITY
 
     fun build(

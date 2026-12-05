@@ -3,7 +3,8 @@ package com.chenyubang.ocr
 /**
  * 把识别行切成「题干 + 选项」：以 A–D 选项标记起头的行为分界，标记前的行归题干，
  * 标记后的无标记行并入上一个选项（长选项折行）。带坐标时按 x 列区分折行与另一列的新选项。
- * 标记全部漏识时，仅当末四行短且无句末标点才回填 A–D，并置 [Classification.guessed] 供 P19 提示复核。
+ * 标记全部漏识时，仅当题干末段有选项引导语、末四行够短且至多一行带句末标点才回填 A–D，
+ * 并置 [Classification.guessed] 供 P19 提示复核。
  * 只认结构、不改字。
  */
 internal object OcrLineClassifier {
@@ -17,7 +18,10 @@ internal object OcrLineClassifier {
     // 仅认「字母 + 分隔符」的严格标记，避免把选项正文里的英文字母误当选项。
     private val INLINE_MARKER = Regex("([A-Da-dＡ-Ｄａ-ｄ])\\s*[．.、:：,，)）]")
     private val SENTENCE_END = Regex("[。！？；;!?…]\\s*$")
-    private const val MAX_GUESSED_OPTION_LENGTH = 12
+    internal val OPTION_CUE = Regex("依次填入|画横线|最[恰怡]当的一项")
+    private const val MAX_GUESSED_OPTION_LENGTH = 14
+    private const val MAX_GUESSED_PUNCTUATED_LINES = 1
+    private const val OPTION_CUE_TAIL_LINES = 2
     private const val MIN_PAIR_ROW_SIZE = 2
     private const val STEM_KEY = "stem"
     private val OPTION_KEYS = listOf("A", "B", "C", "D")
@@ -89,8 +93,16 @@ internal object OcrLineClassifier {
         }
         if (acc.options.isEmpty() && normalized.size > OPTION_KEYS.size) {
             val tail = normalized.takeLast(OPTION_KEYS.size)
-            if (tail.all { it.text.length <= MAX_GUESSED_OPTION_LENGTH && !SENTENCE_END.containsMatchIn(it.text) }) {
-                val stemParts = normalized.dropLast(OPTION_KEYS.size)
+            val stemParts = normalized.dropLast(OPTION_KEYS.size)
+            val hasOptionCue =
+                stemParts
+                    .takeLast(OPTION_CUE_TAIL_LINES)
+                    .any { OPTION_CUE.containsMatchIn(it.text) }
+            val canGuess =
+                hasOptionCue &&
+                    tail.all { it.text.length <= MAX_GUESSED_OPTION_LENGTH } &&
+                    tail.count { SENTENCE_END.containsMatchIn(it.text) } <= MAX_GUESSED_PUNCTUATED_LINES
+            if (canGuess) {
                 val fallbackStem = buildStem(stemParts.map { StemPiece(it, it.text) }, blankBoxes)
                 val guessedBoxes = LinkedHashMap<String, OcrDetPostProcess.Box>()
                 stemParts.forEach { mergeBox(guessedBoxes, STEM_KEY, it.box) }

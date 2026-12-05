@@ -43,6 +43,8 @@ import kotlinx.coroutines.withContext
 
 private const val PREVIEW_HEIGHT_DP = 132
 private const val QUAD_VALUE_COUNT = 8
+private const val MIN_CONTENT_QUAD_SIDE = 0.01f
+private const val CROP_GUIDE_TEXT = "已按文字内容收窄，拖动四角可继续调整；只留一道题识别更准。"
 
 /** 坏图/大图解码抛错统一收敛到 failed 态，不让 LaunchedEffect 崩掉整页。 */
 internal fun loadCropBitmap(
@@ -50,9 +52,44 @@ internal fun loadCropBitmap(
     loader: (String) -> Bitmap? = CropImage::load,
 ): Bitmap? = runCatching { loader(path) }.getOrNull()
 
+private fun isUsableContentCrop(rect: RectF): Boolean =
+    rect.left in 0f..1f &&
+        rect.top in 0f..1f &&
+        rect.right in 0f..1f &&
+        rect.bottom in 0f..1f &&
+        rect.width() >= MIN_CONTENT_QUAD_SIDE &&
+        rect.height() >= MIN_CONTENT_QUAD_SIDE
+
+/** P18 初始框优先文字内容包围盒；内容不可用时才回退纸张四角，拖拽与导出仍共用 quad。 */
+internal fun initialCropQuad(
+    suggested: RectF?,
+    detected: FloatArray?,
+): FloatArray? {
+    val content =
+        suggested
+            ?.takeIf(::isUsableContentCrop)
+            ?.let { rect ->
+                QuadGeometry.orderQuad(
+                    floatArrayOf(
+                        rect.left,
+                        rect.top,
+                        rect.right,
+                        rect.top,
+                        rect.right,
+                        rect.bottom,
+                        rect.left,
+                        rect.bottom,
+                    ),
+                )
+            }
+            ?.takeIf { quad -> QuadGeometry.isQuad(quad) }
+    return content ?: detected?.takeIf { quad -> QuadGeometry.isQuad(quad) }
+}
+
 /**
- * P18 裁切与摆正（信息架构 v1.4 §3，第 2 步）：读取 P17 的图片，先做纸张四角检测；
- * 成功用四边形框（四角可拖 + 滤镜三态 + 拉正预览），失败回退旧矩形框与旋转/摆正。
+ * P18 裁切与摆正（信息架构 v1.4 §3，第 2 步）：读取 P17 的图片，默认按文字内容收窄；
+ * 内容不可用时回退纸张四角检测，仍用四边形框（四角可拖 + 滤镜三态 + 拉正预览），
+ * 两者都不可用才回退旧矩形框与旋转/摆正。
  * [initialCrop] 来自路由：P19 返回时还原框选/摆正与 quad（IA 第 29 条）。
  */
 @Composable
@@ -95,11 +132,7 @@ fun CaptureCropScreen(
         ) {
             CropPreview(state, colors, Modifier.fillMaxWidth().weight(1f))
             Text(
-                if (state.isQuadMode) {
-                    "已识别纸张四角，拖动四角可微调；切换滤镜所见即所得。"
-                } else {
-                    "已自动给出题目边界，拖动四角可调整；只留这一道题，邻题去掉识别更准。"
-                },
+                CROP_GUIDE_TEXT,
                 color = colors.text3,
                 fontSize = Tokens.FontRole.caption.sp,
                 modifier =
@@ -225,10 +258,12 @@ private class CropState(initialCrop: CropFrame?) {
             if (restoredQuad != null && QuadGeometry.isQuad(restoredQuad)) {
                 quad = restoredQuad
             } else {
-                pendingSourceCrop = loaded?.let { CropImage.suggest(it) }
-                if (detected != null && QuadGeometry.isQuad(detected)) {
-                    quad = detected
-                    pendingSourceCrop = null
+                val suggested = loaded?.let { CropImage.suggest(it) }
+                val initialQuad = initialCropQuad(suggested, detected)
+                if (initialQuad != null) {
+                    quad = initialQuad
+                } else {
+                    pendingSourceCrop = suggested?.takeIf(::isUsableContentCrop)
                 }
             }
         }

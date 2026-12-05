@@ -105,7 +105,7 @@ class CropCanvasSnapshotTest {
                 modifier = Modifier.fillMaxWidth().weight(1f).padding(horizontal = Tokens.Space.pageX.dp),
             )
             Text(
-                "已自动给出题目边界，拖动四角可调整；只留这一道题，邻题去掉识别更准。",
+                "已按文字内容收窄，拖动四角可继续调整；只留一道题识别更准。",
                 color = colors.text3,
                 fontSize = Tokens.FontRole.caption.sp,
                 modifier =

@@ -32,6 +32,8 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
+private const val SMALL_TEXT_LINE_HEIGHT_PX = 60f
+
 /**
  * P19 识别结果（信息架构 v1.4 §3，第 3 步；规范 §4.5）：
  * 对 P18 导出的裁切图跑端侧识别，结果落到可编辑的题干与 A–D 选项；
@@ -76,6 +78,11 @@ fun CaptureOcrScreen(
                 fieldBoxes = edit.fieldBoxes,
                 upscaledWidth = edit.upscaledWidth,
                 upscaledHeight = edit.upscaledHeight,
+                smallTextHint =
+                    !edit.scanning &&
+                        !edit.failed &&
+                        edit.medianLineHeightPx > 0f &&
+                        edit.medianLineHeightPx < SMALL_TEXT_LINE_HEIGHT_PX,
                 focusedField = focusedField,
                 onFieldTap = { key ->
                     focusedField = key
@@ -135,6 +142,7 @@ internal class OcrEdit(initial: OcrDraft?) {
     var fieldBoxes by mutableStateOf<Map<String, OcrBox>>(emptyMap())
     var upscaledWidth by mutableStateOf(0)
     var upscaledHeight by mutableStateOf(0)
+    var medianLineHeightPx by mutableStateOf(0f)
 
     fun draft(): OcrDraft = OcrDraft(stem = stem, options = options)
 
@@ -147,6 +155,7 @@ internal class OcrEdit(initial: OcrDraft?) {
 
     fun rerun() {
         loaded = false
+        medianLineHeightPx = 0f
         attempt++
     }
 
@@ -169,6 +178,7 @@ internal class OcrEdit(initial: OcrDraft?) {
                 fieldBoxes = emptyMap()
                 upscaledWidth = 0
                 upscaledHeight = 0
+                medianLineHeightPx = 0f
             } else {
                 lineCount = result.rawLines.size
                 failed = result.failed || result.isEmpty
@@ -176,6 +186,7 @@ internal class OcrEdit(initial: OcrDraft?) {
                 fieldBoxes = result.fieldBoxes
                 upscaledWidth = result.upscaledWidth
                 upscaledHeight = result.upscaledHeight
+                medianLineHeightPx = result.medianLineHeightPx
                 if (!failed) {
                     stem = result.stem.orEmpty()
                     options = OcrOptionKeys.map { key -> result.options[key].orEmpty() }
@@ -201,6 +212,7 @@ private const val SAVED_FIELD_KEYS = 8
 private const val SAVED_FIELD_VALUES = 9
 private const val SAVED_UPSCALED_W = 10
 private const val SAVED_UPSCALED_H = 11
+private const val SAVED_MEDIAN_LINE_HEIGHT = 12
 
 @Suppress("MagicNumber")
 internal val OcrEditSaver =
@@ -228,6 +240,7 @@ internal val OcrEditSaver =
                 values,
                 edit.upscaledWidth,
                 edit.upscaledHeight,
+                edit.medianLineHeightPx,
             )
         },
         restore = { saved ->
@@ -256,6 +269,9 @@ internal val OcrEditSaver =
                 if (saved.size > SAVED_UPSCALED_H) {
                     upscaledWidth = saved[SAVED_UPSCALED_W] as Int
                     upscaledHeight = saved[SAVED_UPSCALED_H] as Int
+                }
+                if (saved.size > SAVED_MEDIAN_LINE_HEIGHT) {
+                    medianLineHeightPx = saved[SAVED_MEDIAN_LINE_HEIGHT] as Float
                 }
             }
         },

@@ -129,6 +129,7 @@ internal fun OcrCompareArea(
     fieldBoxes: Map<String, OcrBox> = emptyMap(),
     upscaledWidth: Int = 0,
     upscaledHeight: Int = 0,
+    smallTextHint: Boolean = false,
     focusedField: String? = null,
     onFieldTap: (String) -> Unit = {},
     onZoom: () -> Unit = {},
@@ -217,6 +218,10 @@ internal fun OcrCompareArea(
                 modifier = Modifier.weight(1f),
             )
             CTag("识别到 $lineCount 行")
+        }
+        if (smallTextHint) {
+            Spacer(Modifier.height(Tokens.Space.ocrThumbGap.dp))
+            CTag("裁剪区域过小，请返回放大题目区域后重新识别")
         }
     }
 }

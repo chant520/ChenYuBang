@@ -54,6 +54,8 @@ data class OcrResult(
     /** 送识别的 upscale 后图尺寸；UI 换算框坐标的分母，0 表示本结果无框。 */
     val upscaledWidth: Int = 0,
     val upscaledHeight: Int = 0,
+    /** 送识别图的中位行高（upscale 后像素）；0 表示无效，过小说明裁剪区域不足。 */
+    val medianLineHeightPx: Float = 0f,
 ) {
     val completedOptionCount: Int get() = options.size
     val isEmpty: Boolean get() = stem.isNullOrBlank() && options.isEmpty()

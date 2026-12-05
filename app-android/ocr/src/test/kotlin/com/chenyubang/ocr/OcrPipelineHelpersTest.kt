@@ -239,7 +239,7 @@ class OcrPipelineHelpersTest {
                 "题干第一行",
                 "题干第二行",
                 "题干第三行",
-                "题干第四行",
+                "题干第四行，依次填入画横线部分最恰当的一项是：",
                 "这是一个很长的陈述句不能当选项",
                 "另一个同样很长的陈述句不能当选项",
                 "再一行很长的陈述句也不是选项",
@@ -250,20 +250,20 @@ class OcrPipelineHelpersTest {
         assertFalse(longResult.guessed)
         assertEquals(longTail.joinToString("\n"), longResult.stem)
 
-        val punctuated = listOf("题干一", "题干二", "题干三", "题干四", "甲。", "乙！", "丙？", "丁；")
+        val punctuated =
+            listOf(
+                "题干一",
+                "题干二",
+                "题干三",
+                "题干四，依次填入画横线部分最恰当的一项是：",
+                "甲。",
+                "乙！",
+                "丙？",
+                "丁；",
+            )
         val punctuatedResult = OcrLineClassifier.classifyDetailed(punctuated)
         assertTrue(punctuatedResult.options.isEmpty())
         assertFalse(punctuatedResult.guessed)
-    }
-
-    @Test
-    fun `末四行短且无标点时回填并标记推测`() {
-        val result =
-            OcrLineClassifier.classifyDetailed(
-                listOf("题干第一行", "题干第二行", "题干第三行", "题干第四行", "同气连枝", "异曲同工", "同日而语", "同声相应"),
-            )
-        assertTrue(result.guessed)
-        assertEquals(mapOf("A" to "同气连枝", "B" to "异曲同工", "C" to "同日而语", "D" to "同声相应"), result.options)
     }
 
     @Test
@@ -318,14 +318,14 @@ class OcrPipelineHelpersTest {
                 "题干第一行",
                 "题干第二行",
                 "题干第三行",
-                "题干第四行",
+                "题干第四行，依次填入画横线部分最恰当的一项是：",
                 "同气连枝",
                 "异曲同工",
                 "同日而语",
                 "同声相应",
             )
         val (stem, options) = OcrLineClassifier.classify(lines)
-        assertEquals("题干第一行\n题干第二行\n题干第三行\n题干第四行", stem)
+        assertEquals("题干第一行\n题干第二行\n题干第三行\n题干第四行，依次填入画横线部分最恰当的一项是：", stem)
         assertEquals(mapOf("A" to "同气连枝", "B" to "异曲同工", "C" to "同日而语", "D" to "同声相应"), options)
     }
 
@@ -489,7 +489,10 @@ class OcrPipelineHelpersTest {
                 OcrLineGrouper.Line(OcrDetPostProcess.Box(0f, 0f, 300f, 20f, 0.9f), "题干第一行"),
                 OcrLineGrouper.Line(OcrDetPostProcess.Box(10f, 30f, 290f, 50f, 0.9f), "题干第二行"),
                 OcrLineGrouper.Line(OcrDetPostProcess.Box(0f, 60f, 300f, 80f, 0.9f), "题干第三行"),
-                OcrLineGrouper.Line(OcrDetPostProcess.Box(10f, 90f, 290f, 110f, 0.9f), "题干第四行"),
+                OcrLineGrouper.Line(
+                    OcrDetPostProcess.Box(10f, 90f, 290f, 110f, 0.9f),
+                    "题干第四行，依次填入画横线部分最恰当的一项是：",
+                ),
                 OcrLineGrouper.Line(OcrDetPostProcess.Box(0f, 150f, 140f, 170f, 0.9f), "同气连枝"),
                 OcrLineGrouper.Line(OcrDetPostProcess.Box(160f, 150f, 300f, 170f, 0.9f), "异曲同工"),
                 OcrLineGrouper.Line(OcrDetPostProcess.Box(0f, 190f, 140f, 210f, 0.9f), "同日而语"),

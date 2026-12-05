@@ -31,9 +31,11 @@ class OcrEditStateTest {
                         ),
                     upscaledWidth = 1400,
                     upscaledHeight = 700,
+                    medianLineHeightPx = 48f,
                 )
             edit.recognize(FakeEngine(result), "crop.jpg")
             assertEquals("题干第一行\n题干第二行", edit.stem)
+            assertEquals(48f, edit.medianLineHeightPx, 0f)
             assertEquals(2, edit.fieldBoxes.size)
             assertEquals(1400, edit.upscaledWidth)
             assertEquals(700, edit.upscaledHeight)
@@ -59,9 +61,11 @@ class OcrEditStateTest {
                     fieldBoxes = mapOf("stem" to OcrBox(0f, 0f, 100f, 40f)),
                     upscaledWidth = 1400,
                     upscaledHeight = 700,
+                    medianLineHeightPx = 42f,
                 )
             edit.recognize(FakeEngine(ok), "crop.jpg")
             assertEquals(1, edit.fieldBoxes.size)
+            assertEquals(42f, edit.medianLineHeightPx, 0f)
 
             edit.rerun()
             edit.recognize(
@@ -74,6 +78,7 @@ class OcrEditStateTest {
             assertTrue(edit.fieldBoxes.isEmpty())
             assertEquals(0, edit.upscaledWidth)
             assertEquals(0, edit.upscaledHeight)
+            assertEquals(0f, edit.medianLineHeightPx, 0f)
         }
 
     @Test
@@ -114,11 +119,13 @@ class OcrEditStateTest {
                 listOf(0f, 0f, 100f, 40f),
                 1400,
                 700,
+                36f,
             )
         val edit = checkNotNull(OcrEditSaver.restore(saved))
         assertEquals(1, edit.fieldBoxes.size)
         assertEquals(OcrBox(0f, 0f, 100f, 40f), edit.fieldBoxes["stem"])
         assertEquals(1400, edit.upscaledWidth)
         assertEquals(700, edit.upscaledHeight)
+        assertEquals(36f, edit.medianLineHeightPx, 0f)
     }
 }

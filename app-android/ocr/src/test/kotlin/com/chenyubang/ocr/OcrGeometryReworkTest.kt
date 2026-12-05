@@ -2,6 +2,7 @@ package com.chenyubang.ocr
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /** OCR 后处理返工：题干几何重建、填空位几何插入、同行大间隙补空格的真机样张回归。 */
@@ -132,6 +133,98 @@ class OcrGeometryReworkTest {
 
         assertEquals("心中有数\u3000形形色色", result.options["A"])
         assertEquals("题干", result.stem)
+    }
+
+    @Test
+    fun `末四行短且无标点时回填并标记推测`() {
+        val result =
+            OcrLineClassifier.classifyDetailed(
+                listOf(
+                    "题干第一行",
+                    "题干第二行",
+                    "题干第三行",
+                    "题干第四行，依次填入画横线部分最恰当的一项是：",
+                    "同气连枝",
+                    "异曲同工",
+                    "同日而语",
+                    "同声相应",
+                ),
+            )
+        assertTrue(result.guessed)
+        assertEquals(mapOf("A" to "同气连枝", "B" to "异曲同工", "C" to "同日而语", "D" to "同声相应"), result.options)
+    }
+
+    @Test
+    fun `一行句末标点且14字边界仍回填`() {
+        val atLimit = "甲".repeat(14)
+        val result =
+            OcrLineClassifier.classifyDetailed(
+                listOf(
+                    "题干第一行",
+                    "依次填入画横线部分最怡当的一项是：",
+                    "同气连枝",
+                    "心心相印跃然纸上生动。",
+                    atLimit,
+                    "融会贯通",
+                ),
+            )
+        assertTrue(result.guessed)
+        assertEquals(
+            mapOf("A" to "同气连枝", "B" to "心心相印跃然纸上生动。", "C" to atLimit, "D" to "融会贯通"),
+            result.options,
+        )
+
+        val overLimit =
+            OcrLineClassifier.classifyDetailed(
+                listOf(
+                    "题干第一行",
+                    "依次填入画横线部分最怡当的一项是：",
+                    "同气连枝",
+                    "心心相印跃然纸上生动。",
+                    "甲".repeat(15),
+                    "融会贯通",
+                ),
+            )
+        assertTrue(overLimit.options.isEmpty())
+        assertFalse(overLimit.guessed)
+    }
+
+    @Test
+    fun `无选项引导语不得回填末四行`() {
+        val result =
+            OcrLineClassifier.classifyDetailed(
+                listOf("题干第一行", "题干第二行", "普通正文结尾：", "同气连枝", "异曲同工", "同日而语", "同声相应"),
+            )
+        assertTrue(result.options.isEmpty())
+        assertFalse(result.guessed)
+    }
+
+    @Test
+    fun `无标记时选项区上限退回引导语行top`() {
+        val lines =
+            listOf(
+                OcrLineGrouper.Line(OcrDetPostProcess.Box(0f, 0f, 300f, 20f, 0.9f), "题干第一行"),
+                OcrLineGrouper.Line(OcrDetPostProcess.Box(0f, 742f, 400f, 780f, 0.9f), "依次填入画横线部分最怡当的一项是："),
+            )
+        assertEquals(742f, OcrBlankPlacement.optionRegionTop(lines), 0f)
+    }
+
+    @Test
+    fun `有标记时选项区上限仍取最早标记行top`() {
+        val lines =
+            listOf(
+                OcrLineGrouper.Line(OcrDetPostProcess.Box(0f, 0f, 300f, 20f, 0.9f), "题干"),
+                OcrLineGrouper.Line(OcrDetPostProcess.Box(0f, 120f, 400f, 150f, 0.9f), "依次填入画横线部分最恰当的一项是："),
+                OcrLineGrouper.Line(OcrDetPostProcess.Box(0f, 200f, 200f, 230f, 0.9f), "A．甲"),
+                OcrLineGrouper.Line(OcrDetPostProcess.Box(0f, 260f, 200f, 290f, 0.9f), "B．乙"),
+            )
+        assertEquals(200f, OcrBlankPlacement.optionRegionTop(lines), 0f)
+    }
+
+    @Test
+    fun `无标记无引导语时选项区上限为正无穷`() {
+        val lines = listOf(OcrLineGrouper.Line(OcrDetPostProcess.Box(0f, 0f, 300f, 20f, 0.9f), "普通正文"))
+        assertEquals(Float.POSITIVE_INFINITY, OcrBlankPlacement.optionRegionTop(lines), 0f)
     }
 
     private fun sampleStemTexts(): List<String> =
