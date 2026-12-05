@@ -9,7 +9,7 @@ import kotlin.math.roundToInt
  *
  * 色差用 B−R（ARGB Int 像素），不设全局阈值：同一行左/右印刷存在缓慢色漂，只有
  * 突然变低且被空白列隔开的尾部连通域才会触发。黑笔/低对比手写与印刷色差接近，改由
- * 字数一致性通道处理：以 A–D 非空白字符数的众数（并列取小）为基准，超长尾部视为手写。
+ * 字数一致性通道处理：以 A–D 非空白字符数的中位数为基准，仅截断少数、轻微超长项。
  */
 internal object OcrOptionHandwritingFilter {
     private const val INK_GRAY_MAX = 140
@@ -59,8 +59,9 @@ internal object OcrOptionHandwritingFilter {
     }
 
     /**
-     * 跨选项字数一致性：选项少于 3 个或众数不足 2 字不启用；超长项截断到众数，
-     * 短项不补字。仅依赖文本，像素无效或框缺失时仍生效。
+     * 跨选项字数一致性：选项少于 3 个或中位数不足 2 字不启用；仅当超长项不超过半数、
+     * 且超出量不超过中位数一半时，把超长尾部截断到中位数。混合长度题保持原样。
+     * 仅依赖文本，像素无效或框缺失时仍生效。
      */
     @Suppress("ReturnCount")
     private fun consistencyCounts(options: Map<String, String>): Map<String, Int> {
@@ -70,12 +71,20 @@ internal object OcrOptionHandwritingFilter {
                 .mapValues { (_, text) -> text.count { !it.isWhitespace() } }
                 .filterValues { it > 0 }
         if (counts.size < MIN_OPTIONS_FOR_CONSISTENCY) return emptyMap()
-        val frequency = HashMap<Int, Int>()
-        counts.values.forEach { count -> frequency[count] = (frequency[count] ?: 0) + 1 }
-        val peak = frequency.values.maxOrNull() ?: return emptyMap()
-        val mode = frequency.filterValues { it == peak }.keys.minOrNull() ?: return emptyMap()
-        if (mode < MIN_KEPT_CHARACTERS) return emptyMap()
-        return counts.filterValues { it > mode }.mapValues { (_, count) -> count - mode }
+        val sorted = counts.values.sorted()
+        val middle = sorted.size / 2
+        val med =
+            if (sorted.size % 2 == 0) {
+                (sorted[middle - 1] + sorted[middle]) / 2f
+            } else {
+                sorted[middle].toFloat()
+            }
+        if (med < MIN_KEPT_CHARACTERS) return emptyMap()
+        val overlong = counts.filterValues { count -> count > med }
+        if (overlong.isEmpty() || overlong.size * 2 > counts.size) return emptyMap()
+        return overlong
+            .filterValues { count -> count - med <= med / 2f }
+            .mapValues { (_, count) -> (count - med).roundToInt() }
     }
 
     private fun isOption(

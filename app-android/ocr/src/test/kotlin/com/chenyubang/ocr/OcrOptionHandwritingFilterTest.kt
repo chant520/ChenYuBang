@@ -166,7 +166,7 @@ class OcrOptionHandwritingFilterTest {
     }
 
     @Test
-    fun `众数并列时取较小字数`() {
+    fun `中位数为中间两值均值时按中位数截断`() {
         val options =
             linkedMapOf(
                 "A" to "心中有数形形色色",
@@ -178,8 +178,59 @@ class OcrOptionHandwritingFilterTest {
 
         val result = filterOptions(options, emptyMap(), pixels)
 
-        assertEquals("心领神会林林总总", result["C"])
-        assertEquals("融会贯通多姿多彩", result["D"])
+        assertEquals("心领神会林林总总锦上", result["C"])
+        assertEquals("融会贯通多姿多彩如虎", result["D"])
+    }
+
+    @Test
+    fun `中位数二字时六字长项不截断`() {
+        val options =
+            linkedMapOf(
+                "A" to "感知巧立名目",
+                "B" to "识别",
+                "C" to "重视",
+                "D" to "懂得",
+            )
+        val pixels = IntArray(width * height) { argb(255, 255, 255, 255) }
+
+        val result = filterOptions(options, emptyMap(), pixels)
+
+        assertEquals(options, result)
+    }
+
+    @Test
+    fun `中位数二字时三字长项截到二字`() {
+        val options =
+            linkedMapOf(
+                "A" to "感知",
+                "B" to "识别",
+                "C" to "重视",
+                "D" to "认识到",
+            )
+        val pixels = IntArray(width * height) { argb(255, 255, 255, 255) }
+
+        val result = filterOptions(options, emptyMap(), pixels)
+
+        assertEquals("认识", result["D"])
+        assertEquals("感知", result["A"])
+    }
+
+    @Test
+    fun `黑笔色差与字数双通道取较大截断数`() {
+        val wideBox = OcrDetPostProcess.Box(20f, 10f, width.toFloat(), 110f, 0.99f)
+        val pixels = optionPixels(characters = 6, handCharacters = 4, printedColor = 12, handColor = 2)
+        val options =
+            linkedMapOf(
+                "A" to "心中有数形形色色",
+                "B" to "心心相印跃然纸上生动",
+                "C" to "心领神会林林总总",
+                "D" to "融会贯通多姿多彩",
+            )
+
+        val result = filterOptions(options, mapOf("B" to wideBox), pixels)
+
+        assertEquals("心心相印跃然", result["B"])
+        assertEquals("心中有数形形色色", result["A"])
     }
 
     @Test
