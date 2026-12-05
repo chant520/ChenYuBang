@@ -7,7 +7,7 @@ package com.chenyubang.ocr
  * 只认结构、不改字。
  */
 internal object OcrLineClassifier {
-    private val OPTION_MARKER = Regex("^\\s*([A-Da-dＡ-Ｄａ-ｄ])\\s*[．.、:：,，)）]\\s*")
+    internal val OPTION_MARKER = Regex("^\\s*([A-Da-dＡ-Ｄａ-ｄ])\\s*[．.、:：,，)）]\\s*")
 
     // OCR 常把「A．心中有数」的点漏识为「A心中有数」。仅当行首字母后直接跟中文时补分隔符；
     // 且严格+宽松标记能凑齐 A/B/C/D 时才启用，避免正文英文误判。
@@ -20,10 +20,7 @@ internal object OcrLineClassifier {
     private const val MAX_GUESSED_OPTION_LENGTH = 12
     private const val MIN_PAIR_ROW_SIZE = 2
     private const val STEM_KEY = "stem"
-    private const val BLANK_PLACEHOLDER = "____"
     private val OPTION_KEYS = listOf("A", "B", "C", "D")
-    private val STEM_ORDER =
-        compareBy<StemPiece>({ checkNotNull(it.segment.box).top }, { checkNotNull(it.segment.box).left })
 
     data class Classification(
         val stem: String,
@@ -100,7 +97,7 @@ internal object OcrLineClassifier {
                 OPTION_KEYS.zip(tail).forEach { (key, part) -> mergeBox(guessedBoxes, key, part.box) }
                 return Classification(
                     fallbackStem,
-                    OPTION_KEYS.zip(tail.map { it.text }).toMap(),
+                    OcrOptionSpaceNormalizer.normalize(OPTION_KEYS.zip(tail.map { it.text }).toMap()),
                     guessed = true,
                     fieldBoxes = guessedBoxes,
                 )
@@ -108,41 +105,20 @@ internal object OcrLineClassifier {
         }
         return Classification(
             buildStem(acc.stemPieces, blankBoxes),
-            acc.options.toSortedMap(),
+            OcrOptionSpaceNormalizer.normalize(acc.options.toSortedMap()),
             fieldBoxes = acc.boxes,
         )
     }
 
-    /**
-     * 题干按检测框 (top, left) 连续拼接：跨断词行不插换行/空格。无坐标时保留逐行拼接。
-     * 丢弃框中心 y 落在两段题干的竖直范围内，且左边缘位于前段右边缘之后时插 ____；无 det 信号不猜。
-     */
+    /** 题干按视觉行与行内 left 连续拼接；填空位由 [OcrBlankPlacement] 按几何顺序插入。 */
     private fun buildStem(
         pieces: List<StemPiece>,
         blankBoxes: List<OcrDetPostProcess.Box>,
-    ): String {
-        if (pieces.isEmpty()) return ""
-        val geometric = pieces.all { it.segment.box != null }
-        val sorted = if (geometric) pieces.sortedWith(STEM_ORDER) else pieces
-        val texts = sorted.map { it.text }.toMutableList()
-        if (geometric && blankBoxes.isNotEmpty()) {
-            blankBoxes
-                .mapNotNull { blank ->
-                    val centerY = (blank.top + blank.bottom) / 2f
-                    val next =
-                        sorted.indexOfFirst { piece ->
-                            val box = checkNotNull(piece.segment.box)
-                            box.top <= centerY && centerY <= box.bottom && box.left > blank.left
-                        }
-                    val previousBox = sorted.getOrNull(next - 1)?.segment?.box
-                    next.takeIf { next > 0 && previousBox != null && previousBox.right <= blank.left }
-                }
-                .distinct()
-                .sortedDescending()
-                .forEach { texts.add(it, BLANK_PLACEHOLDER) }
-        }
-        return texts.joinToString(separator = if (geometric) "" else "\n")
-    }
+    ): String =
+        OcrBlankPlacement.build(
+            pieces.map { OcrBlankPlacement.Piece(it.segment.box, it.text, it.segment.row) },
+            blankBoxes,
+        )
 
     /** 逐段归层：同时维护文本与字段框并集，避免映射与文本走两条不同路径。 */
     private class Accumulator {

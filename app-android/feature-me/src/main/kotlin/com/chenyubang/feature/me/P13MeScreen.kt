@@ -43,6 +43,7 @@ fun P13MeContent(
             .padding(horizontal = Tokens.Space.pageX.dp, vertical = Tokens.Space.contentTop.dp),
         verticalArrangement = Arrangement.spacedBy(Tokens.Space.block.dp),
     ) {
+        SettingsRow("我的题库", "全部录入题，含未标错", onClick = actions.onOpenUserExamples)
         SettingsRow("考试范围", scope.description, onClick = actions.onOpenScope)
         SettingsRow("成语自测", "10 题，两种题型交替", onClick = actions.onOpenSelfTest)
         SettingsRow("备份与恢复", "学习数据只存本机", onClick = actions.onOpenBackup)

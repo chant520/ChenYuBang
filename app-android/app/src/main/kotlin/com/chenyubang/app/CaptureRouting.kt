@@ -72,6 +72,12 @@ fun RouterState.captureSaved(
         .bumpContentRevision()
 }
 
+/** P21 → P26：只推入题库页，保留 capture 栈以便返回 P21。 */
+fun RouterState.userExamplesFromDone(): RouterState {
+    require(current.route == Route.Done)
+    return push(Route.UserExamples)
+}
+
 fun RouterState.cancelCapture(): RouterState {
     val depth = captureBaseDepth ?: return this
     return withStack(stack.take(depth))
@@ -93,6 +99,7 @@ fun RouterState.captureDestination(destination: Route): RouterState {
     return when (destination) {
         Route.Idiom -> cleared.push(Route.Idiom, first.id)
         Route.Mistakes -> cleared.goToMistakes()
+        Route.UserExamples -> cleared.push(Route.UserExamples)
         Route.Camera -> cleared.startCapture()
         else -> error("Unsupported capture destination")
     }

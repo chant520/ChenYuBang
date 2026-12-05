@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>高保真补充 · emerald · P13 / P21 / P26 · v1</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin:0; padding:34px 26px 80px; background:#e8eaec; color:#1a1a1a;
+         font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif; -webkit-font-smoothing:antialiased; }
+  .wrap { max-width:1180px; margin:0 auto; }
+  .hd { border-bottom:3px solid #22262a; padding-bottom:18px; margin-bottom:26px; }
+  .hd h1 { margin:0 0 12px; font-size:23px; letter-spacing:.01em; }
+  .hd p { margin:0 0 7px; font-size:13px; line-height:1.75; color:#3c4147; max-width:1100px; }
+  .grphd { margin:32px 0 13px; padding-top:11px; border-top:2px solid #b9bfc4;
+           font-size:12.5px; font-weight:700; letter-spacing:.04em; color:#22262a; }
+  .grphd span { font-weight:400; color:#5c6369; margin-left:8px; letter-spacing:0; }
+  .row { display:flex; gap:26px; align-items:flex-start; flex-wrap:wrap; }
+  .col { flex:0 0 375px; width:375px; }
+  .vname { margin:0 0 11px; font-size:14px; font-weight:700; letter-spacing:.02em; }
+  .vname em { font-style:normal; font-weight:400; font-size:11.5px; color:#5c6369; margin-left:8px; }
+  .cap { margin:11px 0 0; font-size:12.5px; font-weight:700; }
+  .sub { margin:4px 0 0; font-size:11.5px; line-height:1.7; color:#5c6369; }
+  .foot { margin-top:28px; padding-top:15px; border-top:1px solid #c9ced2;
+          font-size:12px; line-height:1.8; color:#5c6369; }
+
+  .lt {
+    --page:#F3F9F5; --head:#12291C; --text:#183828; --text2:#4F6B5B; --text3:#5E7569;
+    --line:#D6EADD; --line2:#E4F1E9; --surface:#FFFFFF; --surface2:#EDF8F1;
+    --tintbg:#F0FAF4; --tintfg:#008000; --tintline:#BFE6CC;
+    --accent:#008000; --fab:#008000; --fabicon:#FFFFFF; --fabshadow:0 8px 18px rgba(0,128,0,.22);
+    --btnbg:#008000; --btnfg:#FFFFFF; --btnline:#008000;
+    --ghostbg:#FFFFFF; --ghostfg:#4F6B5B; --ghostline:#D6EADD;
+    --errfg:#C62828; --errbg:#FDECEA; --errline:#F0BEBE;
+    --tabbg:#FFFFFF; --seg:#ECF7F0; --inputbg:#F7FBF8;
+    --skel:#DCE9E0; --skelhi:#F1F8F3; --disfg:#93A99C;
+  }
+  .dk {
+    --page:#101E17; --head:#E8F4EB; --text:#D5E8DA; --text2:#A6C2AE; --text3:#7E9B88;
+    --line:#2B4636; --line2:#23392C; --surface:#1A3126; --surface2:#152A20;
+    --tintbg:rgba(80,200,120,.12); --tintfg:#50C878; --tintline:rgba(80,200,120,.38);
+    --accent:#50C878; --fab:#50C878; --fabicon:#0C1A12; --fabshadow:0 0 0 1px rgba(80,200,120,.35);
+    --btnbg:#50C878; --btnfg:#0C1A12; --btnline:#50C878;
+    --ghostbg:transparent; --ghostfg:#D5E8DA; --ghostline:#2B4636;
+    --errfg:#FF8A80; --errbg:rgba(255,138,128,.14); --errline:rgba(255,138,128,.42);
+    --tabbg:#15251C; --seg:#16291F; --inputbg:#152A20;
+    --skel:#23392C; --skelhi:#2E4A39; --disfg:#6E8A78;
+  }
+
+  .phone { position:relative; width:375px; height:812px; display:flex; flex-direction:column;
+           overflow:hidden; background:var(--page); color:var(--text); }
+  .top { display:flex; align-items:center; gap:10px; flex:0 0 auto;
+         padding:20px 20px 15px; border-bottom:1px solid var(--line); }
+  .pname { flex:1; font-size:20px; font-weight:700; letter-spacing:.02em; color:var(--head); }
+  .pname.sub { font-size:15px; }
+  .steptxt { flex:0 0 auto; font-size:12px; color:var(--text3); white-space:nowrap; }
+  .ic { width:21px; height:21px; flex:0 0 auto; fill:none; stroke:var(--text2);
+        stroke-width:1.6; stroke-linecap:square; }
+  .ic.ac { stroke:var(--accent); }
+  .ic.sm { width:15px; height:15px; }
+  .body { flex:1; padding:18px 20px 20px; display:flex; flex-direction:column; }
+
+  .card { padding:16px; margin-bottom:16px; border-radius:6px;
+          background:var(--surface); border:1px solid var(--line); }
+  .card.soft { background:var(--surface2); }
+  .ctitle { font-size:15px; font-weight:700; color:var(--head); letter-spacing:.01em; }
+  .txt { margin:0 0 7px; font-size:13px; line-height:1.7; color:var(--text2); }
+  .txt:last-child { margin-bottom:0; }
+  .txt b { color:var(--text); font-weight:700; }
+  .hint { margin:0; font-size:12px; line-height:1.65; color:var(--text3); }
+  .rowline { display:flex; align-items:center; justify-content:space-between; gap:10px; }
+  .range { margin:10px 0 0; font-size:13px; line-height:1.65; color:var(--text2); }
+  .range b { font-weight:600; color:var(--text); }
+  .tiny { font-size:12px; color:var(--text3); }
+
+  .nums { display:flex; gap:30px; margin-top:14px; flex-wrap:wrap; }
+  .numcell { display:flex; flex-direction:column; align-items:flex-start; }
+  .numv { font-size:30px; font-weight:700; line-height:1; letter-spacing:.01em; color:var(--head); }
+  .numl { margin-top:9px; font-size:12px; color:var(--text2); letter-spacing:.06em; }
+
+  .grp { border-radius:6px; background:var(--surface); border:1px solid var(--line); overflow:hidden; }
+  .setrow { display:flex; align-items:center; gap:12px; min-height:56px; padding:11px 14px;
+            border-bottom:1px solid var(--line2); }
+  .setrow:last-child { border-bottom:0; }
+  .setrow .si { width:18px; height:18px; flex:0 0 auto; fill:none; stroke:var(--text2); stroke-width:1.6; }
+  .setrow .smain { flex:1; min-width:0; }
+  .setrow .stit { font-size:14px; font-weight:600; color:var(--text); }
+  .setrow .ssub { margin-top:3px; font-size:12px; line-height:1.4; color:var(--text3); }
+  .setrow .chev { width:14px; height:14px; flex:0 0 auto; fill:none; stroke:var(--text3); stroke-width:1.6; }
+  .setrow.new { background:var(--tintbg); }
+  .setrow.new .si { stroke:var(--tintfg); }
+  .setrow.new .stit { color:var(--tintfg); }
+  .setrow.dim .stit { color:var(--disfg); }
+
+  .btn { display:block; width:100%; margin:6px 0 0; padding:13px 0; text-align:center;
+         border-radius:6px; font-size:14px; font-weight:700; letter-spacing:.02em;
+         background:var(--btnbg); color:var(--btnfg); border:1px solid var(--btnline); }
+  .btn.sub { background:var(--ghostbg); color:var(--ghostfg); border-color:var(--ghostline); }
+  .btn.note { font-size:12px; font-weight:400; color:var(--text3); letter-spacing:0; }
+  .success { display:flex; align-items:center; gap:12px; }
+  .success .sck { width:42px; height:42px; flex:0 0 auto; border-radius:50%; background:var(--tintbg);
+                  border:1px solid var(--tintline); display:flex; align-items:center; justify-content:center; }
+  .success .sck svg { width:22px; height:22px; fill:none; stroke:var(--accent); stroke-width:1.8; }
+  .success .st1 { font-size:15px; font-weight:700; color:var(--head); }
+  .success .st2 { margin-top:4px; font-size:12px; color:var(--text3); }
+  .tagrow { display:flex; gap:8px; flex-wrap:wrap; }
+  .tag { padding:4px 9px; border-radius:4px; font-size:12px; line-height:1.4;
+         background:var(--tintbg); color:var(--tintfg); border:1px solid var(--tintline); }
+  .tag.ghost { background:transparent; color:var(--text3); border:1px dashed var(--line); }
+  .tag.err { background:var(--errbg); color:var(--errfg); border:1px solid var(--errline); }
+
+  .list { border-radius:6px; background:var(--surface); border:1px solid var(--line); overflow:hidden; }
+  .lrow { display:flex; align-items:flex-start; gap:10px; padding:13px 14px; border-bottom:1px solid var(--line2); }
+  .lrow:last-child { border-bottom:0; }
+  .lrow .lmain { flex:1; min-width:0; }
+  .lrow .lt1 { display:flex; align-items:center; gap:8px; }
+  .lrow .ltitle { font-size:14px; font-weight:600; color:var(--text); line-height:1.5; }
+  .lrow .lsub { margin:5px 0 0; font-size:12px; line-height:1.6; color:var(--text2); }
+  .lrow .lmeta { margin:6px 0 0; display:flex; align-items:center; gap:8px; flex-wrap:wrap;
+                 font-size:12px; color:var(--text3); }
+  .lrow .r { margin-left:auto; flex:0 0 auto; font-size:12px; color:var(--text3); white-space:nowrap; }
+  .lrow .chev { width:14px; height:14px; flex:0 0 auto; margin-top:3px; fill:none; stroke:var(--text3); stroke-width:1.6; }
+  .listfoot { margin:10px 0 0; text-align:center; font-size:12px; color:var(--text3); }
+
+  .empty { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center;
+           text-align:center; padding:30px 18px 40px; }
+  .empty .eic { width:64px; height:64px; border-radius:50%; background:var(--surface2);
+                border:1px solid var(--line); display:flex; align-items:center; justify-content:center; margin-bottom:16px; }
+  .empty .eic svg { width:26px; height:26px; fill:none; stroke:var(--text3); stroke-width:1.5; }
+  .empty .et1 { margin:0 0 8px; font-size:15px; font-weight:700; color:var(--head); letter-spacing:.01em; }
+  .empty .es { margin:0; font-size:12px; line-height:1.7; color:var(--text3); }
+
+  .tabs { display:flex; flex:0 0 auto; background:var(--tabbg); border-top:1px solid var(--line); }
+  .tab { flex:1; position:relative; text-align:center; padding:11px 0 13px; font-size:12px; color:var(--text3); }
+  .tab svg { display:block; margin:0 auto 5px; width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:1.5; }
+  .tab.on { color:var(--accent); font-weight:700; }
+  .tab.on::before { content:""; position:absolute; top:0; left:0; right:0; height:2px; background:var(--accent); }
+  .fab { position:absolute; right:20px; bottom:88px; width:52px; height:52px; border-radius:6px;
+         background:var(--fab); box-shadow:var(--fabshadow); display:flex; align-items:center; justify-content:center; }
+  .fab svg { width:24px; height:24px; fill:none; stroke:var(--fabicon); stroke-width:1.6; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="hd">
+  <h1>高保真补充 · emerald · P13 / P21 / P26 · v1</h1>
+  <p><b>版本说明</b>：v1（2026-12-05）依据用户拍板新增独立「我的题库」P26（路由键 <code>me/user-examples</code>），补 P13 新增行、P21 四按钮与 P26 列表 / 空态；只新增本文件，旧版高保真 HTML 不改。</p>
+  <p><b>口径</b>：沿用 emerald tokens 与内联 SVG 图标；P26 按录入时间倒序显示 <code>user_example</code> 全量（含未标错），点行进 P10；本版不做搜索 / 筛选 / 批量管理。P21「去错题本」仅标错时显示。P26 顶部返回回来源页：从 P21 进保留 Done 在栈底、返回 P21；从 P13 进常规 push、返回 P13；空态「返回我的」按钮仍进 P13。P19 选项全角空格与题干 <code>____</code> 几何规则见 <code>docs/设计规范-v1.18.md</code>，本稿不画 P19。</p>
+</header>
+
+<p class="grphd">P13 · 我的 · 设置分组新增行<span>一级页；仅「我的题库」行为 v1 新增，其余设置行沿用既有稿面；右下 FAB 保留。</span></p>
+<div class="row">
+  <div class="col">
+    <p class="vname">P13 · 浅色 · 新增行<em>375 × 812</em></p>
+    <div class="phone lt">
+      <div class="top"><div class="pname">我的</div></div>
+      <div class="body">
+        <div class="card soft">
+          <div class="ctitle">数据概览</div>
+          <div class="nums">
+            <div class="numcell"><div class="numv">12</div><div class="numl">已学成语</div></div>
+            <div class="numcell"><div class="numv">3</div><div class="numl">收藏</div></div>
+            <div class="numcell"><div class="numv">8</div><div class="numl">错题</div></div>
+          </div>
+          <div class="nums" style="margin-top:18px">
+            <div class="numcell"><div class="numv">5</div><div class="numl">待复习</div></div>
+            <div class="numcell"><div class="numv">2</div><div class="numl">已掌握</div></div>
+          </div>
+        </div>
+        <div class="grp">
+          <div class="setrow">
+            <svg class="si" viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/></svg>
+            <div class="smain"><div class="stit">我的收藏 3</div></div>
+            <svg class="chev" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>
+          </div>
+          <div class="setrow new">
+            <svg class="si" viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 017 3h12v18H7A2.5 2.5 0 014 18.5z"/><path d="M8 7h8M8 11h8M8 15h5"/></svg>
+            <div class="smain"><div class="stit">我的题库</div><div class="ssub">全部录入题，含未标错</div></div>
+            <svg class="chev" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>
+          </div>
+          <div class="setrow">
+            <svg class="si" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+            <div class="smain"><div class="stit">考试范围设置</div></div>
+            <svg class="chev" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>
+          </div>
+          <div class="setrow">
+            <svg class="si" viewBox="0 0 24 24"><path d="M5 19l7-14 7 14M8 15h8"/></svg>
+            <div class="smain"><div class="stit">成语自测</div></div>
+            <svg class="chev" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>
+          </div>
+          <div class="setrow">
+            <svg class="si" viewBox="0 0 24 24"><path d="M5 8h14v12H5zM9 8V5h6v3M9 13h6"/></svg>
+            <div class="smain"><div class="stit">备份与恢复</div></div>
+            <svg class="chev" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>
+          </div>
+        </div>
+        <p class="hint" style="margin-top:12px">学习数据只存本机，不注册不登录。</p>
+      </div>
+      <div class="fab"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-2h6l2 2h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></div>
+      <div class="tabs">
+        <div class="tab"><svg viewBox="0 0 24 24"><path d="M4 5l8-2 8 2v14l-8-2-8 2z"/></svg>成语</div>
+        <div class="tab"><svg viewBox="0 0 24 24"><path d="M5 4h14v16H5zM8 8h8M8 12h8M8 16h5"/></svg>例题</div>
+        <div class="tab"><svg viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5zM4 9l8 4 8-4M4 14l8 4 8-4"/></svg>错题</div>
+        <div class="tab on"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg>我的</div>
+      </div>
+    </div>
+    <p class="cap">P13 · 新增行</p>
+    <p class="sub">副标题逐字「全部录入题，含未标错」；绿色底仅用于稿面标注新增项，实现沿用 §5.13 设置行默认态。</p>
+  </div>
+</div>
+
+<p class="grphd">P21 · 保存成功 · 四按钮<span>全屏浮层；「去错题本」仅标错时显示，未标错时移除该行，剩三个去处。</span></p>
+<div class="row">
+  <div class="col">
+    <p class="vname">P21 · 浅色 · 标错时四按钮<em>375 × 812</em></p>
+    <div class="phone lt">
+      <div class="top"><div class="pname sub">保存成功</div><div class="steptxt">第 5 步 / 共 5 步</div></div>
+      <div class="body">
+        <div class="card soft success">
+          <div class="sck"><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg></div>
+          <div><div class="st1">已存入我的题库</div><div class="st2">这道题归到了哪个成语下</div></div>
+        </div>
+        <div class="card">
+          <div class="ctitle">归属成语</div>
+          <div class="tagrow" style="margin-top:10px"><span class="tag">胸有成竹</span><span class="tag ghost">画蛇添足</span></div>
+          <p class="txt" style="margin-top:12px">已勾选多个成语时按候选顺序以「、」连接；详情进第一条。</p>
+        </div>
+        <div class="card flat">
+          <div class="ctitle">下一步</div>
+          <button class="btn">去成语详情</button>
+          <button class="btn sub">去错题本</button>
+          <p class="hint" style="margin:2px 0 6px">仅本题标错时显示该按钮</p>
+          <button class="btn sub">去我的题库</button>
+          <button class="btn sub">继续录下一题</button>
+        </div>
+        <p class="hint" style="margin-top:auto">只存在本机</p>
+      </div>
+    </div>
+    <p class="cap">P21 · 四去处</p>
+    <p class="sub">顺序：去成语详情 → 去错题本（仅标错）→ 去我的题库 → 继续录下一题；按钮样式沿用 §5.1。</p>
+  </div>
+</div>
+
+<p class="grphd">P26 · 我的题库 · 列表态 / 空态<span>二级页，无搜索 / 筛选 / 批量管理，无悬浮拍照按钮；列表按录入时间倒序，点行进 P10。</span></p>
+<div class="row">
+  <div class="col">
+    <p class="vname">P26 · 浅色 · 列表态<em>375 × 812 · 路由 me/user-examples</em></p>
+    <div class="phone lt">
+      <div class="top">
+        <svg class="ic" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>
+        <div class="pname">我的题库</div>
+      </div>
+      <div class="body">
+        <p class="hint" style="margin-bottom:12px">按录入时间倒序 · 全部录入题（含未标错）</p>
+        <div class="list">
+          <div class="lrow">
+            <div class="lmain">
+              <div class="lt1"><div class="ltitle">下列句子中成语使用恰当的是____。</div></div>
+              <div class="lsub">A　他做事胸有成竹　B　画蛇添足　C　形形色色　D　跃然纸上</div>
+              <div class="lmeta"><span class="tag err">已标错</span><span>胸有成竹、画蛇添足</span></div>
+            </div>
+            <div class="r">12-05 09:12</div><svg class="chev" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>
+          </div>
+          <div class="lrow">
+            <div class="lmain">
+              <div class="lt1"><div class="ltitle">填入划横线部分最恰当的一项是____。</div></div>
+              <div class="lsub">A　按部就班　B　心心相印　C　形形色色　D　跃然纸上</div>
+              <div class="lmeta"><span class="tag ghost">未标错</span><span>按部就班</span></div>
+            </div>
+            <div class="r">12-04 20:36</div><svg class="chev" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>
+          </div>
+          <div class="lrow">
+            <div class="lmain">
+              <div class="lt1"><div class="ltitle">下列各句中，加点成语使用不恰当的一项是</div></div>
+              <div class="lsub">A　南辕北辙　B　亡羊补牢　C　守株待兔　D　画龙点睛</div>
+              <div class="lmeta"><span class="tag ghost">未标错</span><span>亡羊补牢</span></div>
+            </div>
+            <div class="r">12-03 18:04</div><svg class="chev" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>
+          </div>
+          <div class="lrow">
+            <div class="lmain">
+              <div class="lt1"><div class="ltitle">与「世界意识的基础」相关的成语搭配是____。</div></div>
+              <div class="lsub">A　脚踏实地　B　事半功倍　C　一脉相承　D　相得益彰</div>
+              <div class="lmeta"><span class="tag err">已标错</span><span>一脉相承</span></div>
+            </div>
+            <div class="r">12-01 07:45</div><svg class="chev" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>
+          </div>
+        </div>
+        <p class="listfoot">共 4 条 · 已到末尾</p>
+      </div>
+    </div>
+    <p class="cap">P26 · 列表态</p>
+    <p class="sub">每条显示题干摘要、录入时间、关联成语与是否标错；标错沿用既有错题标记，未标错用 ghost 标签区分。</p>
+  </div>
+
+  <div class="col">
+    <p class="vname">P26 · 深色 · 空态<em>375 × 812 · 页底 #101E17</em></p>
+    <div class="phone dk">
+      <div class="top">
+        <svg class="ic" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>
+        <div class="pname">我的题库</div>
+      </div>
+      <div class="body">
+        <div class="empty">
+          <div class="eic"><svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 017 3h12v18H7A2.5 2.5 0 014 18.5z"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></div>
+          <p class="et1">还没有录入题</p>
+          <p class="es">拍照录入后，含未标错的题都会出现在这里</p>
+          <button class="btn" style="margin-top:18px">返回我的</button>
+        </div>
+      </div>
+    </div>
+    <p class="cap">P26 · 空态</p>
+    <p class="sub">空态复用 §5.7 中性空态；主动作「返回我的」进 P13；不使用故障式文案。</p>
+  </div>
+</div>
+
+<div class="foot">
+  <p>v1 · 新稿仅此一份；旧稿 <code>高保真全页-emerald-B-P06-P13-v2.html</code>、<code>高保真全页-emerald-C-P14-P23-v2.html</code>、<code>高保真全页-emerald-E-P24-P25-v3.html</code> 不覆盖。</p>
+  <p>规范引用：<code>docs/设计规范-v1.18.md</code>（P26 / P13 / P21 接线、P19 OCR 口径、手写调研结论）；页面与跳转：<code>docs/信息架构-v1.6.md</code>。</p>
+</div>
+</div>
+</body>
+</html>

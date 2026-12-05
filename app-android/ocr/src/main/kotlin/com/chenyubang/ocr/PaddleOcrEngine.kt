@@ -88,7 +88,19 @@ class PaddleOcrEngine(context: Context) : OcrEngine {
             val medianLineHeight = OcrLineQualityFilter.medianLineHeight(boxes)
             val recognized = boxes.map { box -> readLine(active, source, box, active.dictionary, medianLineHeight) }
             val lines = OcrLineGrouper.groupRows(recognized.mapNotNull { it.line }).flatten()
-            val blankBoxes = recognized.mapNotNull { it.droppedBox }
+            val pixelBlanks =
+                OcrUnderlineDetector.detect(
+                    image =
+                        OcrUnderlineDetector.Image(
+                            pixels = OcrBitmapOps.pixels(source),
+                            width = upscaledWidth,
+                            height = upscaledHeight,
+                        ),
+                    medianLineHeight = medianLineHeight,
+                    bottomLimit = OcrBlankPlacement.optionRegionTop(lines),
+                    textBoxes = lines.map { it.box },
+                )
+            val blankBoxes = recognized.mapNotNull { it.droppedBox } + pixelBlanks
             PipelineResult(lines, blankBoxes, upscaledWidth, upscaledHeight)
         } finally {
             // upscale 尺寸一致时返回 decoded 本身，只回收一次；不回收调用方持有的图。

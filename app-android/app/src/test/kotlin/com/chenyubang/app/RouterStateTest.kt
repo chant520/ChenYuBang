@@ -21,13 +21,13 @@ class RouterStateTest {
                 "onboarding", "tab/recommend", "library", "search", "idiom/{id}", "favorites", "tab/examples",
                 "example/{id}", "tab/mistakes", "mistakes/idiom/{id}", "mistake/{id}", "review/queue",
                 "review/summary", "tab/me", "settings/scope", "settings/backup", "settings/pack",
-                "review/self-test", "capture/camera", "capture/crop", "capture/ocr", "capture/match", "capture/done",
-                "sheet/import-mode", "dialog/clear",
+                "me/user-examples", "review/self-test", "capture/camera", "capture/crop", "capture/ocr",
+                "capture/match", "capture/done", "sheet/import-mode", "dialog/clear",
             )
         assertEquals(keys, Route.entries.map { it.key })
-        assertEquals(25, Route.entries.map { it.key }.toSet().size)
+        assertEquals(26, Route.entries.map { it.key }.toSet().size)
         assertEquals(
-            listOf(1, 5, 2, 3, 3, 4, 7),
+            listOf(1, 5, 2, 3, 3, 5, 7),
             RouteOwner.entries.map {
                     owner ->
                 Route.entries.count { it.owner == owner }
@@ -36,6 +36,9 @@ class RouterStateTest {
         assertEquals(RouteOwner.Capture, Route.ImportMode.owner)
         assertEquals(Presentation.Sheet, Route.ImportMode.presentation)
         assertEquals(Presentation.Dialog, Route.Clear.presentation)
+        assertEquals("me/user-examples", Route.UserExamples.key)
+        assertEquals(RouteOwner.Me, Route.UserExamples.owner)
+        assertEquals(Presentation.Push, Route.UserExamples.presentation)
     }
 
     @Test
@@ -65,6 +68,16 @@ class RouterStateTest {
         val library = favorites.selectTab(AppTab.Idiom).push(Route.Library)
         assertEquals(Route.Library, library.current.route)
         assertEquals(profile.stack, favorites.back().stack)
+    }
+
+    @Test
+    fun userExamplesPushesFromMeAndBackReturnsToProfile() {
+        val me = RouterState(tab = AppTab.Me)
+        val library = me.push(Route.UserExamples)
+        assertEquals(Route.UserExamples, library.current.route)
+        assertTrue(library.showTabs)
+        assertFalse(library.showFab)
+        assertEquals(me.stack, library.back().stack)
     }
 
     @Test
@@ -155,6 +168,16 @@ class RouterStateTest {
             assertEquals(Route.Idiom, detail.current.route)
             assertEquals("first-idiom-id", detail.current.id)
             assertEquals(Route.Mistakes, done.captureDestination(Route.Mistakes).current.route)
+            val library = done.captureDestination(Route.UserExamples)
+            assertEquals(Route.UserExamples, library.current.route)
+            assertEquals(source.stack.size + 1, library.stack.size)
+            assertTrue(library.capturedIdioms.isEmpty())
+            val fromDone = done.userExamplesFromDone()
+            assertEquals(Route.UserExamples, fromDone.current.route)
+            assertEquals(Route.Done, fromDone.back().current.route)
+            assertEquals(done.stack, fromDone.back().stack)
+            assertEquals(done.captureBaseDepth, fromDone.captureBaseDepth)
+            assertEquals(done.capturedIdioms, fromDone.capturedIdioms)
             assertEquals(Route.Camera, done.captureDestination(Route.Camera).current.route)
             assertTrue(done.captureDestination(Route.Camera).capturedIdioms.isEmpty())
         }
@@ -185,9 +208,10 @@ class RouterStateTest {
         val done = match.captureSaved("saved-id", listOf(IdiomRef("idiom-id", "按部就班")), isMistake = true)
         assertEquals(Route.Done, done.current.route)
         assertFalse(systemBackEnabled(done))
-        // P21 只能通过三个去处离开；系统返回键在 Done 不触发 back()。
+        // P21 只能通过四个去处离开；系统返回键在 Done 不触发 back()。
         assertEquals(Route.Idiom, done.captureDestination(Route.Idiom).current.route)
         assertEquals(Route.Mistakes, done.captureDestination(Route.Mistakes).current.route)
+        assertEquals(Route.UserExamples, done.captureDestination(Route.UserExamples).current.route)
         assertEquals(Route.Camera, done.captureDestination(Route.Camera).current.route)
 
         // 其它路由返回能力不受影响。

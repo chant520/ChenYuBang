@@ -41,9 +41,7 @@ class P21DoneSnapshotTest {
                     P21DoneScreen(
                         idioms = if (multi) MULTI else SINGLE,
                         isMistake = isMistake,
-                        onOpenIdiom = {},
-                        onOpenMistakes = {},
-                        onContinue = {},
+                        actions = P21DoneActions({}, {}, {}, {}),
                     )
                 }
             }
@@ -58,13 +56,12 @@ class P21DoneSnapshotTest {
             P21DoneScreen(
                 idioms = MULTI,
                 isMistake = true,
-                onOpenIdiom = {},
-                onOpenMistakes = {},
-                onContinue = {},
+                actions = P21DoneActions({}, {}, {}, {}),
             )
         }
         composeTestRule.onNodeWithText("归到了 别出心裁 等 3 个成语下").assertIsDisplayed()
         composeTestRule.onNodeWithText("去错题本").assertIsDisplayed()
+        composeTestRule.onNodeWithText("去我的题库").assertIsDisplayed()
     }
 
     @Test
@@ -73,9 +70,7 @@ class P21DoneSnapshotTest {
             P21DoneScreen(
                 idioms = MULTI,
                 isMistake = false,
-                onOpenIdiom = {},
-                onOpenMistakes = {},
-                onContinue = {},
+                actions = P21DoneActions({}, {}, {}, {}),
             )
         }
         composeTestRule.onNodeWithText("归到了 别出心裁 等 3 个成语下").assertIsDisplayed()
@@ -89,9 +84,7 @@ class P21DoneSnapshotTest {
             P21DoneScreen(
                 idioms = SINGLE,
                 isMistake = true,
-                onOpenIdiom = {},
-                onOpenMistakes = {},
-                onContinue = {},
+                actions = P21DoneActions({}, {}, {}, {}),
             )
         }
         composeTestRule.onNodeWithText("在成语详情里可随时增删这道题的归属").assertIsDisplayed()

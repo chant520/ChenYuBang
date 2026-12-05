@@ -182,10 +182,10 @@ class OcrPipelineHelpersTest {
         val classified = OcrLineClassifier.classifyWithBoxes(lines)
         assertEquals(
             mapOf(
-                "A" to "心中有数 形形色色",
-                "B" to "心心相印 跃然纸上",
-                "C" to "心领神会 林林总总",
-                "D" to "融会贯通 多姿多彩",
+                "A" to "心中有数\u3000形形色色",
+                "B" to "心心相印\u3000跃然纸上",
+                "C" to "心领神会\u3000林林总总",
+                "D" to "融会贯通\u3000多姿多彩",
             ),
             classified.options,
         )
@@ -209,10 +209,10 @@ class OcrPipelineHelpersTest {
                 OcrLineGrouper.Line(OcrDetPostProcess.Box(300f, 120f, 450f, 140f, 0.9f), "始作俑者"),
             )
         val classified = OcrLineClassifier.classifyWithBoxes(lines)
-        assertEquals("激发 比值 元凶巨恶", classified.options["A"])
-        assertEquals("导致 比例 幕后黑手", classified.options["B"])
-        assertEquals("诱发 比重 罪魁祸首", classified.options["C"])
-        assertEquals("招致 比率 始作俑者", classified.options["D"])
+        assertEquals("激发\u3000比值\u3000元凶巨恶", classified.options["A"])
+        assertEquals("导致\u3000比例\u3000幕后黑手", classified.options["B"])
+        assertEquals("诱发\u3000比重\u3000罪魁祸首", classified.options["C"])
+        assertEquals("招致\u3000比率\u3000始作俑者", classified.options["D"])
     }
 
     @Test
@@ -531,7 +531,7 @@ class OcrPipelineHelpersTest {
                 OcrLineGrouper.Line(OcrDetPostProcess.Box(0f, 220f, 140f, 240f, 0.9f), "D．不依不饶"),
             )
         val result = OcrLineClassifier.classifyWithBoxes(lines)
-        assertEquals("小题大做 尊重", result.options["A"])
+        assertEquals("小题大做\u3000尊重", result.options["A"])
         assertEquals("吹毛求疵", result.options["B"])
     }
 

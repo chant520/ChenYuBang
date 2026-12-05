@@ -68,6 +68,7 @@ internal fun MeRouteContent(
         actions =
             MeActions(
                 onOpenScope = { onRoute(router.push(Route.Scope)) },
+                onOpenUserExamples = { onRoute(router.push(Route.UserExamples)) },
                 onOpenSelfTest = { onRoute(router.startSelfTest()) },
                 onOpenBackup = { onRoute(router.push(Route.Backup)) },
                 onOpenPack = { onRoute(router.push(Route.Pack)) },

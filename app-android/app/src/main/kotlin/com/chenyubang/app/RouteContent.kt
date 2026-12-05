@@ -8,10 +8,12 @@ import com.chenyubang.feature.capture.OcrDraft
 import com.chenyubang.feature.capture.OcrScreenActions
 import com.chenyubang.feature.capture.P20FormDeps
 import com.chenyubang.feature.capture.P20FormScreen
+import com.chenyubang.feature.capture.P21DoneActions
 import com.chenyubang.feature.capture.P21DoneScreen
 import com.chenyubang.feature.idiom.P05IdiomDetailRoute
 import com.chenyubang.feature.me.P15BackupRoute
 import com.chenyubang.feature.me.P16PackRoute
+import com.chenyubang.feature.me.P26UserExampleLibraryRoute
 
 /** 按当前路由渲染目标页；P04/P05 的返回与跳转与其余路由同口径。 */
 @Composable
@@ -46,6 +48,12 @@ internal fun RouteContent(
                 onRoute(router.push(Route.Idiom, id))
             }
         Route.Me -> MeRouteContent(router, deps, onRoute)
+        Route.UserExamples ->
+            P26UserExampleLibraryRoute(
+                database = deps.database,
+                revision = router.contentRevision,
+                onOpenExample = { id -> onRoute(router.push(Route.Mistake, id)) },
+            )
         Route.Mistakes ->
             MistakesDestination(
                 viewMode = router.mistakesView,
@@ -251,8 +259,12 @@ private fun DoneRoute(
     P21DoneScreen(
         idioms = router.capturedIdioms,
         isMistake = router.capturedIsMistake,
-        onOpenIdiom = { onRoute(router.captureDestination(Route.Idiom)) },
-        onOpenMistakes = { onRoute(router.captureDestination(Route.Mistakes)) },
-        onContinue = { onRoute(router.captureDestination(Route.Camera)) },
+        actions =
+            P21DoneActions(
+                onOpenIdiom = { onRoute(router.captureDestination(Route.Idiom)) },
+                onOpenMistakes = { onRoute(router.captureDestination(Route.Mistakes)) },
+                onOpenUserExamples = { onRoute(router.userExamplesFromDone()) },
+                onContinue = { onRoute(router.captureDestination(Route.Camera)) },
+            ),
     )
 }

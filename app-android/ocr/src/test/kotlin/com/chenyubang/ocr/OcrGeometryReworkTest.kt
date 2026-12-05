@@ -20,12 +20,72 @@ class OcrGeometryReworkTest {
             stemTexts.take(3).joinToString("") + "____" + stemTexts.drop(3).joinToString("")
 
         assertEquals(expectedStem, result.stem)
-        assertEquals("心中有数 形形色色", result.options["A"])
-        assertEquals("心心相印 跃然纸上生动，", result.options["B"])
+        assertEquals("心中有数\u3000形形色色", result.options["A"])
+        assertEquals("心心相印\u3000跃然纸上生动，", result.options["B"])
         val expectedStemBox =
             OcrDetPostProcess.Box(108.21f, 47.42f, 2782.27f, 879.03f, 1.00f)
         assertEquals(expectedStemBox, result.fieldBoxes["stem"])
         assertEquals(snapshot, lines.map { it.text })
+    }
+
+    @Test
+    fun `同一视觉行按left排序不受det top抖动影响`() {
+        val lines =
+            listOf(
+                OcrLineGrouper.Line(
+                    OcrDetPostProcess.Box(117f, 191f, 2727f, 302f, 0.99f),
+                    "作为一种彼此相知的语汇，",
+                ),
+                OcrLineGrouper.Line(
+                    OcrDetPostProcess.Box(119f, 357f, 1109f, 441f, 0.99f),
+                    "文学可以帮助不同民族的人们",
+                ),
+                OcrLineGrouper.Line(
+                    OcrDetPostProcess.Box(1299f, 345f, 2534f, 429f, 0.98f),
+                    "，乃至共同参与世界。所以，世界范围",
+                ),
+                OcrLineGrouper.Line(
+                    OcrDetPostProcess.Box(113f, 488f, 2782f, 590f, 0.99f),
+                    "的文学经典展示了“人类”的存在。",
+                ),
+            ) + shiftedOptions()
+
+        val result = OcrLineClassifier.classifyWithBoxes(lines)
+
+        val expected =
+            listOf(
+                "作为一种彼此相知的语汇，",
+                "文学可以帮助不同民族的人们",
+                "，乃至共同参与世界。所以，世界范围",
+                "的文学经典展示了“人类”的存在。",
+            ).joinToString("")
+        assertEquals(expected, result.stem)
+    }
+
+    @Test
+    fun `同一行中间填空按前后段几何插入`() {
+        val lines =
+            listOf(
+                OcrLineGrouper.Line(OcrDetPostProcess.Box(0f, 0f, 300f, 20f, 0.9f), "文学可以帮助不同民族的人们"),
+                OcrLineGrouper.Line(OcrDetPostProcess.Box(420f, 1f, 700f, 21f, 0.9f), "，乃至共同参与世界"),
+            ) + shiftedOptions()
+        val blank = OcrDetPostProcess.Box(305f, 4f, 410f, 14f, 0.75f)
+
+        val result = OcrLineClassifier.classifyWithBoxes(lines, listOf(blank))
+
+        assertEquals("文学可以帮助不同民族的人们____，乃至共同参与世界", result.stem)
+    }
+
+    @Test
+    fun `行尾填空插到该行最后一段之后`() {
+        val lines =
+            listOf(OcrLineGrouper.Line(OcrDetPostProcess.Box(0f, 0f, 300f, 20f, 0.9f), "世界范围")) +
+                shiftedOptions()
+        val blank = OcrDetPostProcess.Box(305f, 4f, 410f, 14f, 0.75f)
+
+        val result = OcrLineClassifier.classifyWithBoxes(lines, listOf(blank))
+
+        assertEquals("世界范围____", result.stem)
     }
 
     @Test
@@ -56,10 +116,22 @@ class OcrGeometryReworkTest {
         val stem = OcrLineGrouper.Line(OcrDetPostProcess.Box(0f, 0f, 300f, 20f, 0.9f), "题干")
         val result = OcrLineClassifier.classifyWithBoxes(listOf(stem) + sampleOptionLines())
 
-        assertEquals("心中有数 形形色色", result.options["A"])
-        assertEquals("心心相印 跃然纸上生动，", result.options["B"])
-        assertEquals("心领神会 林林总总", result.options["C"])
-        assertEquals("融会贯通 多姿多彩", result.options["D"])
+        assertEquals("心中有数\u3000形形色色", result.options["A"])
+        assertEquals("心心相印\u3000跃然纸上生动，", result.options["B"])
+        assertEquals("心领神会\u3000林林总总", result.options["C"])
+        assertEquals("融会贯通\u3000多姿多彩", result.options["D"])
+    }
+
+    @Test
+    fun `选项汉字间ASCII空格归一为全角空格`() {
+        val stem = OcrLineGrouper.Line(OcrDetPostProcess.Box(0f, 0f, 300f, 20f, 0.9f), "题干")
+        val option =
+            OcrLineGrouper.Line(OcrDetPostProcess.Box(0f, 40f, 400f, 60f, 0.9f), "A.心中有数 形形色色")
+
+        val result = OcrLineClassifier.classifyWithBoxes(listOf(stem, option))
+
+        assertEquals("心中有数\u3000形形色色", result.options["A"])
+        assertEquals("题干", result.stem)
     }
 
     private fun sampleStemTexts(): List<String> =
@@ -83,6 +155,11 @@ class OcrGeometryReworkTest {
             OcrDetPostProcess.Box(108.21f, 631.65f, 2134.99f, 742.11f, 0.99f),
             OcrDetPostProcess.Box(260.65f, 786.03f, 1508.95f, 879.03f, 0.99f),
         )
+
+    private fun shiftedOptions(): List<OcrLineGrouper.Line> =
+        sampleOptionLines().map { line ->
+            line.copy(box = line.box.copy(top = line.box.top + 40f, bottom = line.box.bottom + 40f))
+        }
 
     private fun sampleOptionLines(): List<OcrLineGrouper.Line> =
         listOf(

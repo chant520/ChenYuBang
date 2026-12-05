@@ -29,16 +29,14 @@ import com.chenyubang.core.ui.CIconKind
 import com.chenyubang.core.ui.tokens.Tokens
 
 /**
- * P21 保存成功（信息架构 v1.4 P21 / 验收第 11 条）：无返回，给出三个去处。
+ * P21 保存成功（信息架构 v1.6 P21 / 验收第 11 条）：无返回，给出四个去处。
  * 多条归属时「去成语详情」进 checkedIdioms 第一条（由路由取第一条 id）。
  */
 @Composable
 fun P21DoneScreen(
     idioms: List<IdiomRef>,
     isMistake: Boolean,
-    onOpenIdiom: () -> Unit,
-    onOpenMistakes: () -> Unit,
-    onContinue: () -> Unit,
+    actions: P21DoneActions,
     modifier: Modifier = Modifier,
 ) {
     val colors = if (isSystemInDarkTheme()) Tokens.Dark else Tokens.Light
@@ -86,24 +84,31 @@ fun P21DoneScreen(
                 textAlign = TextAlign.Center,
             )
         }
-        P21Actions(isMistake, onOpenIdiom, onOpenMistakes, onContinue)
+        P21Actions(isMistake, actions)
     }
 }
+
+/** P21 四个去处回调打包，避免页面函数参数越过 detekt 阈值。 */
+data class P21DoneActions(
+    val onOpenIdiom: () -> Unit,
+    val onOpenMistakes: () -> Unit,
+    val onOpenUserExamples: () -> Unit,
+    val onContinue: () -> Unit,
+)
 
 @Composable
 private fun P21Actions(
     isMistake: Boolean,
-    onOpenIdiom: () -> Unit,
-    onOpenMistakes: () -> Unit,
-    onContinue: () -> Unit,
+    actions: P21DoneActions,
 ) {
     val colors = if (isSystemInDarkTheme()) Tokens.Dark else Tokens.Light
-    CButton("去成语详情", onOpenIdiom, Modifier.fillMaxWidth())
+    CButton("去成语详情", actions.onOpenIdiom, Modifier.fillMaxWidth())
     // C09：未标错题不进错题本，隐藏入口而不是置灰。
     if (isMistake) {
-        CButton("去错题本", onOpenMistakes, Modifier.fillMaxWidth(), CButtonVariant.Ghost)
+        CButton("去错题本", actions.onOpenMistakes, Modifier.fillMaxWidth(), CButtonVariant.Ghost)
     }
-    CButton("继续录下一题", onContinue, Modifier.fillMaxWidth(), CButtonVariant.Ghost)
+    CButton("去我的题库", actions.onOpenUserExamples, Modifier.fillMaxWidth(), CButtonVariant.Ghost)
+    CButton("继续录下一题", actions.onContinue, Modifier.fillMaxWidth(), CButtonVariant.Ghost)
     Column(
         Modifier
             .fillMaxWidth()

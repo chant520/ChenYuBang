@@ -97,18 +97,20 @@ internal object CropImage {
 
     /** 导出框内画面；quad 非空走透视拉正 + 滤镜，否则走旧矩形旋转路径。 */
     fun export(request: CropExport): Boolean {
-        val output = if (request.crop.isQuad()) rectifyQuad(request) else cropRect(request)
-        if (output == null) return false
+        val output = (if (request.crop.isQuad()) rectifyQuad(request) else cropRect(request)) ?: return false
         // 旧矩形路径的 JVM Canvas.drawBitmap 不落像素，墨迹自检看源图；quad 走 native warp，仍自检输出。
         val inkTarget = if (request.crop.isQuad()) output else request.source
-        if (!CropInkGuard.hasInk(inkTarget)) return false
         val written =
-            try {
-                request.target.outputStream().use { output.compress(Bitmap.CompressFormat.JPEG, JPEG_QUALITY, it) }
-            } catch (_: IOException) {
+            if (CropInkGuard.hasInk(inkTarget)) {
+                try {
+                    request.target.outputStream().use { output.compress(Bitmap.CompressFormat.JPEG, JPEG_QUALITY, it) }
+                } catch (_: IOException) {
+                    false
+                } finally {
+                    output.recycle()
+                }
+            } else {
                 false
-            } finally {
-                output.recycle()
             }
         return written
     }

@@ -87,6 +87,36 @@ class MistakeQueryDaoTest {
             assertEquals(listOf("ue-2"), shared.map { it.userExample.id })
         }
 
+    @Test
+    fun userExamplesByTimeIncludesUnmarkedIdiomsAndMistakeMarks() =
+        runBlocking {
+            val rows = dao.userExamplesByTime().first()
+            assertEquals(listOf("ue-1", "ue-2", "ue-4", "ue-3"), rows.map { it.userExample.id })
+            // 未标错的 ue-3 也在 P26 全量列表里，只是没有错题标记。
+            assertTrue(rows.last().mistakes.isEmpty())
+            // 一题多归属经 user_example_idiom 一次带出，仍只占一行。
+            val shared = rows.first { it.userExample.id == "ue-2" }
+            assertEquals(setOf("按部就班", "别出心裁"), shared.idioms.map { it.word }.toSet())
+            assertEquals("已掌握", shared.mistakes.single().state)
+        }
+
+    @Test
+    fun userExamplesByTimeBreaksEqualTimestampByIdDesc() =
+        runBlocking {
+            val at = "2026-12-01T00:00:00Z"
+            listOf("ue-tie-a", "ue-tie-b").forEach { id ->
+                db.userExampleDao().persistCapture(
+                    userExample = example(id, "同刻题 $id", at, isMistake = false),
+                    idioms = listOf("idiom-anbu"),
+                )
+            }
+            val rows = dao.userExamplesByTime().first()
+            assertEquals(
+                listOf("ue-tie-b", "ue-tie-a", "ue-1", "ue-2", "ue-4", "ue-3"),
+                rows.map { it.userExample.id },
+            )
+        }
+
     private suspend fun seed() {
         db.idiomDao().upsertAll(
             listOf(

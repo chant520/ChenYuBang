@@ -47,6 +47,24 @@ data class UserExampleWithMistake(
     val mistakes: List<MistakeEntity>,
 )
 
+/** P26 一行：全部录入题 + 归属成语（经 user_example_idiom）+ 错题标记（未标错为空列表）。 */
+data class UserExampleWithIdioms(
+    @Embedded val userExample: UserExampleEntity,
+    @Relation(
+        parentColumn = "id",
+        entityColumn = "id",
+        associateBy =
+            Junction(
+                value = UserExampleIdiomEntity::class,
+                parentColumn = "userExampleId",
+                entityColumn = "idiomId",
+            ),
+    )
+    val idioms: List<IdiomEntity>,
+    @Relation(parentColumn = "id", entityColumn = "userExampleId")
+    val mistakes: List<MistakeEntity>,
+)
+
 /**
  * P08 / P09 只读查询（工作包 2.6，开发规范 v1.7 §4.1）。
  *
@@ -94,6 +112,11 @@ interface MistakeQueryDao {
             "ORDER BY user_example.createdAt DESC, user_example.id",
     )
     fun userExamplesByIdiom(idiomId: String): Flow<List<UserExampleWithMistake>>
+
+    /** P26：user_example 全量（含未标错），按录入时间倒序；一题多归属由 @Relation 一次带出。 */
+    @Transaction
+    @Query("SELECT * FROM user_example ORDER BY createdAt DESC, id DESC")
+    fun userExamplesByTime(): Flow<List<UserExampleWithIdioms>>
 
     /**
      * A5：某成语下全部录入题数（含未标错），与 [userExamplesByIdiom] 同一 INNER JOIN 口径。
