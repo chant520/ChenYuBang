@@ -19,7 +19,7 @@ internal object OcrUnderlineDetector {
     private const val LUMA_DIVISOR = 1000
     private const val DARK_LUMA = 130
 
-    private const val MIN_WIDTH_RATIO = 3.8f
+    private const val MIN_WIDTH_RATIO = 1.5f
     private const val MAX_HEIGHT_RATIO = 0.12f
     private const val MAX_GAP_RATIO = 0.05f
     private const val MIN_WIDTH_PX = 24
@@ -31,7 +31,13 @@ internal object OcrUnderlineDetector {
     private const val MIN_FILL_RATIO = 0.7f
     private const val MIN_OVERLAP_RATIO = 0.55f
     private const val MAX_TEXT_OVERLAP_RATIO = 0.45f
-    private const val TEXT_VERTICAL_PAD = 8f
+    private const val TEXT_VERTICAL_PAD = 16f
+    private const val TEXT_VERTICAL_PAD_RATIO = 0.3f
+    private const val TEXT_OVERLAP_VERTICAL_PAD = 2f
+    private const val RIGHT_EDGE_HEIGHT_RATIO = 2f
+    private const val RIGHT_EDGE_LEFT_GAP_RATIO = 0.25f
+    private const val TEXT_ADJACENCY_RATIO = 2.5f
+    private const val TEXT_EDGE_TOLERANCE = 8f
     private const val BLANK_SCORE = 0.75f
 
     data class Image(val pixels: IntArray, val width: Int, val height: Int)
@@ -58,8 +64,33 @@ internal object OcrUnderlineDetector {
         val limit = if (bottomLimit.isInfinite()) image.height else bottomLimit.roundToInt()
         val lastY = min(image.height, limit.coerceIn(0, image.height))
         val runs = rowRuns(image, lastY, minWidth, maxGap)
+        val adjacency = medianLineHeight * TEXT_ADJACENCY_RATIO
+        val textPad = max(TEXT_VERTICAL_PAD, medianLineHeight * TEXT_VERTICAL_PAD_RATIO)
+        val edgeSpan = max((medianLineHeight * RIGHT_EDGE_HEIGHT_RATIO).roundToInt(), minWidth)
+        val rightEdgeGap = max(TEXT_EDGE_TOLERANCE, medianLineHeight * RIGHT_EDGE_LEFT_GAP_RATIO)
+        val hasRightEdgeNeighbor = { box: OcrDetPostProcess.Box ->
+            textBoxes.any { text ->
+                val centerY = (box.top + box.bottom) / 2f
+                centerY >= text.top - textPad && centerY <= text.bottom + textPad &&
+                    (box.left - text.right) in -TEXT_EDGE_TOLERANCE..rightEdgeGap
+            }
+        }
+        val hasTextNeighbor = { box: OcrDetPostProcess.Box, allowRight: Boolean ->
+            val centerY = (box.top + box.bottom) / 2f
+            textBoxes.any { text ->
+                val sameRow = centerY >= text.top - textPad && centerY <= text.bottom + textPad
+                val leftNeighbor = (box.left - text.right) in -TEXT_EDGE_TOLERANCE..adjacency
+                val rightNeighbor = allowRight && (text.left - box.right) in -TEXT_EDGE_TOLERANCE..adjacency
+                sameRow && (leftNeighbor || rightNeighbor)
+            }
+        }
         return candidates(runs, minWidth, maxHeight)
-            .filterNot { overlapsText(it, textBoxes) }
+            .filterNot { overlapsText(it, textBoxes, TEXT_OVERLAP_VERTICAL_PAD) }
+            .filterNot { candidate ->
+                val box = candidate.box()
+                box.right >= image.width - edgeSpan && !hasRightEdgeNeighbor(box)
+            }
+            .filter { candidate -> hasTextNeighbor(candidate.box(), true) }
             .map { it.box() }
     }
 
@@ -196,11 +227,12 @@ internal object OcrUnderlineDetector {
     private fun overlapsText(
         candidate: Candidate,
         textBoxes: List<OcrDetPostProcess.Box>,
+        verticalPad: Float,
     ): Boolean {
         val box = candidate.box()
         val centerY = (box.top + box.bottom) / 2f
         return textBoxes.any { text ->
-            val insideY = centerY >= text.top - TEXT_VERTICAL_PAD && centerY <= text.bottom + TEXT_VERTICAL_PAD
+            val insideY = centerY >= text.top - verticalPad && centerY <= text.bottom + verticalPad
             val overlap = overlap(box.left, box.right, text.left, text.right)
             insideY && overlap > 0f && overlap / box.width > MAX_TEXT_OVERLAP_RATIO
         }

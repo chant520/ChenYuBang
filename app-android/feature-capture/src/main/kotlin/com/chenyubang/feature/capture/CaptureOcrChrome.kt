@@ -5,6 +5,7 @@ package com.chenyubang.feature.capture
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -14,16 +15,22 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.input.TextFieldDecorator
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -37,6 +44,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.ImageBitmap
@@ -45,6 +54,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
@@ -69,6 +79,8 @@ import com.chenyubang.core.ui.tokens.Tokens
 import com.chenyubang.ocr.OcrBox
 
 internal const val STEM_FIELD = "stem"
+internal const val STEM_INPUT_TAG = "stem-input"
+private const val STEM_MIN_LINES = 2
 private const val STEM_MAX_LINES = 5
 private const val INPUT_LINE_HEIGHT = 1.5f
 
@@ -271,6 +283,7 @@ private fun OcrStemInput(
     focusRequester: FocusRequester? = null,
     bringIntoViewRequester: BringIntoViewRequester? = null,
     onFocus: () -> Unit = {},
+    providedScrollState: ScrollState? = null,
     colors: Tokens.ColorSet,
     modifier: Modifier = Modifier,
 ) {
@@ -278,15 +291,44 @@ private fun OcrStemInput(
     val shape = RoundedCornerShape(Tokens.Radius.r5.dp)
     val fontSize = Tokens.FontRole.input.sp
     val lineHeight = (Tokens.FontRole.input * INPUT_LINE_HEIGHT).sp
-    val minHeight = (Tokens.FontRole.input * INPUT_LINE_HEIGHT).dp * 2 + Tokens.Space.inputY.dp * 2
+    val minHeight = (Tokens.FontRole.input * INPUT_LINE_HEIGHT).dp * STEM_MIN_LINES + Tokens.Space.inputY.dp * 2
+    val fieldState = rememberTextFieldState(value)
+    // 新 BasicTextField 在焦点/选区变化时由内部 TextFieldScroll 把光标滚入可视区；
+    // 这里只取出 scrollState 绘制指示条，外层 bringIntoView 仅负责页面级避让。
+    val defaultScrollState = rememberScrollState()
+    val scrollState = providedScrollState ?: defaultScrollState
+    LaunchedEffect(value) {
+        val current = fieldState.text.toString()
+        if (value != current) fieldState.edit { replace(0, length, value) }
+    }
+    LaunchedEffect(fieldState.text) {
+        val current = fieldState.text.toString()
+        if (current != value) onValueChange(current)
+    }
     BasicTextField(
-        value = value,
-        onValueChange = onValueChange,
-        maxLines = STEM_MAX_LINES,
+        state = fieldState,
         textStyle = TextStyle(color = colors.text, fontSize = fontSize, lineHeight = lineHeight),
         cursorBrush = SolidColor(colors.accent),
+        // TextFieldLineLimits 表达原 maxLines=5 / 2 行起语义，超出由 BasicTextField 内部滚动，文本不截断。
+        lineLimits =
+            TextFieldLineLimits.MultiLine(
+                minHeightInLines = STEM_MIN_LINES,
+                maxHeightInLines = STEM_MAX_LINES,
+            ),
+        scrollState = scrollState,
+        decorator =
+            TextFieldDecorator { inner ->
+                Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.TopStart) {
+                    if (fieldState.text.isEmpty()) {
+                        Text("识别出的题干", color = colors.text3, fontSize = fontSize, lineHeight = lineHeight)
+                    }
+                    Box(Modifier.fillMaxWidth().padding(end = Tokens.Space.cropHandleStroke.dp)) { inner() }
+                    StemScrollIndicator(scrollState, colors, Modifier.align(Alignment.CenterEnd))
+                }
+            },
         modifier =
             modifier.fillMaxWidth()
+                .testTag(STEM_INPUT_TAG)
                 .heightIn(min = minHeight, max = Tokens.Space.imgphH.dp)
                 .then(if (focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier)
                 .onFocusChanged { state ->
@@ -303,15 +345,41 @@ private fun OcrStemInput(
                 .background(colors.inputbg, shape)
                 .border(1.dp, if (focused) colors.accent else colors.line, shape)
                 .padding(horizontal = Tokens.Space.inputX.dp, vertical = Tokens.Space.inputY.dp),
-        decorationBox = { inner ->
-            Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.TopStart) {
-                if (value.isEmpty()) {
-                    Text("识别出的题干", color = colors.text3, fontSize = fontSize, lineHeight = lineHeight)
-                }
-                inner()
-            }
-        },
     )
+}
+
+/** 题干滚动指示条：仅超长时出现，位置随 BasicTextField 内部 scrollState 变化。 */
+@Composable
+private fun StemScrollIndicator(
+    scrollState: ScrollState,
+    colors: Tokens.ColorSet,
+    modifier: Modifier = Modifier,
+) {
+    if (scrollState.maxValue <= 0) return
+    val width = Tokens.Space.cropHandleStroke.dp
+    Canvas(
+        modifier.fillMaxHeight()
+            .width(width)
+            .semantics(mergeDescendants = true) { contentDescription = "题干可滚动" },
+    ) {
+        val trackWidth = Tokens.Space.cropEdge.dp.toPx()
+        val centerX = size.width / 2f
+        drawLine(
+            color = colors.line2,
+            start = Offset(centerX, 0f),
+            end = Offset(centerX, size.height),
+            strokeWidth = trackWidth,
+        )
+        val viewport = scrollState.viewportSize.coerceAtLeast(1)
+        val thumbHeight = (size.height * viewport / (viewport + scrollState.maxValue)).coerceAtLeast(trackWidth)
+        val thumbTop = (size.height - thumbHeight) * scrollState.value.toFloat() / scrollState.maxValue
+        drawRoundRect(
+            color = colors.text3,
+            topLeft = Offset(0f, thumbTop),
+            size = Size(size.width, thumbHeight),
+            cornerRadius = CornerRadius(size.width / 2f),
+        )
+    }
 }
 
 /** 成功态：可编辑的题干与 A–D 选项，识别有缺漏就地补。 */
@@ -327,10 +395,13 @@ internal fun OcrFields(
     onFocusField: (String) -> Unit = {},
     stemFocusRequester: FocusRequester? = null,
     optionFocusRequesters: List<FocusRequester> = emptyList(),
+    stemScrollState: ScrollState? = null,
 ) {
     val options = draft.paddedOptions()
     val stemBring = remember { BringIntoViewRequester() }
     val optionBring = remember { List(OcrOptionKeys.size) { BringIntoViewRequester() } }
+    // 点原图题干框由 CaptureOcrScreen 调 stemFocus.requestFocus()；BasicTextField 内部把光标滚入可视区，
+    // 这里只把整个题干框带入页面可视区，不额外驱动内部滚动。
     LaunchedEffect(focusedField) {
         when (val key = focusedField) {
             STEM_FIELD -> stemBring.bringIntoView()
@@ -345,6 +416,7 @@ internal fun OcrFields(
         focusRequester = stemFocusRequester,
         bringIntoViewRequester = stemBring,
         onFocus = { onFocusField(STEM_FIELD) },
+        providedScrollState = stemScrollState,
         colors = colors,
         modifier = Modifier.padding(bottom = Tokens.Space.ocrInputGap.dp),
     )

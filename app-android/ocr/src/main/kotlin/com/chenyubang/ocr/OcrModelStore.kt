@@ -74,11 +74,13 @@ internal class OcrModelStore(context: Context) {
         if (!valid || !tmp.renameTo(target)) throw IOException("extract failed: $assetPath")
     }
 
-    private companion object {
+    internal companion object {
         const val MODEL_DIR = "ocr/ppocrv3-$OCR_MODEL_VERSION"
         const val DET_BYTES = 1_092_190L
         const val REC_BYTES = 10_786_246L
-        const val KEYS_BYTES = 32_873L
+
+        // ppocr_keys_v1.txt 实际字节数；更换字典资产时须同步。
+        const val KEYS_BYTES = 26_250L
         const val EXTRACT_ATTEMPTS = 2
         const val COPY_BUFFER = 64 * 1024
         const val TMP_SUFFIX = ".tmp"
